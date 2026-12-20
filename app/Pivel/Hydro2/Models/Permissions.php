@@ -5,6 +5,7 @@ namespace Pivel\Hydro2\Models;
 enum Permissions : string
 {
     case ViewAdminPanel = 'pivel/hydro2/viewadminpanel';
+    case ManageHydro2Configuration = 'pivel/hydro2/managehydro2configuration';
     case ManagePersistenceProfiles = 'pivel/hydro2/managepersistenceprofiles';
     case ManageOutboundEmailProfiles = 'pivel/hydro2/manageoutboundemailprofiles';
     case ViewUsers = 'pivel/hydro2/viewusers';

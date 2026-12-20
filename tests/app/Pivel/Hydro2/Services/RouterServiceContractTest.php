@@ -15,6 +15,48 @@ use Pivel\Hydro2\Services\RouterService;
 #[CoversClass(RouterService::class)]
 class RouterServiceContractTest extends TestCase
 {
+    public function testRouteCacheIsInvalidatedWhenPackageControllersChange(): void
+    {
+        $temporaryDirectory = sys_get_temp_dir()
+            . DIRECTORY_SEPARATOR
+            . 'hydro2-routes-'
+            . bin2hex(random_bytes(8));
+        mkdir($temporaryDirectory);
+        $controllers = [ContractRouteController::class];
+        $manifestService = $this->createStub(PackageManifestService::class);
+        $manifestService->method('GetPackageManifest')->willReturnCallback(
+            static function () use (&$controllers): array {
+                return [
+                    'Tests' => [
+                        'Contract' => [
+                            'controllers' => $controllers,
+                        ],
+                    ],
+                ];
+            },
+        );
+        $router = new RouterService(
+            new Hydro2($temporaryDirectory, $temporaryDirectory),
+            $this->createStub(ILoggerService::class),
+            $manifestService,
+        );
+
+        try {
+            $router->RegisterRoutesFromAttributes();
+            $router->SaveRoutes();
+            $this->assertTrue($router->LoadRoutes());
+
+            $controllers[] = ContractRouteControllerTwo::class;
+            $this->assertFalse($router->LoadRoutes());
+        } finally {
+            $routesFile = $temporaryDirectory . DIRECTORY_SEPARATOR . 'routes.json';
+            if (is_file($routesFile)) {
+                unlink($routesFile);
+            }
+            rmdir($temporaryDirectory);
+        }
+    }
+
     public function testMatchesMethodsPrefixesAndPathParameters(): void
     {
         $manifestService = $this->createStub(PackageManifestService::class);
@@ -57,6 +99,15 @@ class ContractRouteController
 
     #[Route(Method::GET, '~/health')]
     public function Health(): void
+    {
+    }
+}
+
+#[RoutePrefix('api')]
+class ContractRouteControllerTwo
+{
+    #[Route(Method::POST, 'settings')]
+    public function SaveSettings(): void
     {
     }
 }

@@ -29,6 +29,7 @@
         "Pivel\\Hydro2\\Controllers\\UserRoleController",
         "Pivel\\Hydro2\\Controllers\\SessionController",
         "Pivel\\Hydro2\\Controllers\\AdminPanelController",
+        "Pivel\\Hydro2\\Controllers\\Hydro2ConfigurationController",
         "Pivel\\Hydro2\\Controllers\\TidalController"
     ],
 
@@ -51,6 +52,7 @@
 
     "permissions": [
         {"key":"viewadminpanel","name":"View Admin Panel","description":"Allow the user to access the admin panel page at /admin."},
+        {"key":"managehydro2configuration","requires":["pivel/hydro2/viewadminpanel"],"name":"Manage Hydro2 Configuration","description":"Allow editing framework, logging, and Tidal settings."},
         {"key":"managepersistenceprofiles","requires":["pivel/hydro2/viewadminpanel"],"name":"Manage Persistence Profiles","description":"Allow editing, adding, and deleting persistence profiles."},
         {"key":"manageoutboundemailprofiles","requires":["pivel/hydro2/viewadminpanel"],"name":"Manage Outbound Email Profiles","description":"Allow editing, adding, and deleting outbound email profiles."},
         {"key":"viewusers","name":"View Users","requires":["pivel/hydro2/viewadminpanel"],"description":"Allow viewing a list of other users."},
@@ -66,6 +68,7 @@
         {"key":"hydro2", "name":"Hydro2", "view":"Pivel\\Hydro2\\Views\\AdminPanel\\About"},
 
         {"key":"hydro2/config", "name":"Configuration"},
+        {"key":"hydro2/config/framework", "name":"Framework Configuration", "view":"Pivel\\Hydro2\\Views\\AdminPanel\\Hydro2Configuration", "requires":"pivel/hydro2/managehydro2configuration"},
         {"key":"hydro2/config/persistence", "name":"Persistence Profiles", "view":"Pivel\\Hydro2\\Views\\AdminPanel\\PersistenceProfiles", "requires":"pivel/hydro2/managepersistenceprofiles"},
         {"key":"hydro2/config/email", "name":"Outbound Email Profiles", "view":"Pivel\\Hydro2\\Views\\AdminPanel\\OutboundEmailProfiles", "requires":"pivel/hydro2/manageoutboundemailprofiles"},
 

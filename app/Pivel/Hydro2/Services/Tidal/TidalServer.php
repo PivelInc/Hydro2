@@ -17,6 +17,7 @@ class TidalServer implements ITidalServer
     private ILoggerService $_logger;
     private ITidalService $_tidalService;
     private TidalConfiguration $_configuration;
+    private ?string $_startupConfigurationFingerprint = null;
 
     private array $_subscriptions = [];
     /**
@@ -48,6 +49,7 @@ class TidalServer implements ITidalServer
         if (is_file($stopFile) && !unlink($stopFile)) {
             throw new RuntimeException("Unable to clear the previous Tidal stop signal.");
         }
+        $this->_startupConfigurationFingerprint = $this->_configuration->GetConfigurationFingerprint();
         $this->writeStatus(TidalStatus::Starting);
 
         $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
@@ -113,6 +115,19 @@ class TidalServer implements ITidalServer
         }
 
         return TidalStatus::from($state['status']);
+    }
+
+    public static function IsRestartRequired(TidalConfiguration $configuration): bool
+    {
+        if (self::GetStatus($configuration) === TidalStatus::Stopped) {
+            return false;
+        }
+
+        $state = self::readState($configuration);
+        $startupFingerprint = $state['configuration_fingerprint'] ?? null;
+
+        return !is_string($startupFingerprint)
+            || !hash_equals($startupFingerprint, $configuration->GetConfigurationFingerprint());
     }
 
     public static function IsRunning(TidalConfiguration $configuration): bool
@@ -314,10 +329,14 @@ class TidalServer implements ITidalServer
 
     private function writeStatus(TidalStatus $status): void
     {
-        self::writeState($this->_configuration, $status);
+        self::writeState($this->_configuration, $status, $this->_startupConfigurationFingerprint);
     }
 
-    private static function writeState(TidalConfiguration $configuration, TidalStatus $status): void
+    private static function writeState(
+        TidalConfiguration $configuration,
+        TidalStatus $status,
+        ?string $configurationFingerprint = null,
+    ): void
     {
         if (!is_dir($configuration->stateDirectory)
             && !mkdir($configuration->stateDirectory, 0770, true)
@@ -326,17 +345,28 @@ class TidalServer implements ITidalServer
             throw new RuntimeException("Unable to create Tidal state directory: {$configuration->stateDirectory}");
         }
 
-        $state = json_encode([
+        if ($configurationFingerprint === null) {
+            $configurationFingerprint = self::readState($configuration)['configuration_fingerprint'] ?? null;
+        }
+
+        $state = [
             'status' => $status->value,
             'updated_at' => time(),
-        ], JSON_THROW_ON_ERROR);
-        if (file_put_contents($configuration->GetStateFilePath(), $state, LOCK_EX) === false) {
+        ];
+        if ($configurationFingerprint !== null) {
+            $state['configuration_fingerprint'] = $configurationFingerprint;
+        }
+        if (file_put_contents(
+            $configuration->GetStateFilePath(),
+            json_encode($state, JSON_THROW_ON_ERROR),
+            LOCK_EX,
+        ) === false) {
             throw new RuntimeException("Unable to write Tidal status file.");
         }
     }
 
     /**
-     * @return array{status: string, updated_at: int}|null
+     * @return array{status: string, updated_at: int, configuration_fingerprint?: string}|null
      */
     private static function readState(TidalConfiguration $configuration): ?array
     {
@@ -363,7 +393,11 @@ class TidalServer implements ITidalServer
         }
 
         $state = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($state) || !isset($state['status'], $state['updated_at']) || !is_int($state['updated_at'])) {
+        if (!is_array($state)
+            || !isset($state['status'], $state['updated_at'])
+            || !is_int($state['updated_at'])
+            || isset($state['configuration_fingerprint']) && !is_string($state['configuration_fingerprint'])
+        ) {
             throw new RuntimeException("Invalid Tidal status file.");
         }
 

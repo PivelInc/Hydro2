@@ -1,0 +1,70 @@
+{#parent}
+    {#arg Content}
+        <h2>Hydro2 Configuration</h2>
+        {#if $RestartRequired}
+            <p id="tidal-restart-required" role="alert">Saved Tidal or logging settings differ from the running worker. Restart Tidal to apply them.</p>
+        {#}
+        <p>Tidal service status: <strong>{$TidalStatus$}</strong></p>
+        <form id="hydro2-configuration-form" method="post" action="/api/hydro2/configuration/settings">
+            <fieldset>
+                <legend>Environment</legend>
+                <label for="environment_type">Environment type</label>
+                <select id="environment_type" name="environment_type">{$EnvironmentTypeOptions$}</select>
+            </fieldset>
+            <fieldset>
+                <legend>Tidal listener</legend>
+                <label for="tidal_listen_address">Listen address</label>
+                <input id="tidal_listen_address" name="tidal_listen_address" type="text" value="{$ListenAddress$}" required>
+                <label for="tidal_listen_port">Listen port</label>
+                <input id="tidal_listen_port" name="tidal_listen_port" type="number" min="1" max="65535" value="{$ListenPort$}" required>
+                <label for="tidal_internal_host">Internal host</label>
+                <input id="tidal_internal_host" name="tidal_internal_host" type="text" value="{$InternalHost$}" required>
+                <small>Use an IPv4 address reachable by the application server.</small>
+                <label for="tidal_path">WebSocket path</label>
+                <input id="tidal_path" name="tidal_path" type="text" value="{$WebsocketPath$}" required>
+                <label for="tidal_public_url">Public WebSocket URL (optional)</label>
+                <input id="tidal_public_url" name="tidal_public_url" type="text" value="{$PublicUrl$}">
+                <small>Leave blank to derive the public URL from the HTTP request origin.</small>
+            </fieldset>
+            <fieldset>
+                <legend>Core logging</legend>
+                <label for="core_log_path">Log file</label>
+                <input id="core_log_path" name="core_log_path" type="text" value="{$CoreLogPath$}" required>
+                <small>Relative paths are resolved from the Hydro2 application directory.</small>
+                <label for="core_log_level">Minimum level</label>
+                <select id="core_log_level" name="core_log_level">{$CoreLogLevelOptions$}</select>
+            </fieldset>
+            <fieldset>
+                <legend>Tidal logging</legend>
+                <label for="tidal_log_path">Log file</label>
+                <input id="tidal_log_path" name="tidal_log_path" type="text" value="{$TidalLogPath$}" required>
+                <small>Relative paths are resolved from the Hydro2 application directory.</small>
+                <label for="tidal_log_level">Minimum level</label>
+                <select id="tidal_log_level" name="tidal_log_level">{$TidalLogLevelOptions$}</select>
+            </fieldset>
+            <button type="submit">Save settings</button>
+            <p id="hydro2-configuration-status" role="status" aria-live="polite"></p>
+        </form>
+        <script>
+            document.getElementById("hydro2-configuration-form").addEventListener("submit", async function(event) {
+                event.preventDefault();
+                const status = document.getElementById("hydro2-configuration-status");
+                try {
+                    const response = await fetch(this.action, {
+                        method: "POST",
+                        body: new FormData(this),
+                        credentials: "same-origin"
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        throw new Error(result.message || "Unable to save configuration.");
+                    }
+                    status.textContent = result.message;
+                    window.location.reload();
+                } catch (error) {
+                    status.textContent = error.message || "Unable to save configuration.";
+                }
+            });
+        </script>
+    {#}
+{#}

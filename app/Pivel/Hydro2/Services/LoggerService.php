@@ -33,7 +33,7 @@ class LoggerService implements ILoggerService
             'core' => ['path' => $corePath, 'minimum_level' => self::LEVELS['DEBUG']],
             'tidal' => ['path' => $tidalPath, 'minimum_level' => self::LEVELS['DEBUG']],
         ];
-        $this->EnsureLogFile($corePath);
+        self::EnsureLogFile($corePath);
     }
 
     public function Configure(IConfigurationService $configurationService): void
@@ -42,44 +42,80 @@ class LoggerService implements ILoggerService
             'core' => $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'hydro2.log',
             'tidal' => $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'tidal.log',
         ];
-        $channels = [];
+        $paths = [];
+        $levels = [];
 
         foreach (['core', 'tidal'] as $channel) {
-            $pathSetting = $configurationService->Get(
+            $paths[$channel] = $configurationService->Get(
                 "logging.{$channel}.path",
                 $defaults[$channel],
             ) ?? $defaults[$channel];
-            $levelSetting = $configurationService->Get("logging.{$channel}.level", 'DEBUG') ?? 'DEBUG';
-            if (trim($pathSetting) === '' || str_contains($pathSetting, "\0")) {
-                throw new InvalidArgumentException("The {$channel} log path is invalid.");
-            }
-            $level = strtoupper(trim($levelSetting));
-            if (!array_key_exists($level, self::LEVELS)) {
-                throw new InvalidArgumentException("Invalid {$channel} log level '{$levelSetting}'.");
-            }
+            $levels[$channel] = $configurationService->Get("logging.{$channel}.level", 'DEBUG') ?? 'DEBUG';
+        }
 
-            $path = $this->ResolveLogPath($pathSetting);
+        self::ValidateLogOptions(
+            $paths['core'],
+            $levels['core'],
+            $paths['tidal'],
+            $levels['tidal'],
+            $this->app->MainAppDir,
+        );
+
+        $channels = [];
+        foreach (['core', 'tidal'] as $channel) {
+            $level = strtoupper(trim($levels[$channel]));
             $channels[$channel] = [
-                'path' => $path,
+                'path' => self::ResolveLogPath($paths[$channel], $this->app->MainAppDir),
                 'minimum_level' => self::LEVELS[$level],
             ];
-        }
-
-        $pathComparison = static function (string $path): string {
-            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path);
-            return DIRECTORY_SEPARATOR === '\\' ? strtolower($path) : $path;
-        };
-        if ($pathComparison($channels['core']['path']) === $pathComparison($channels['tidal']['path'])) {
-            throw new InvalidArgumentException('Core and Tidal log files must be different.');
-        }
-
-        foreach ($channels as $channel) {
-            $this->EnsureLogFile($channel['path']);
+            self::EnsureLogFile($channels[$channel]['path']);
         }
         $this->channels = $channels;
     }
 
-    private function ResolveLogPath(string $path): string
+    public static function PrepareLogFiles(
+        string $corePath,
+        string $coreLevel,
+        string $tidalPath,
+        string $tidalLevel,
+        string $appDirectory,
+    ): void {
+        self::ValidateLogOptions($corePath, $coreLevel, $tidalPath, $tidalLevel, $appDirectory);
+        self::EnsureLogFile(self::ResolveLogPath($corePath, $appDirectory));
+        self::EnsureLogFile(self::ResolveLogPath($tidalPath, $appDirectory));
+    }
+
+    public static function ValidateLogOptions(
+        string $corePath,
+        string $coreLevel,
+        string $tidalPath,
+        string $tidalLevel,
+        string $appDirectory,
+    ): void {
+        $paths = ['core' => $corePath, 'tidal' => $tidalPath];
+        foreach ($paths as $channel => $path) {
+            if (trim($path) === '' || str_contains($path, "\0")) {
+                throw new InvalidArgumentException("The {$channel} log path is invalid.");
+            }
+        }
+
+        foreach (['core' => $coreLevel, 'tidal' => $tidalLevel] as $channel => $levelSetting) {
+            $level = strtoupper(trim($levelSetting));
+            if (!array_key_exists($level, self::LEVELS)) {
+                throw new InvalidArgumentException("Invalid {$channel} log level '{$levelSetting}'.");
+            }
+        }
+
+        $pathComparison = static function (string $path) use ($appDirectory): string {
+            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, self::ResolveLogPath($path, $appDirectory));
+            return DIRECTORY_SEPARATOR === '\\' ? strtolower($path) : $path;
+        };
+        if ($pathComparison($corePath) === $pathComparison($tidalPath)) {
+            throw new InvalidArgumentException('Core and Tidal log files must be different.');
+        }
+    }
+
+    private static function ResolveLogPath(string $path, string $appDirectory): string
     {
         $path = trim($path);
         $isAbsolute = str_starts_with($path, '/')
@@ -88,22 +124,28 @@ class LoggerService implements ILoggerService
 
         return $isAbsolute
             ? $path
-            : $this->app->MainAppDir . DIRECTORY_SEPARATOR . $path;
+            : $appDirectory . DIRECTORY_SEPARATOR . $path;
     }
 
-    private function EnsureLogFile(string $path): void
+    private static function EnsureLogFile(string $path): void
     {
         $directory = dirname($path);
         if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
             throw new RuntimeException("Unable to create log directory '{$directory}'.");
         }
 
-        if (!file_exists($path) && file_put_contents($path, $this->LogHeader(), LOCK_EX) === false) {
+        if (file_exists($path) && !is_file($path)) {
+            throw new RuntimeException("Log destination '{$path}' is not a file.");
+        }
+        if (!file_exists($path) && file_put_contents($path, self::LogHeader(), LOCK_EX) === false) {
             throw new RuntimeException("Unable to create log file '{$path}'.");
+        }
+        if (!is_writable($path)) {
+            throw new RuntimeException("Log file '{$path}' is not writable.");
         }
     }
 
-    private function LogHeader(): string
+    private static function LogHeader(): string
     {
         return "#Version: 1.0\n"
             . "#Software: Hydro2\n"
@@ -148,7 +190,7 @@ class LoggerService implements ILoggerService
             if (!rename($path, $rotatedPath)) {
                 throw new RuntimeException("Unable to rotate log file '{$path}'.");
             }
-            $this->EnsureLogFile($path);
+            self::EnsureLogFile($path);
         }
 
         if ($channel === 'tidal' && PHP_SAPI === 'cli') {

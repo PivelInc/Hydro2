@@ -3,6 +3,8 @@
 namespace Pivel\Hydro2\Services\Tidal;
 
 use InvalidArgumentException;
+use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Services\IConfigurationService;
 
 class TidalConfiguration
 {
@@ -14,6 +16,8 @@ class TidalConfiguration
     public readonly string $stateDirectory;
 
     public function __construct(
+        private ?Hydro2 $app = null,
+        private ?IConfigurationService $configurationService = null,
         ?string $listenAddress = null,
         ?int $listenPort = null,
         ?string $internalHost = null,
@@ -21,23 +25,31 @@ class TidalConfiguration
         ?string $publicUrl = null,
         ?string $stateDirectory = null,
     ) {
-        $this->listenAddress = $listenAddress ?? $this->GetEnvironmentValue('HYDRO2_TIDAL_LISTEN_ADDRESS', '0.0.0.0');
-        $portValue = getenv('HYDRO2_TIDAL_LISTEN_PORT');
+        $this->listenAddress = $listenAddress
+            ?? $this->GetStoredValue('tidal.listen_address', '0.0.0.0');
+
         if ($listenPort !== null) {
             $this->listenPort = $listenPort;
-        } elseif ($portValue === false || $portValue === '') {
-            $this->listenPort = 8080;
         } else {
+            $portValue = $this->GetStoredValue('tidal.listen_port', '8080');
             $parsedPort = filter_var($portValue, FILTER_VALIDATE_INT);
-            $this->listenPort = $parsedPort === false ? 0 : $parsedPort;
+            if ($parsedPort === false) {
+                throw new InvalidArgumentException('Tidal listen port must be an integer.');
+            }
+            $this->listenPort = $parsedPort;
         }
-        $this->internalHost = $internalHost ?? $this->GetEnvironmentValue('HYDRO2_TIDAL_INTERNAL_HOST', '127.0.0.1');
-        $this->path = $path ?? $this->GetEnvironmentValue('HYDRO2_TIDAL_PATH', '/ws');
-        $this->publicUrl = $publicUrl ?? (($url = getenv('HYDRO2_TIDAL_PUBLIC_URL')) === false || $url === '' ? null : $url);
-        $this->stateDirectory = $stateDirectory ?? $this->GetEnvironmentValue(
-            'HYDRO2_TIDAL_STATE_DIRECTORY',
-            sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'hydro2-tidal',
-        );
+
+        $this->internalHost = $internalHost
+            ?? $this->GetStoredValue('tidal.internal_host', '127.0.0.1');
+        $this->path = $path ?? $this->GetStoredValue('tidal.path', '/ws');
+        $storedPublicUrl = $this->GetStoredValue('tidal.public_url', '');
+        $resolvedPublicUrl = $publicUrl ?? $storedPublicUrl;
+        $this->publicUrl = $resolvedPublicUrl === '' ? null : $resolvedPublicUrl;
+
+        $defaultStateDirectory = ($this->app?->MainAppDir ?? sys_get_temp_dir())
+            . DIRECTORY_SEPARATOR . '.state' . DIRECTORY_SEPARATOR . 'tidal';
+        $this->stateDirectory = $stateDirectory
+            ?? $this->GetStoredValue('tidal.state_directory', $defaultStateDirectory);
 
         if (filter_var($this->listenAddress, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false
             || filter_var($this->internalHost, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false
@@ -54,8 +66,8 @@ class TidalConfiguration
         ) {
             throw new InvalidArgumentException('Tidal path must be an absolute path without a query or fragment.');
         }
-        if ($this->stateDirectory === '') {
-            throw new InvalidArgumentException('Tidal state directory must not be empty.');
+        if ($this->stateDirectory === '' || str_contains($this->stateDirectory, "\0")) {
+            throw new InvalidArgumentException('Tidal state directory must be a valid path.');
         }
         if ($this->publicUrl !== null) {
             $parts = parse_url($this->publicUrl);
@@ -100,14 +112,40 @@ class TidalConfiguration
         return $this->stateDirectory . DIRECTORY_SEPARATOR . $this->GetInstanceKey() . '.stop';
     }
 
-    private function GetInstanceKey(): string
+    public function GetConfigurationFingerprint(): string
     {
-        return hash('sha256', $this->listenAddress . ':' . $this->listenPort);
+        $defaultCoreLogPath = ($this->app?->MainAppDir ?? sys_get_temp_dir())
+            . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'hydro2.log';
+        $defaultTidalLogPath = ($this->app?->MainAppDir ?? sys_get_temp_dir())
+            . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'tidal.log';
+        $configuration = [
+            'listen_address' => $this->listenAddress,
+            'listen_port' => $this->listenPort,
+            'internal_host' => $this->internalHost,
+            'path' => $this->path,
+            'public_url' => $this->publicUrl,
+            'state_directory' => $this->stateDirectory,
+            'core_log_path' => $this->GetStoredValue('logging.core.path', $defaultCoreLogPath),
+            'core_log_level' => $this->GetStoredValue('logging.core.level', 'DEBUG'),
+            'tidal_log_path' => $this->GetStoredValue('logging.tidal.path', $defaultTidalLogPath),
+            'tidal_log_level' => $this->GetStoredValue('logging.tidal.level', 'DEBUG'),
+        ];
+
+        return hash('sha256', json_encode($configuration, JSON_THROW_ON_ERROR));
     }
 
-    private function GetEnvironmentValue(string $key, string $default): string
+    private function GetInstanceKey(): string
     {
-        $value = getenv($key);
-        return $value === false || $value === '' ? $default : $value;
+        $directory = rtrim($this->stateDirectory, '/\\');
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $directory = strtolower($directory);
+        }
+
+        return hash('sha256', $directory);
+    }
+
+    private function GetStoredValue(string $key, string $default): string
+    {
+        return $this->configurationService?->Get($key, $default) ?? $default;
     }
 }

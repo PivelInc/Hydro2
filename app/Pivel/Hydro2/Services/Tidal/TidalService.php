@@ -217,6 +217,11 @@ class TidalService implements ITidalService
         return TidalServer::GetStatus($this->_configuration);
     }
 
+    public function IsRestartRequired(): bool
+    {
+        return TidalServer::IsRestartRequired($this->_configuration);
+    }
+
     public function IsTidalRunning() : bool {
         return $this->GetStatus() === TidalStatus::Running;
     }

@@ -1,0 +1,54 @@
+<?php
+
+namespace Tests;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Models\EnvironmentType;
+use Pivel\Hydro2\Services\IConfigurationService;
+use Pivel\Hydro2\Services\IEnvironmentService;
+use Pivel\Hydro2\Services\Tidal\ITidalService;
+use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
+use Pivel\Hydro2\Services\Tidal\TidalStatus;
+use Pivel\Hydro2\Views\AdminPanel\Hydro2Configuration;
+
+#[CoversClass(Hydro2Configuration::class)]
+class Hydro2ConfigurationTest extends TestCase
+{
+    public function testRendersSettingsAndEscapesStoredValues(): void
+    {
+        $configurationService = $this->createStub(IConfigurationService::class);
+        $configurationService->method('Get')->willReturnCallback(
+            static fn (string $key, ?string $default = null): ?string => match ($key) {
+                'logging.core.path' => '"><script>',
+                default => $default,
+            },
+        );
+        $environmentService = $this->createStub(IEnvironmentService::class);
+        $environmentService->method('GetEnvironmentType')->willReturn(EnvironmentType::Staging);
+        $tidalService = $this->createStub(ITidalService::class);
+        $tidalService->method('GetStatus')->willReturn(TidalStatus::Running);
+        $tidalService->method('IsRestartRequired')->willReturn(true);
+        $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $tidalConfiguration = new TidalConfiguration(
+            app: $app,
+            configurationService: $configurationService,
+        );
+        $view = new Hydro2Configuration(
+            $app,
+            $configurationService,
+            $environmentService,
+            $tidalConfiguration,
+            $tidalService,
+        );
+
+        $html = $view->Render($app);
+
+        $this->assertStringContainsString('id="tidal-restart-required"', $html);
+        $this->assertStringContainsString('<option value="Staging" selected>Staging</option>', $html);
+        $this->assertStringContainsString('value="&quot;&gt;&lt;script&gt;"', $html);
+        $this->assertStringNotContainsString('value=""><script>"', $html);
+        $this->assertStringContainsString('action="/api/hydro2/configuration/settings"', $html);
+    }
+}

@@ -74,18 +74,28 @@ Tidal configuration has one source of truth for its internal listen address and
 port, public websocket URL and path, and TLS termination expectations. Browser
 connections and server-side publishing derive their endpoints from that
 configuration; neither embeds a separate host, scheme, port, or path.
-The deployment variables are `HYDRO2_TIDAL_LISTEN_ADDRESS`,
-`HYDRO2_TIDAL_LISTEN_PORT`, `HYDRO2_TIDAL_INTERNAL_HOST`,
-`HYDRO2_TIDAL_PATH`, `HYDRO2_TIDAL_PUBLIC_URL`, and
-`HYDRO2_TIDAL_STATE_DIRECTORY`.
+Framework settings are stored as key-value configuration entries using the
+JSON-backed `persistence_profile_store`. Admin users with the
+`managehydro2configuration` permission can edit the environment type, Tidal
+listener and public URL, and core/Tidal log destinations and severity levels
+under `/admin/hydro2/config/framework`. Relative log paths are resolved from
+the application directory. Framework configuration is not read from process
+environment variables.
 
 The public health contract reports `starting`, `running`, `stopping`, or
 `stopped`; `running` is written only after the listener has bound and begun
-accepting connections. State is maintained outside the source tree with a
-heartbeat, so a stale heartbeat reports `stopped`. An operating-system process
-check is not by itself proof that the listener is accepting connections. TLS
-may terminate at a reverse proxy, but the public `wss` URL and internal
-transport must be configurable independently.
+accepting connections. State is kept in an application-specific directory and
+uses an identity independent of the listener address and port. Its heartbeat
+includes a startup configuration fingerprint; the Admin panel reports when
+saved Tidal or logging settings differ from the running worker. A stale
+heartbeat reports `stopped`. An operating-system process check is not by
+itself proof that the listener is accepting connections. TLS may terminate at
+a reverse proxy, but the public `wss` URL and internal transport must be
+configurable independently.
+
+Core and Tidal logs use independent file paths and minimum severity levels.
+Tidal messages are written through the Tidal log channel and also emitted by
+the same logger to CLI output, subject to that channel's threshold.
 
 ## Package manifests
 

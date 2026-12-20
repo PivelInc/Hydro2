@@ -16,6 +16,7 @@ interface ITidalService
     public function DeleteTokensByReference(string $reference): void;
     public function GetPublicUrl(string $httpBaseUrl): string;
     public function GetStatus(): TidalStatus;
+    public function IsRestartRequired(): bool;
     public function IsTidalRunning() : bool;
     public function StartTidalService() : void;
     public function StopTidalService() : void;
