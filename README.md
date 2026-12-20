@@ -5,6 +5,9 @@
 Hydro2 is a modular PHP framework with a browser UI and the Tidal websocket
 server.
 
+See the [architecture contracts](./docs/architecture.md) for the kernel and
+package boundaries.
+
 ## Requirements
 
 - PHP 8.3 or newer, before PHP 9.0
