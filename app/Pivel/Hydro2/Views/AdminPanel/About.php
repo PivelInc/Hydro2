@@ -18,7 +18,6 @@ class About extends BaseAdminPanelViewPage
     protected int $NumPackages = 0;
     protected bool $NumPackagesPlural = true;
     protected array $PackageTableRows = [];
-    protected array $EnvironmentVariableTableRows = [];
 
     public function __construct(
         private PackageManifestService $manifestService,
@@ -56,10 +55,5 @@ class About extends BaseAdminPanelViewPage
 
         $this->NumPackagesPlural = $this->NumPackages !== 1;
 
-        $this->EnvironmentVariableTableRows = [];
-        foreach ($environmentService->GetAllEnvironmentVariables() as $variableName => $value) {
-            // TODO make this a view?
-            $this->EnvironmentVariableTableRows[] = "<tr><td>{$variableName}</td><td>{$value}</td></tr>";
-        }
     }
 }

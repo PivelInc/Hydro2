@@ -39,6 +39,7 @@
         {"class":"Pivel\\Hydro2\\Services\\UserNotificationService"},
         {"class":"Pivel\\Hydro2\\Services\\Database\\DatabaseService"},
         {"class":"Pivel\\Hydro2\\Services\\Email\\EmailService"},
+        {"class":"Pivel\\Hydro2\\Services\\ConfigurationService","interface":"Pivel\\Hydro2\\Services\\IConfigurationService"},
         {"class":"Pivel\\Hydro2\\Services\\Tidal\\TidalConfiguration"},
         {"class":"Pivel\\Hydro2\\Services\\Tidal\\TidalService","interface":"Pivel\\Hydro2\\Services\\Tidal\\ITidalService"}
     ],

@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Pivel\Hydro2\Attributes\Entity\Entity;
+use Pivel\Hydro2\Models\ConfigurationEntry;
+use Pivel\Hydro2\Models\EntityDefinition;
+use Pivel\Hydro2\Services\ConfigurationService;
+use Pivel\Hydro2\Services\Entity\IEntityRepository;
+use Pivel\Hydro2\Services\Entity\IEntityService;
+use RuntimeException;
+
+#[CoversClass(ConfigurationService::class)]
+class ConfigurationServiceTest extends TestCase
+{
+    public function testConfigurationEntityUsesIndependentJsonProfile(): void
+    {
+        $definition = new EntityDefinition(ConfigurationEntry::class);
+        $entity = (new \ReflectionClass(ConfigurationEntry::class))
+            ->getAttributes(Entity::class)[0]
+            ->newInstance();
+
+        $this->assertSame('hydro2_configuration', $entity->CollectionName);
+        $this->assertSame('persistence_profile_store', $entity->PersistenceProfile);
+        $this->assertSame('key', $definition->GetPrimaryKeyField()->FieldName);
+        $this->assertSame('value', $definition->GetFieldByFieldName('value')->FieldName);
+    }
+
+    public function testGetReturnsStoredValue(): void
+    {
+        $repository = $this->createMock(IEntityRepository::class);
+        $repository->expects($this->once())
+            ->method('Read')
+            ->willReturn([$this->CreateEntry('site.name', 'Hydro2')]);
+
+        $service = $this->CreateService($repository);
+
+        $this->assertSame('Hydro2', $service->Get('site.name'));
+    }
+
+    public function testSetCreatesEntryWhenKeyIsMissing(): void
+    {
+        $repository = $this->createMock(IEntityRepository::class);
+        $repository->expects($this->once())->method('Read')->willReturn([]);
+        $repository->expects($this->once())
+            ->method('Create')
+            ->with($this->callback(
+                static fn (ConfigurationEntry $entry): bool => $entry->GetKey() === 'site.name'
+                    && $entry->GetValue() === 'Hydro2',
+            ))
+            ->willReturn(true);
+
+        $this->CreateService($repository)->Set('site.name', 'Hydro2');
+    }
+
+    public function testSetUpdatesExistingEntry(): void
+    {
+        $entry = $this->CreateEntry('site.name', 'Old name');
+        $repository = $this->createMock(IEntityRepository::class);
+        $repository->expects($this->once())->method('Read')->willReturn([$entry]);
+        $repository->expects($this->once())
+            ->method('Update')
+            ->with($this->callback(
+                static fn (ConfigurationEntry $updated): bool => $updated->GetKey() === 'site.name'
+                    && $updated->GetValue() === 'Hydro2',
+            ))
+            ->willReturn(true);
+
+        $this->CreateService($repository)->Set('site.name', 'Hydro2');
+    }
+
+    public function testSetRejectsEmptyKeys(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->CreateService($this->createMock(IEntityRepository::class))->Set('  ', 'value');
+    }
+
+    public function testGetThrowsWhenStorageContainsDuplicateKeys(): void
+    {
+        $repository = $this->createMock(IEntityRepository::class);
+        $repository->expects($this->once())
+            ->method('Read')
+            ->willReturn([
+                $this->CreateEntry('site.name', 'First'),
+                $this->CreateEntry('site.name', 'Second'),
+            ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->CreateService($repository)->Get('site.name');
+    }
+
+    private function CreateService(IEntityRepository $repository): ConfigurationService
+    {
+        $entityService = $this->createStub(IEntityService::class);
+        $entityService->method('GetRepository')
+            ->with(ConfigurationEntry::class)
+            ->willReturn($repository);
+
+        return new ConfigurationService($entityService);
+    }
+
+    private function CreateEntry(string $key, string $value): ConfigurationEntry
+    {
+        $entry = new ConfigurationEntry();
+        $entry->SetKey($key);
+        $entry->SetValue($value);
+
+        return $entry;
+    }
+}

@@ -36,7 +36,6 @@ class AboutTest extends TestCase
         ]);
         $environmentService = $this->createStub(IEnvironmentService::class);
         $environmentService->method('GetEnvironmentType')->willReturn(EnvironmentType::Production);
-        $environmentService->method('GetAllEnvironmentVariables')->willReturn([]);
 
         $hadServerSoftware = array_key_exists('SERVER_SOFTWARE', $_SERVER);
         $originalServerSoftware = $_SERVER['SERVER_SOFTWARE'] ?? null;
