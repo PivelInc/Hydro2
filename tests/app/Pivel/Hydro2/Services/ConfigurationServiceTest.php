@@ -7,12 +7,20 @@ use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Attributes\Entity\Entity;
 use Pivel\Hydro2\Models\ConfigurationEntry;
 use Pivel\Hydro2\Models\EntityDefinition;
+use Pivel\Hydro2\Models\EntityPersistenceProfile;
 use Pivel\Hydro2\Services\ConfigurationService;
+use Pivel\Hydro2\Services\Entity\EntityRepository;
 use Pivel\Hydro2\Services\Entity\IEntityRepository;
 use Pivel\Hydro2\Services\Entity\IEntityService;
+use Pivel\Hydro2\Services\Entity\JsonPersistenceProvider;
+use Pivel\Hydro2\Services\ILoggerService;
 use RuntimeException;
 
 #[CoversClass(ConfigurationService::class)]
+#[CoversClass(ConfigurationEntry::class)]
+#[CoversClass(EntityDefinition::class)]
+#[CoversClass(EntityRepository::class)]
+#[CoversClass(JsonPersistenceProvider::class)]
 class ConfigurationServiceTest extends TestCase
 {
     public function testConfigurationEntityUsesIndependentJsonProfile(): void
@@ -26,6 +34,48 @@ class ConfigurationServiceTest extends TestCase
         $this->assertSame('persistence_profile_store', $entity->PersistenceProfile);
         $this->assertSame('key', $definition->GetPrimaryKeyField()->FieldName);
         $this->assertSame('value', $definition->GetFieldByFieldName('value')->FieldName);
+    }
+
+    public function testValuesPersistThroughTheJsonConfigurationProfile(): void
+    {
+        $storePath = tempnam(sys_get_temp_dir(), 'hydro2-config-');
+        if ($storePath === false) {
+            $this->fail('Unable to create a temporary configuration store.');
+        }
+
+        try {
+            file_put_contents($storePath, '{}');
+            $entityService = $this->createMock(IEntityService::class);
+            $repository = new EntityRepository(
+                $entityService,
+                new JsonPersistenceProvider(new EntityPersistenceProfile(
+                    'persistence_profile_store',
+                    $storePath,
+                    JsonPersistenceProvider::class,
+                )),
+                $this->createStub(ILoggerService::class),
+                ConfigurationEntry::class,
+            );
+            $entityService->expects($this->once())
+                ->method('GetRepository')
+                ->with(ConfigurationEntry::class)
+                ->willReturn($repository);
+            $service = new ConfigurationService($entityService);
+
+            $service->Set('system.environment_type', 'Development');
+            $this->assertSame('Development', $service->Get('system.environment_type'));
+            $this->assertSame(
+                ['system.environment_type' => 'Development'],
+                $service->GetAll(),
+            );
+
+            $service->Set('system.environment_type', 'Staging');
+            $this->assertSame('Staging', $service->Get('system.environment_type'));
+            $this->assertTrue($service->Delete('system.environment_type'));
+            $this->assertNull($service->Get('system.environment_type'));
+        } finally {
+            unlink($storePath);
+        }
     }
 
     public function testGetReturnsStoredValue(): void
