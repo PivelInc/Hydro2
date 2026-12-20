@@ -50,5 +50,8 @@ class Hydro2ConfigurationTest extends TestCase
         $this->assertStringContainsString('value="&quot;&gt;&lt;script&gt;"', $html);
         $this->assertStringNotContainsString('value=""><script>"', $html);
         $this->assertStringContainsString('action="/api/hydro2/configuration/settings"', $html);
+        $this->assertStringContainsString('data-tidal-action="start" disabled', $html);
+        $this->assertStringContainsString('data-tidal-action="stop"', $html);
+        $this->assertStringContainsString('data-tidal-action="restart"', $html);
     }
 }

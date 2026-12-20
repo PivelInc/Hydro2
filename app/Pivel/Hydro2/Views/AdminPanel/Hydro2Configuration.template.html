@@ -5,6 +5,12 @@
             <p id="tidal-restart-required" role="alert">Saved Tidal or logging settings differ from the running worker. Restart Tidal to apply them.</p>
         {#}
         <p>Tidal service status: <strong>{$TidalStatus$}</strong></p>
+        <div id="tidal-service-controls" aria-label="Tidal service controls">
+            <button type="button" data-tidal-action="start" {$TidalStartDisabled$}>Start Tidal</button>
+            <button type="button" data-tidal-action="stop" {$TidalStopDisabled$}>Stop Tidal</button>
+            <button type="button" data-tidal-action="restart" {$TidalRestartDisabled$}>Restart Tidal</button>
+            <p id="tidal-service-status" role="status" aria-live="polite"></p>
+        </div>
         <form id="hydro2-configuration-form" method="post" action="/api/hydro2/configuration/settings">
             <fieldset>
                 <legend>Environment</legend>
@@ -46,6 +52,33 @@
             <p id="hydro2-configuration-status" role="status" aria-live="polite"></p>
         </form>
         <script>
+            document.querySelectorAll("[data-tidal-action]").forEach(function(button) {
+                button.addEventListener("click", async function() {
+                    const status = document.getElementById("tidal-service-status");
+                    const action = this.dataset.tidalAction;
+                    document.querySelectorAll("[data-tidal-action]").forEach(function(control) {
+                        control.disabled = true;
+                    });
+                    try {
+                        const response = await fetch("/api/hydro2/configuration/tidal/" + action, {
+                            method: "POST",
+                            credentials: "same-origin"
+                        });
+                        const result = await response.json();
+                        if (!response.ok) {
+                            throw new Error(result.message || "Unable to update Tidal service.");
+                        }
+                        status.textContent = result.message;
+                        window.location.reload();
+                    } catch (error) {
+                        status.textContent = error.message || "Unable to update Tidal service.";
+                        document.querySelectorAll("[data-tidal-action]").forEach(function(control) {
+                            control.disabled = false;
+                        });
+                    }
+                });
+            });
+
             document.getElementById("hydro2-configuration-form").addEventListener("submit", async function(event) {
                 event.preventDefault();
                 const status = document.getElementById("hydro2-configuration-status");

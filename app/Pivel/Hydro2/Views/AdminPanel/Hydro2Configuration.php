@@ -8,6 +8,7 @@ use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\Tidal\ITidalService;
 use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
+use Pivel\Hydro2\Services\Tidal\TidalStatus;
 
 class Hydro2Configuration extends BaseAdminPanelViewPage
 {
@@ -22,6 +23,9 @@ class Hydro2Configuration extends BaseAdminPanelViewPage
     protected string $TidalLogPath;
     protected string $TidalLogLevelOptions;
     protected string $TidalStatus;
+    protected string $TidalStartDisabled;
+    protected string $TidalStopDisabled;
+    protected string $TidalRestartDisabled;
     protected bool $RestartRequired;
 
     public function __construct(
@@ -58,7 +62,15 @@ class Hydro2Configuration extends BaseAdminPanelViewPage
         $this->TidalLogLevelOptions = $this->BuildLogLevelOptions(
             $configurationService->Get('logging.tidal.level', 'DEBUG') ?? 'DEBUG',
         );
-        $this->TidalStatus = ucfirst($tidalService->GetStatus()->value);
+        $status = $tidalService->GetStatus();
+        $this->TidalStatus = ucfirst($status->value);
+        $this->TidalStartDisabled = $status === TidalStatus::Stopped ? '' : 'disabled';
+        $this->TidalStopDisabled = in_array($status, [TidalStatus::Stopped, TidalStatus::Stopping], true)
+            ? 'disabled'
+            : '';
+        $this->TidalRestartDisabled = in_array($status, [TidalStatus::Starting, TidalStatus::Stopping], true)
+            ? 'disabled'
+            : '';
         $this->RestartRequired = $tidalService->IsRestartRequired();
     }
 

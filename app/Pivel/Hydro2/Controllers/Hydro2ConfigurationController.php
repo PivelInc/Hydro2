@@ -17,7 +17,9 @@ use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\ILoggerService;
 use Pivel\Hydro2\Services\Identity\IIdentityService;
 use Pivel\Hydro2\Services\LoggerService;
+use Pivel\Hydro2\Services\Tidal\ITidalService;
 use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
+use Pivel\Hydro2\Services\Tidal\TidalStatus;
 use RuntimeException;
 
 #[RoutePrefix('api/hydro2/configuration')]
@@ -28,6 +30,7 @@ class Hydro2ConfigurationController extends BaseController
         private IConfigurationService $configurationService,
         private IIdentityService $identityService,
         private ILoggerService $logger,
+        private ITidalService $tidalService,
         Request $request,
     ) {
         parent::__construct($request);
@@ -36,9 +39,9 @@ class Hydro2ConfigurationController extends BaseController
     #[Route(Method::POST, 'settings')]
     public function SaveSettings(): Response
     {
-        $user = $this->identityService->GetUserFromRequestOrVisitor($this->request);
-        if (!$user->GetUserRole()?->HasPermission(Permissions::ManageHydro2Configuration->value)) {
-            return new Response(status: StatusCode::NotFound);
+        $authorization = $this->Authorize();
+        if ($authorization !== null) {
+            return $authorization;
         }
 
         $fieldNames = [
@@ -127,6 +130,78 @@ class Hydro2ConfigurationController extends BaseController
         $this->logger->Info('Pivel/Hydro2', 'Hydro2 configuration settings were saved.');
 
         return new JsonResponse(['message' => 'Configuration saved.']);
+    }
+
+    #[Route(Method::POST, 'tidal/start')]
+    public function StartTidal(): Response
+    {
+        return $this->ControlTidal(
+            function (): void {
+                $this->tidalService->StartTidalWorker();
+            },
+            'Unable to start Tidal.',
+            'Tidal worker started.',
+        );
+    }
+
+    #[Route(Method::POST, 'tidal/stop')]
+    public function StopTidal(): Response
+    {
+        return $this->ControlTidal(
+            function (): void {
+                $this->tidalService->StopTidalService();
+            },
+            'Unable to stop Tidal.',
+            'Tidal worker stopped.',
+        );
+    }
+
+    #[Route(Method::POST, 'tidal/restart')]
+    public function RestartTidal(): Response
+    {
+        return $this->ControlTidal(
+            function (): void {
+                if ($this->tidalService->GetStatus() !== TidalStatus::Stopped) {
+                    $this->tidalService->StopTidalService();
+                }
+                $this->tidalService->StartTidalWorker();
+            },
+            'Unable to restart Tidal.',
+            'Tidal worker restarted.',
+        );
+    }
+
+    private function Authorize(): ?Response
+    {
+        $user = $this->identityService->GetUserFromRequestOrVisitor($this->request);
+        if (!$user->GetUserRole()?->HasPermission(Permissions::ManageHydro2Configuration->value)) {
+            return new Response(status: StatusCode::NotFound);
+        }
+
+        return null;
+    }
+
+    private function ControlTidal(callable $action, string $errorMessage, string $successMessage): Response
+    {
+        $authorization = $this->Authorize();
+        if ($authorization !== null) {
+            return $authorization;
+        }
+
+        try {
+            $action();
+            return new JsonResponse([
+                'message' => $successMessage,
+                'status' => $this->tidalService->GetStatus()->value,
+                'restart_required' => $this->tidalService->IsRestartRequired(),
+            ]);
+        } catch (RuntimeException $exception) {
+            $this->logger->Error('Pivel/Hydro2', $errorMessage . ' ' . $exception->getMessage());
+            return new JsonResponse(
+                ['message' => $errorMessage],
+                status: StatusCode::ServiceUnavailable,
+            );
+        }
     }
 
     private function BadRequest(string $message): JsonResponse

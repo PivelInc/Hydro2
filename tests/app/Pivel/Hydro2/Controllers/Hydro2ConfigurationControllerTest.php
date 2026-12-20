@@ -14,6 +14,9 @@ use Pivel\Hydro2\Models\Permissions;
 use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\ILoggerService;
 use Pivel\Hydro2\Services\Identity\IIdentityService;
+use Pivel\Hydro2\Services\Tidal\ITidalService;
+use Pivel\Hydro2\Services\Tidal\TidalStatus;
+use RuntimeException;
 
 #[CoversClass(Hydro2ConfigurationController::class)]
 class Hydro2ConfigurationControllerTest extends TestCase
@@ -56,6 +59,7 @@ class Hydro2ConfigurationControllerTest extends TestCase
             $this->createStub(IConfigurationService::class),
             $identityService,
             $this->createStub(ILoggerService::class),
+            $this->createStub(ITidalService::class),
             new Request([]),
         );
 
@@ -88,6 +92,7 @@ class Hydro2ConfigurationControllerTest extends TestCase
             $configurationService,
             $identityService,
             $logger,
+            $this->createStub(ITidalService::class),
             $this->CreateRequest($this->ValidSettings()),
         );
 
@@ -111,12 +116,123 @@ class Hydro2ConfigurationControllerTest extends TestCase
             $configurationService,
             $identityService,
             $this->createStub(ILoggerService::class),
+            $this->createStub(ITidalService::class),
             $this->CreateRequest($this->ValidSettings(['tidal_listen_port' => '65536'])),
         );
 
         $response = $controller->SaveSettings();
 
         $this->assertSame(StatusCode::BadRequest, $response->getStatus());
+    }
+
+    public function testTidalControlsRequireConfigurationPermission(): void
+    {
+        $tidalService = $this->createMock(ITidalService::class);
+        $tidalService->expects($this->never())->method('StartTidalWorker');
+        $identityService = $this->createStub(IIdentityService::class);
+        $identityService->method('GetUserFromRequestOrVisitor')->willReturn(new User());
+        $controller = new Hydro2ConfigurationController(
+            new Hydro2($this->appDirectory, $this->appDirectory),
+            $this->createStub(IConfigurationService::class),
+            $identityService,
+            $this->createStub(ILoggerService::class),
+            $tidalService,
+            new Request([]),
+        );
+
+        $response = $controller->StartTidal();
+
+        $this->assertSame(StatusCode::NotFound, $response->getStatus());
+    }
+
+    public function testAuthorizedUserCanStartTidalWorker(): void
+    {
+        $tidalService = $this->createMock(ITidalService::class);
+        $tidalService->expects($this->once())->method('StartTidalWorker');
+        $tidalService->method('GetStatus')->willReturn(TidalStatus::Running);
+        $tidalService->method('IsRestartRequired')->willReturn(false);
+        $controller = $this->CreateController($tidalService);
+
+        $response = $controller->StartTidal();
+
+        $this->assertSame(StatusCode::OK, $response->getStatus());
+        $this->assertSame([
+            'message' => 'Tidal worker started.',
+            'status' => 'running',
+            'restart_required' => false,
+        ], json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testAuthorizedUserCanStopTidalWorker(): void
+    {
+        $tidalService = $this->createMock(ITidalService::class);
+        $tidalService->expects($this->once())->method('StopTidalService');
+        $tidalService->method('GetStatus')->willReturn(TidalStatus::Stopped);
+        $tidalService->method('IsRestartRequired')->willReturn(false);
+        $controller = $this->CreateController($tidalService);
+
+        $response = $controller->StopTidal();
+
+        $this->assertSame(StatusCode::OK, $response->getStatus());
+        $this->assertSame('stopped', json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    public function testRestartStopsExistingWorkerBeforeStartingReplacement(): void
+    {
+        $operations = [];
+        $tidalService = $this->createMock(ITidalService::class);
+        $tidalService->expects($this->exactly(2))->method('GetStatus')
+            ->willReturnOnConsecutiveCalls(TidalStatus::Running, TidalStatus::Running);
+        $tidalService->expects($this->once())->method('StopTidalService')
+            ->willReturnCallback(static function () use (&$operations): void {
+                $operations[] = 'stop';
+            });
+        $tidalService->expects($this->once())->method('StartTidalWorker')
+            ->willReturnCallback(static function () use (&$operations): void {
+                $operations[] = 'start';
+            });
+        $tidalService->method('IsRestartRequired')->willReturn(false);
+        $logger = $this->createMock(ILoggerService::class);
+        $logger->expects($this->never())->method('Error');
+        $controller = $this->CreateController($tidalService, $logger);
+
+        $response = $controller->RestartTidal();
+
+        $this->assertSame(StatusCode::OK, $response->getStatus());
+        $this->assertSame(['stop', 'start'], $operations);
+    }
+
+    public function testTidalControlErrorsAreLoggedAndReturned(): void
+    {
+        $tidalService = $this->createMock(ITidalService::class);
+        $tidalService->expects($this->once())
+            ->method('StartTidalWorker')
+            ->willThrowException(new RuntimeException('worker failed'));
+        $logger = $this->createMock(ILoggerService::class);
+        $logger->expects($this->once())
+            ->method('Error')
+            ->with('Pivel/Hydro2', 'Unable to start Tidal. worker failed');
+        $controller = $this->CreateController($tidalService, $logger);
+
+        $response = $controller->StartTidal();
+
+        $this->assertSame(StatusCode::ServiceUnavailable, $response->getStatus());
+        $this->assertSame(
+            ['message' => 'Unable to start Tidal.'],
+            json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR),
+        );
+    }
+
+    private function CreateController(ITidalService $tidalService, ?ILoggerService $logger = null): Hydro2ConfigurationController
+    {
+        return new Hydro2ConfigurationController(
+            new Hydro2($this->appDirectory, $this->appDirectory),
+            $this->createStub(IConfigurationService::class),
+            $this->IdentityServiceWithConfigurationPermission(),
+            $logger ?? $this->createStub(ILoggerService::class),
+            $tidalService,
+            new Request([]),
+        );
     }
 
     /**
