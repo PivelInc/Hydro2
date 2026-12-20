@@ -238,7 +238,7 @@ class TidalService implements ITidalService
             throw new RuntimeException("Tidal worker entry point was not found: {$entryPoint}");
         }
         (new DetachedProcessLauncher())->Launch(
-            [$this->GetPhpCliBinary(), '-f', $entryPoint, '~TidalStart'],
+            [$this->GetPhpCliBinary(), '-f', $entryPoint, 'TidalStart'],
             $this->_app->MainAppDir,
         );
 

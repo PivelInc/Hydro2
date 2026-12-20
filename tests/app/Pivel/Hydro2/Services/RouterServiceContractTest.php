@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\Route;
 use Pivel\Hydro2\Extensions\RoutePrefix;
 use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Controllers\TidalController;
 use Pivel\Hydro2\Models\HTTP\Method;
 use Pivel\Hydro2\Services\ILoggerService;
 use Pivel\Hydro2\Services\PackageManifestService;
@@ -86,6 +87,30 @@ class RouterServiceContractTest extends TestCase
         $healthRoutes = $router->GetMatchingRoutes(Method::GET, '/health');
         $this->assertCount(1, $healthRoutes);
         $this->assertSame('Health', $healthRoutes[0]['controller_method']);
+    }
+
+    public function testTidalCliRouteUsesNormalizedEndpointWithoutRoutePrefixMarker(): void
+    {
+        $manifestService = $this->createStub(PackageManifestService::class);
+        $manifestService->method('GetPackageManifest')->willReturn([
+            'Pivel' => [
+                'Hydro2' => [
+                    'controllers' => [TidalController::class],
+                ],
+            ],
+        ]);
+        $router = new RouterService(
+            new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()),
+            $this->createStub(ILoggerService::class),
+            $manifestService,
+        );
+        $router->RegisterRoutesFromAttributes();
+
+        $routes = $router->GetMatchingRoutes(Method::CLI, 'TidalStart');
+
+        $this->assertCount(1, $routes);
+        $this->assertSame('StartTidalService', $routes[0]['controller_method']);
+        $this->assertCount(0, $router->GetMatchingRoutes(Method::CLI, '~TidalStart'));
     }
 }
 

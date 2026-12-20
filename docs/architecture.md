@@ -96,7 +96,9 @@ Admin start controls launch Tidal in a separate PHP CLI worker; stop controls
 use the shared file-based stop signal and wait for the worker to exit. The
 launcher uses native process detachment for Windows and POSIX systems rather
 than relying on shell-specific daemon commands. Authorized administrators can
-start, stop, and restart the worker from the Hydro2 configuration page.
+start, stop, and restart the worker from the Hydro2 configuration page. The
+worker invokes the normalized `TidalStart` CLI route; the `~` in its route
+declaration suppresses the route prefix and is not part of the CLI argument.
 
 Core and Tidal logs use independent file paths and minimum severity levels.
 Tidal messages are written through the Tidal log channel and also emitted by
