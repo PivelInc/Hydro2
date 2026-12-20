@@ -3,12 +3,10 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\RequireScript;
 
 #[CoversClass(RequireScript::class)]
-#[UsesClass(RequireScript::class)]
 class RequireScriptTest extends TestCase
 {
     public function testConstructor()

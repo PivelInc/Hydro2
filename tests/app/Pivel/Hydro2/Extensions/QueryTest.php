@@ -3,13 +3,11 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\Database\Order;
 
 #[CoversClass(Query::class)]
-#[UsesClass(Query::class)]
 class QueryTest extends TestCase
 {
     public function testConstruction()

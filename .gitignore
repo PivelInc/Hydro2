@@ -1,4 +1,5 @@
 *.code-workspace
+/vendor/
 app/dbconfig.json
 app/routes.json
 app/persistenceprofiles.json

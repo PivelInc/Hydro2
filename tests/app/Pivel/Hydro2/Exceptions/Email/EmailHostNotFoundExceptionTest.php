@@ -3,12 +3,10 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Exceptions\Email\EmailHostNotFoundException;
 
 #[CoversClass(EmailHostNotFoundException::class)]
-#[UsesClass(EmailHostNotFoundException::class)]
 class EmailHostNotFoundExceptionTest extends TestCase
 {
     public function testException()

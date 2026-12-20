@@ -3,12 +3,10 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Attributes\Entity\ForeignEntityOneToMany;
 
 #[CoversClass(ForeignEntityOneToMany::class)]
-#[UsesClass(ForeignEntityOneToMany::class)]
 class ForeignEntityOneToManyTest extends TestCase
 {
     public function testConstructor()

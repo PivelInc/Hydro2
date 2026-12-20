@@ -3,12 +3,10 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Hydro2;
 
 #[CoversClass(Hydro2::class)]
-#[UsesClass(Hydro2::class)]
 class Hydro2Test extends TestCase
 {
     public function testHydro2BuilderShouldReturnHydro2Instance()
