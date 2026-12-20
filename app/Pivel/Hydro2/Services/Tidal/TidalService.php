@@ -25,6 +25,7 @@ class TidalService implements ITidalService
     private ILoggerService $_logger;
     private IEntityService $_entityService;
     private PackageManifestService $_packageManifestService;
+    private TidalConfiguration $_configuration;
     
     private IEntityRepository $_tokenRepository;
 
@@ -36,12 +37,14 @@ class TidalService implements ITidalService
         ILoggerService $logger,
         PackageManifestService $packageManifestService,
         IEntityService $entityService,
+        TidalConfiguration $configuration,
     )
     {
         $this->_app = $app;
         $this->_logger = $logger;
         $this->_entityService = $entityService;
         $this->_packageManifestService = $packageManifestService;
+        $this->_configuration = $configuration;
         
         $this->_tokenRepository = $this->_entityService->GetRepository(TidalToken::class);
     }
@@ -63,18 +66,12 @@ class TidalService implements ITidalService
 
         $token = $this->CreateToken(new DateTime('+1 minute'), null, 'tidal_publish_event');
 
-        $tidalServerAddress = "ws://localhost:8080";
-        $address = parse_url($tidalServerAddress);
-        if ($address === false || !isset($address['host'])) {
-            $this->_logger->Error(self::LOG_PACKAGE_NAME, "Invalid Tidal server address: {$tidalServerAddress}");
-            return false;
-        }
-
-        $host = $address['host'];
-        $port = $address['port'] ?? 80;
         $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-        if ($socket === false || !socket_connect($socket, $host, $port)) {
-            $this->_logger->Error(self::LOG_PACKAGE_NAME, "Unable to connect to Tidal server at {$tidalServerAddress}");
+        if ($socket === false || !socket_connect($socket, $this->_configuration->internalHost, $this->_configuration->listenPort)) {
+            $this->_logger->Error(
+                self::LOG_PACKAGE_NAME,
+                "Unable to connect to Tidal server at {$this->_configuration->internalHost}:{$this->_configuration->listenPort}",
+            );
             if ($socket !== false) {
                 socket_close($socket);
             }
@@ -83,8 +80,8 @@ class TidalService implements ITidalService
 
         try {
             $webSocketKey = base64_encode(random_bytes(16));
-            $handshake = "GET / HTTP/1.1\r\n"
-                . "Host: {$host}:{$port}\r\n"
+            $handshake = "GET {$this->_configuration->path} HTTP/1.1\r\n"
+                . "Host: {$this->_configuration->internalHost}:{$this->_configuration->listenPort}\r\n"
                 . "Upgrade: websocket\r\n"
                 . "Connection: Upgrade\r\n"
                 . "Sec-WebSocket-Key: {$webSocketKey}\r\n"
@@ -210,14 +207,24 @@ class TidalService implements ITidalService
         }
     }
 
-    public function IsTidalRunning() : bool {
-        return TidalServer::IsRunning();
+    public function GetPublicUrl(string $httpBaseUrl): string
+    {
+        return $this->_configuration->GetPublicUrl($httpBaseUrl);
     }
 
-    public function StartTidalService() : never {
+    public function GetStatus(): TidalStatus
+    {
+        return TidalServer::GetStatus($this->_configuration);
+    }
+
+    public function IsTidalRunning() : bool {
+        return $this->GetStatus() === TidalStatus::Running;
+    }
+
+    public function StartTidalService() : void {
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Request to start Tidal service...");
         echo "Request to start Tidal service...\n";
-        if ($this->IsTidalRunning()) {
+        if ($this->GetStatus() !== TidalStatus::Stopped) {
             $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Tidal service is already running.");
             echo "Tidal is already running.\n";
             throw new \Exception("Tidal service is already running");
@@ -226,13 +233,13 @@ class TidalService implements ITidalService
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Starting Tidal service...");
         echo "Starting tidal service...\n";
 
-        $this->server = new TidalServer($this->_app, $this->_logger, $this, "0.0.0.0:8080");
+        $this->server = new TidalServer($this->_app, $this->_logger, $this, $this->_configuration);
 
         // SIGINT = 2
         $this->_app->OnSignal(2, function() {
             echo "SIGINT received. Stopping Tidal service...\n";
             $this->_logger->Info(self::LOG_PACKAGE_NAME, "SIGINT received. Stopping Tidal service...");
-            TidalServer::Stop();
+            TidalServer::Stop($this->_configuration);
         });
 
         // register all Tidal subscriptions
@@ -256,14 +263,12 @@ class TidalService implements ITidalService
         }
 
         $this->server->Start();
-
-        exit();
     }
 
     public function StopTidalService() : void {
         echo "Request to stop Tidal service...\n";
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Request to stop Tidal service...");
-        if (!$this->IsTidalRunning()) {
+        if ($this->GetStatus() === TidalStatus::Stopped) {
             echo "Tidal is not running.\n";
             $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Tidal service not running.");
             return;
@@ -272,7 +277,7 @@ class TidalService implements ITidalService
         echo "Stopping Tidal service...\n";
         $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Stopping Tidal service...");
         
-        TidalServer::Stop();
+        TidalServer::Stop($this->_configuration);
 
         echo "Tidal service stopped.\n";
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Tidal service stopped.");

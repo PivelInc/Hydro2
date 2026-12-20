@@ -303,11 +303,10 @@ var H = {
          */
         _handlers = [];
         _subscriptions = [];
-        constructor(host, port) {
-            this._host = host;
-            this._port = port;
+        constructor(url) {
+            this._url = url;
             try {
-                this._socket = new WebSocket("wss://" + host + ":" + port + "/ws");
+                this._socket = new WebSocket(url);
                 console.log('WebSocket - status '+this._socket.readyState);
                 this._socket.onopen = this.onSocketOpen.bind(this);
                 this._socket.onmessage = this.onSocketMessageReceived.bind(this);
@@ -460,12 +459,15 @@ var H = {
                 return;
             }
             
-            // if host is null, use window.location.hostname
-            if (host == null) {
-                host = window.location.hostname;
+            var url = host;
+            if (url == null || !/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
+                if (host == null) {
+                    host = window.location.hostname;
+                }
+                url = "wss://" + host + ":" + port + "/ws";
             }
 
-            this._tidal = new H.Tidal(host, port);
+            this._tidal = new H.Tidal(url);
 
             this._tidal.on("connected", () => {
                 console.log("Tidal connected");

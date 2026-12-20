@@ -14,7 +14,9 @@ interface ITidalService
     public function GetTokensByUserId(Uuid $userId): array;
     public function GetTokensByReference(string $reference): array;
     public function DeleteTokensByReference(string $reference): void;
+    public function GetPublicUrl(string $httpBaseUrl): string;
+    public function GetStatus(): TidalStatus;
     public function IsTidalRunning() : bool;
-    public function StartTidalService() : never;
+    public function StartTidalService() : void;
     public function StopTidalService() : void;
 }

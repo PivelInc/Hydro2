@@ -15,6 +15,7 @@ use Pivel\Hydro2\Services\PackageManifestService;
 use Pivel\Hydro2\Services\Tidal\ITidalServer;
 use Pivel\Hydro2\Services\Tidal\ITidalService;
 use Pivel\Hydro2\Services\Tidal\TidalConnection;
+use Pivel\Hydro2\Services\Tidal\TidalStatus;
 use Pivel\Hydro2\Services\UserNotificationService;
 
 #[RoutePrefix('api/hydro2/tidal')]
@@ -40,8 +41,12 @@ class TidalController extends BaseController
     #[Route(Method::GET, 'status')]
     public function GetTidalServiceStatus(): JsonResponse
     {
-        $status = $this->_tidalService->IsTidalRunning();
-        return new JsonResponse(['status' => $status]);
+        $state = $this->_tidalService->GetStatus();
+        return new JsonResponse([
+            'status' => $state === TidalStatus::Running,
+            'state' => $state->value,
+            'public_url' => $this->_tidalService->GetPublicUrl($this->request->baseUrl),
+        ]);
     }
 
     #[Route(Method::CLI, '~TidalStart')]

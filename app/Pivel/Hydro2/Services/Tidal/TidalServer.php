@@ -8,6 +8,7 @@ use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\Identity\User;
 use Pivel\Hydro2\Models\Uuid;
 use Pivel\Hydro2\Services\ILoggerService;
+use RuntimeException;
 use Socket;
 
 class TidalServer implements ITidalServer
@@ -15,7 +16,7 @@ class TidalServer implements ITidalServer
     private Hydro2 $_app;
     private ILoggerService $_logger;
     private ITidalService $_tidalService;
-    private string $_address;
+    private TidalConfiguration $_configuration;
 
     private array $_subscriptions = [];
     /**
@@ -33,63 +34,90 @@ class TidalServer implements ITidalServer
     // contains all connections, even if they haven't submitted a token yet.
     private array $_connections = [];
 
-    public function __construct(Hydro2 $app, ILoggerService $logger, ITidalService $tidalService, string $address)
+    public function __construct(Hydro2 $app, ILoggerService $logger, ITidalService $tidalService, TidalConfiguration $configuration)
     {
         $this->_app = $app;
         $this->_logger = $logger;
         $this->_tidalService = $tidalService;
-        $this->_address = $address;
+        $this->_configuration = $configuration;
     }
 
     public function Start(): void
     {
+        $stopFile = $this->_configuration->GetStopFilePath();
+        if (is_file($stopFile) && !unlink($stopFile)) {
+            throw new RuntimeException("Unable to clear the previous Tidal stop signal.");
+        }
+        $this->writeStatus(TidalStatus::Starting);
+
         $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-        if (!$socket) {
-            $this->_logger->Error("TidalServer", "Failed to create socket: " . socket_strerror(socket_last_error()));
-            return;
+        if ($socket === false) {
+            $message = "Failed to create socket: " . socket_strerror(socket_last_error());
+            $this->_logger->Error("TidalServer", $message);
+            $this->writeStatus(TidalStatus::Stopped);
+            throw new RuntimeException($message);
         }
 
-        if (!socket_set_option($socket, SOL_SOCKET, SO_REUSEADDR, 1)) {
-            $this->_logger->Error("TidalServer", "Failed to set socket option: " . socket_strerror(socket_last_error($socket)));
-            return;
+        try {
+            if (!socket_set_option($socket, SOL_SOCKET, SO_REUSEADDR, 1)) {
+                throw new RuntimeException("Failed to set socket option: " . socket_strerror(socket_last_error($socket)));
+            }
+            if (!socket_bind($socket, $this->_configuration->listenAddress, $this->_configuration->listenPort)) {
+                throw new RuntimeException("Failed to bind socket: " . socket_strerror(socket_last_error($socket)));
+            }
+            if (!socket_listen($socket)) {
+                throw new RuntimeException("Failed to listen on socket: " . socket_strerror(socket_last_error($socket)));
+            }
+
+            $this->loop($socket);
+        } catch (\Throwable $exception) {
+            $this->_logger->Error("TidalServer", $exception->getMessage());
+            $this->writeStatus(TidalStatus::Stopped);
+            throw $exception;
+        } finally {
+            socket_close($socket);
         }
-
-        $address_parts = explode(':', $this->_address);
-        $ip = $address_parts[0];
-        $port = (int)$address_parts[1] ?? 8080;
-
-        if (!socket_bind($socket, $ip, $port)) {
-            $this->_logger->Error("TidalServer", "Failed to bind socket: " . socket_strerror(socket_last_error($socket)));
-            return;
-        }
-
-        if (!socket_listen($socket)) {
-            $this->_logger->Error("TidalServer", "Failed to listen on socket: " . socket_strerror(socket_last_error($socket)));
-            return;
-        }
-
-        $this->loop($socket);
     }
 
-    public static function Stop(): void
+    public static function Stop(TidalConfiguration $configuration, int $timeoutSeconds = 10): void
     {
-        touch(__DIR__ . '/tidal_server_stop');
-        while (self::IsRunning()) {
+        if ($timeoutSeconds < 0) {
+            throw new \InvalidArgumentException('Tidal stop timeout must not be negative.');
+        }
+        if (self::GetStatus($configuration) === TidalStatus::Stopped) {
+            return;
+        }
+
+        self::writeState($configuration, TidalStatus::Stopping);
+        if (!touch($configuration->GetStopFilePath())) {
+            throw new RuntimeException("Unable to create the Tidal stop signal.");
+        }
+        $deadline = time() + $timeoutSeconds;
+        while (self::GetStatus($configuration) !== TidalStatus::Stopped) {
+            if (time() >= $deadline) {
+                throw new RuntimeException("Timed out waiting for Tidal to stop.");
+            }
             sleep(1);
         }
-        unlink(__DIR__ . '/tidal_server_stop');
+
+        if (file_exists($configuration->GetStopFilePath()) && !unlink($configuration->GetStopFilePath())) {
+            throw new RuntimeException("Unable to remove the Tidal stop signal.");
+        }
     }
 
-    public static function IsRunning() : bool {
-        // check if /tidal_server_running.lock exists and is less than 5 seconds old
-        $lock_file = __DIR__ . '/tidal_server_running.lock';
-        if (file_exists($lock_file)) {
-            $last_modified = filemtime($lock_file);
-            if (time() - $last_modified < 5) {
-                return true;
-            }
+    public static function GetStatus(TidalConfiguration $configuration): TidalStatus
+    {
+        $state = self::readState($configuration);
+        if ($state === null || time() - $state['updated_at'] > 5) {
+            return TidalStatus::Stopped;
         }
-        return false;
+
+        return TidalStatus::from($state['status']);
+    }
+
+    public static function IsRunning(TidalConfiguration $configuration): bool
+    {
+        return self::GetStatus($configuration) === TidalStatus::Running;
     }
 
     public function Subscribe(string $event, callable $callback): void
@@ -184,21 +212,20 @@ class TidalServer implements ITidalServer
     {
         $nextKeepAliveTime = time() + 60; // 30 seconds from now
         while (true) {
-            touch(__DIR__ . '/tidal_server_running.lock');
-            if (file_exists(__DIR__ . '/tidal_server_stop')) {
-                unlink(__DIR__ . '/tidal_server_stop');
-                unlink(__DIR__ . '/tidal_server_running.lock');
+            if (file_exists($this->_configuration->GetStopFilePath())) {
+                $this->writeStatus(TidalStatus::Stopping);
                 // disconnect all clients
                 echo "Stopping Tidal server. Disconnecting all clients...\n";
                 $this->_logger->Info("TidalServer", "Stopping Tidal server. Disconnecting all clients...");
                 foreach ($this->_connections as $connection) {
                     $this->disconnectClient($connection->socket, false);
                 }
-                socket_close($socket);
+                $this->writeStatus(TidalStatus::Stopped);
                 echo "Tidal server stopped.\n";
                 $this->_logger->Info("TidalServer", "Tidal server stopped.");
                 break;
             }
+            $this->writeStatus(TidalStatus::Running);
 
             $now = time();
             if ($now >= $nextKeepAliveTime) {
@@ -294,6 +321,64 @@ class TidalServer implements ITidalServer
         }
     }
 
+    private function writeStatus(TidalStatus $status): void
+    {
+        self::writeState($this->_configuration, $status);
+    }
+
+    private static function writeState(TidalConfiguration $configuration, TidalStatus $status): void
+    {
+        if (!is_dir($configuration->stateDirectory)
+            && !mkdir($configuration->stateDirectory, 0770, true)
+            && !is_dir($configuration->stateDirectory)
+        ) {
+            throw new RuntimeException("Unable to create Tidal state directory: {$configuration->stateDirectory}");
+        }
+
+        $state = json_encode([
+            'status' => $status->value,
+            'updated_at' => time(),
+        ], JSON_THROW_ON_ERROR);
+        if (file_put_contents($configuration->GetStateFilePath(), $state, LOCK_EX) === false) {
+            throw new RuntimeException("Unable to write Tidal status file.");
+        }
+    }
+
+    /**
+     * @return array{status: string, updated_at: int}|null
+     */
+    private static function readState(TidalConfiguration $configuration): ?array
+    {
+        $stateFile = $configuration->GetStateFilePath();
+        if (!is_file($stateFile)) {
+            return null;
+        }
+
+        $handle = fopen($stateFile, 'rb');
+        if ($handle === false) {
+            throw new RuntimeException("Unable to read Tidal status file.");
+        }
+        try {
+            if (!flock($handle, LOCK_SH)) {
+                throw new RuntimeException("Unable to lock Tidal status file.");
+            }
+            $contents = stream_get_contents($handle);
+            flock($handle, LOCK_UN);
+        } finally {
+            fclose($handle);
+        }
+        if ($contents === false) {
+            throw new RuntimeException("Unable to read Tidal status file.");
+        }
+
+        $state = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($state) || !isset($state['status'], $state['updated_at']) || !is_int($state['updated_at'])) {
+            throw new RuntimeException("Invalid Tidal status file.");
+        }
+
+        TidalStatus::from($state['status']);
+        return $state;
+    }
 
     // unadjusted code
     private function process(TidalConnection $connection, string $message)
@@ -464,9 +549,11 @@ class TidalServer implements ITidalServer
             }
         }
         if (isset($headers['get'])) {
-            //$connection->requestedResource = $headers['get'];
+            $requestedPath = parse_url($headers['get'], PHP_URL_PATH);
+            if ($requestedPath !== $this->_configuration->path) {
+                $handshakeResponse = "HTTP/1.1 404 Not Found\r\n\r\n";
+            }
         } else {
-            // todo: fail the connection
             $handshakeResponse = "HTTP/1.1 405 Method Not Allowed\r\n\r\n";
         }
         if (!isset($headers['host']) || !$this->checkHost($headers['host'])) {

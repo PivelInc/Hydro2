@@ -9,10 +9,11 @@ use Pivel\Hydro2\Services\ILoggerService;
 
 interface ITidalServer
 {
-    public function __construct(Hydro2 $app, ILoggerService $logger, ITidalService $tidalService, string $address);
+    public function __construct(Hydro2 $app, ILoggerService $logger, ITidalService $tidalService, TidalConfiguration $configuration);
     public function Start() : void;
-    public static function Stop() : void;
-    public static function IsRunning() : bool;
+    public static function Stop(TidalConfiguration $configuration, int $timeoutSeconds = 10) : void;
+    public static function GetStatus(TidalConfiguration $configuration) : TidalStatus;
+    public static function IsRunning(TidalConfiguration $configuration) : bool;
     /**
      * Subscribe to a Tidal event.
      *

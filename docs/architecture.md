@@ -74,13 +74,18 @@ Tidal configuration has one source of truth for its internal listen address and
 port, public websocket URL and path, and TLS termination expectations. Browser
 connections and server-side publishing derive their endpoints from that
 configuration; neither embeds a separate host, scheme, port, or path.
+The deployment variables are `HYDRO2_TIDAL_LISTEN_ADDRESS`,
+`HYDRO2_TIDAL_LISTEN_PORT`, `HYDRO2_TIDAL_INTERNAL_HOST`,
+`HYDRO2_TIDAL_PATH`, `HYDRO2_TIDAL_PUBLIC_URL`, and
+`HYDRO2_TIDAL_STATE_DIRECTORY`.
 
-The public health contract distinguishes configured, starting, ready, stopping,
-and stopped states. Starting and stopping are explicit lifecycle operations;
-an operating-system process check or a recently touched lock file is not by
-itself proof that the listener is accepting connections. TLS may terminate at a
-reverse proxy, but the public `wss` URL and internal transport must be
-configurable independently.
+The public health contract reports `starting`, `running`, `stopping`, or
+`stopped`; `running` is written only after the listener has bound and begun
+accepting connections. State is maintained outside the source tree with a
+heartbeat, so a stale heartbeat reports `stopped`. An operating-system process
+check is not by itself proof that the listener is accepting connections. TLS
+may terminate at a reverse proxy, but the public `wss` URL and internal
+transport must be configurable independently.
 
 ## Package manifests
 

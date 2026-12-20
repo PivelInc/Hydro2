@@ -46,6 +46,29 @@ composer test
 
 Continuous integration runs the suite on PHP 8.3, 8.4, and 8.5.
 
+## Tidal configuration
+
+Tidal listens on `0.0.0.0:8080` by default, while its public websocket URL is
+derived from the HTTP request's scheme and host (`ws` for HTTP and `wss` for
+HTTPS) with the `/ws` path. Set an explicit public URL for deployments using a
+reverse proxy, nonstandard public port, or different websocket path. Configure
+deployments with:
+
+- `HYDRO2_TIDAL_LISTEN_ADDRESS` and `HYDRO2_TIDAL_LISTEN_PORT` for the
+  IPv4 listener.
+- `HYDRO2_TIDAL_INTERNAL_HOST` for Hydro2's server-side event publisher
+  (defaults to `127.0.0.1`).
+- `HYDRO2_TIDAL_PATH` for the listener handshake path (defaults to `/ws`).
+- `HYDRO2_TIDAL_PUBLIC_URL` to override the public `ws://` or `wss://` URL,
+  including its externally routed path.
+- `HYDRO2_TIDAL_STATE_DIRECTORY` to select the directory used for process
+  status and stop signals.
+
+The HTTP status endpoint returns `status` as a boolean for compatibility,
+`state` as `starting`, `running`, `stopping`, or `stopped`, and the resolved
+`public_url`. Pass that URL to `H.Tidal.Connect(token, publicUrl)` when using a
+non-default public endpoint.
+
 ## License
 
 Hydro2 is distributed under the [MIT License](./LICENSE).
