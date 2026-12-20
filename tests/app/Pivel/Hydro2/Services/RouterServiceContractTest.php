@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Pivel\Hydro2\Extensions\Route;
+use Pivel\Hydro2\Extensions\RoutePrefix;
+use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Models\HTTP\Method;
+use Pivel\Hydro2\Services\ILoggerService;
+use Pivel\Hydro2\Services\PackageManifestService;
+use Pivel\Hydro2\Services\RouterService;
+
+#[CoversClass(RouterService::class)]
+class RouterServiceContractTest extends TestCase
+{
+    public function testMatchesMethodsPrefixesAndPathParameters(): void
+    {
+        $manifestService = $this->createStub(PackageManifestService::class);
+        $manifestService->method('GetPackageManifest')->willReturn([
+            'Tests' => [
+                'Contract' => [
+                    'controllers' => [ContractRouteController::class],
+                ],
+            ],
+        ]);
+        $router = new RouterService(
+            new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()),
+            $this->createStub(ILoggerService::class),
+            $manifestService,
+        );
+        $router->RegisterRoutesFromAttributes();
+
+        $itemRoutes = $router->GetMatchingRoutes(Method::GET, '/api/items/42/');
+        $this->assertCount(1, $itemRoutes);
+        $this->assertSame('GetItem', $itemRoutes[0]['controller_method']);
+        $this->assertSame(
+            ['id' => '42'],
+            RouterService::ParsePathParameters($itemRoutes[0]['path'], '/api/items/42'),
+        );
+        $this->assertCount(0, $router->GetMatchingRoutes(Method::POST, '/api/items/42'));
+
+        $healthRoutes = $router->GetMatchingRoutes(Method::GET, '/health');
+        $this->assertCount(1, $healthRoutes);
+        $this->assertSame('Health', $healthRoutes[0]['controller_method']);
+    }
+}
+
+#[RoutePrefix('api')]
+class ContractRouteController
+{
+    #[Route(Method::GET, 'items/{id}')]
+    public function GetItem(): void
+    {
+    }
+
+    #[Route(Method::GET, '~/health')]
+    public function Health(): void
+    {
+    }
+}

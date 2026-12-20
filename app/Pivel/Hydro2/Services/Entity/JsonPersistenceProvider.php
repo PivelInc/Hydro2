@@ -131,7 +131,7 @@ class JsonPersistenceProvider implements IEntityPersistenceProvider
             $results = array_slice($results, $query->GetOffset(), $limit <= -1 ? null : $limit);
         }
 
-        return $results;
+        return array_values($results);
     }
 
     public function Count(EntityDefinition $collection, ?Query $query) : int
@@ -172,7 +172,7 @@ class JsonPersistenceProvider implements IEntityPersistenceProvider
         if ($pkField !== null && $pkField->AutoIncrement) {
             $nextPk = 1;
             foreach ($data[$collection->GetName()] as $row) {
-                if ($row[$pkField->FieldName] > $nextPk) {
+                if ($row[$pkField->FieldName] >= $nextPk) {
                     $nextPk = $row[$pkField->FieldName] + 1;
                 }
             }

@@ -20,9 +20,24 @@ class Hydro2Test extends TestCase
         $result = Hydro2::CreateHydro2App();
         $result->RegisterTransient(MockTransientClass::class);
         $resolvedDependency = $result->ResolveDependency(MockTransientClass::class, [1]);
+        $anotherResolvedDependency = $result->ResolveDependency(MockTransientClass::class, [2]);
+
         $this->assertInstanceOf(MockTransientClass::class, $resolvedDependency);
+        $this->assertNotSame($resolvedDependency, $anotherResolvedDependency);
         $this->assertInstanceOf(Hydro2::class, $resolvedDependency->app);
         $this->assertEquals(1, $resolvedDependency->extraArg);
+    }
+
+    public function testRegisterSingletonReusesResolvedInstance()
+    {
+        $result = Hydro2::CreateHydro2App();
+        $result->RegisterSingleton(MockTransientClass::class);
+
+        $resolvedDependency = $result->ResolveDependency(MockTransientClass::class, [1]);
+        $anotherResolvedDependency = $result->ResolveDependency(MockTransientClass::class, [2]);
+
+        $this->assertSame($resolvedDependency, $anotherResolvedDependency);
+        $this->assertSame(1, $anotherResolvedDependency->extraArg);
     }
 }
 

@@ -1,0 +1,36 @@
+<?php
+
+namespace Tests;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Services\PackageManifestService;
+use Pivel\Hydro2\Views\BaseView;
+use Pivel\Hydro2\Views\BaseWebView;
+use Pivel\Hydro2\Views\FallbackView;
+
+#[CoversClass(BaseView::class)]
+#[CoversClass(BaseWebView::class)]
+#[CoversClass(FallbackView::class)]
+class FallbackViewContractTest extends TestCase
+{
+    public function testRendersPackageVersionInWebShell(): void
+    {
+        $manifestService = $this->createStub(PackageManifestService::class);
+        $manifestService->method('GetPackageManifest')->willReturn([
+            'Pivel' => [
+                'Hydro2' => [
+                    'version' => '2.4.0',
+                ],
+            ],
+        ]);
+
+        $view = new FallbackView($manifestService);
+        $html = $view->Render(new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()));
+
+        $this->assertStringContainsString('<title>No packages loaded</title>', $html);
+        $this->assertStringContainsString('Version: 2.4.0', $html);
+        $this->assertStringContainsString('<script src="/assets/Pivel/Hydro2/hydro2-2.4.0.0.js"></script>', $html);
+    }
+}
