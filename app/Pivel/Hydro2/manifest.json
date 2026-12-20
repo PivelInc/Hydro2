@@ -45,7 +45,6 @@
 
     "persistence_providers": [
         "Pivel\\Hydro2\\Services\\Entity\\JsonPersistenceProvider",
-        "Pivel\\Hydro2\\Services\\Entity\\MySqlPersistenceProvider",
         "Pivel\\Hydro2\\Services\\Entity\\SqlitePersistenceProvider"
     ],
 

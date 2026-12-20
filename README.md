@@ -16,6 +16,8 @@ package boundaries.
 
 The MySQL and SQLite persistence providers additionally require `pdo_mysql` and
 `pdo_sqlite`, respectively.
+The MySQL adapter is distributed as the optional `Pivel/Hydro2MySql` package;
+JSON and SQLite persistence remain available from Hydro2 core.
 
 ## Install and run
 

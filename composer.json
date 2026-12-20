@@ -12,12 +12,13 @@
         "phpunit/phpunit": "^12.5"
     },
     "suggest": {
-        "ext-pdo_mysql": "Required when using the MySQL persistence provider.",
+        "ext-pdo_mysql": "Required when installing the optional Hydro2MySql package.",
         "ext-pdo_sqlite": "Required when using the SQLite persistence provider."
     },
     "autoload": {
         "psr-4": {
-            "Pivel\\Hydro2\\": "app/Pivel/Hydro2/"
+            "Pivel\\Hydro2\\": "app/Pivel/Hydro2/",
+            "Pivel\\Hydro2MySql\\": "app/Pivel/Hydro2MySql/"
         }
     },
     "scripts": {

@@ -112,6 +112,10 @@ The intended optional boundaries are identity/account management, email,
 admin UI, and database drivers. Applications that do not install those packages
 should not load or configure their services. Tidal is included in the Hydro2
 distribution but remains an independently managed service.
+The MySQL persistence adapter is the first extracted package boundary:
+`Pivel/Hydro2MySql` depends on Hydro2 core, while the JSON and SQLite adapters
+remain in core. The previous Hydro2 MySQL class name remains as a compatibility
+subclass for applications that install the optional package.
 
 Older CCMS packages and future content-management features are outside this
 contract and are not part of this migration.
