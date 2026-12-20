@@ -45,8 +45,12 @@ class About extends BaseAdminPanelViewPage
             foreach ($vendorPackages as $packageName => $package) {
                 $this->NumPackages++;
                 $version = is_array($package['version']) ? implode('.', $package['version']) : $package['version'];
+                $website = $package['author']['website'] ?? null;
+                $packageLink = \is_string($website) && $website !== ''
+                    ? "<a href=\"{$website}\" title=\"{$package['name']}\">{$package['name']}</a>"
+                    : $package['name'];
                 // TODO make this a view?
-                $this->PackageTableRows[] = "<tr><td>{$package['vendor']}</td><td><a href=\"{$package['author']['website']}\" title=\"{$package['name']}\">{$package['name']}</a></td><td>{$version}</td><td>{$package['description']}</td></tr>";
+                $this->PackageTableRows[] = "<tr><td>{$package['vendor']}</td><td>{$packageLink}</td><td>{$version}</td><td>{$package['description']}</td></tr>";
             }
         }
 
