@@ -263,13 +263,7 @@ class TidalService implements ITidalService
             return PHP_BINARY;
         }
 
-        $binaryName = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
-        $binaryPath = PHP_BINDIR . DIRECTORY_SEPARATOR . $binaryName;
-        if (!is_file($binaryPath)) {
-            throw new RuntimeException('Unable to locate the PHP CLI executable needed to start Tidal.');
-        }
-
-        return $binaryPath;
+        return PhpCliBinaryLocator::Locate(PHP_BINARY, PHP_BINDIR);
     }
 
     public function StartTidalService() : void {
