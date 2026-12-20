@@ -74,7 +74,7 @@ class ConfigurationServiceTest extends TestCase
     public function testSetRejectsEmptyKeys(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->CreateService($this->createMock(IEntityRepository::class))->Set('  ', 'value');
+        $this->CreateService($this->createStub(IEntityRepository::class))->Set('  ', 'value');
     }
 
     public function testGetThrowsWhenStorageContainsDuplicateKeys(): void
@@ -93,8 +93,9 @@ class ConfigurationServiceTest extends TestCase
 
     private function CreateService(IEntityRepository $repository): ConfigurationService
     {
-        $entityService = $this->createStub(IEntityService::class);
-        $entityService->method('GetRepository')
+        $entityService = $this->createMock(IEntityService::class);
+        $entityService->expects($this->once())
+            ->method('GetRepository')
             ->with(ConfigurationEntry::class)
             ->willReturn($repository);
 

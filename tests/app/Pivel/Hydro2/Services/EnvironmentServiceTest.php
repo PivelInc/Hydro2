@@ -14,8 +14,9 @@ class EnvironmentServiceTest extends TestCase
 {
     public function testEnvironmentTypeComesFromStoredConfiguration(): void
     {
-        $configurationService = $this->createStub(IConfigurationService::class);
-        $configurationService->method('Get')
+        $configurationService = $this->createMock(IConfigurationService::class);
+        $configurationService->expects($this->once())
+            ->method('Get')
             ->with('system.environment_type', EnvironmentType::Production->value)
             ->willReturn(EnvironmentType::Development->value);
 
@@ -26,8 +27,9 @@ class EnvironmentServiceTest extends TestCase
 
     public function testEnvironmentTypeDefaultsToProduction(): void
     {
-        $configurationService = $this->createStub(IConfigurationService::class);
-        $configurationService->method('Get')
+        $configurationService = $this->createMock(IConfigurationService::class);
+        $configurationService->expects($this->once())
+            ->method('Get')
             ->with('system.environment_type', EnvironmentType::Production->value)
             ->willReturn(null);
 
@@ -38,8 +40,11 @@ class EnvironmentServiceTest extends TestCase
 
     public function testInvalidStoredEnvironmentTypeIsRejected(): void
     {
-        $configurationService = $this->createStub(IConfigurationService::class);
-        $configurationService->method('Get')->willReturn('Invalid');
+        $configurationService = $this->createMock(IConfigurationService::class);
+        $configurationService->expects($this->once())
+            ->method('Get')
+            ->with('system.environment_type', EnvironmentType::Production->value)
+            ->willReturn('Invalid');
         $service = new EnvironmentService($configurationService);
 
         $this->expectException(InvalidArgumentException::class);
