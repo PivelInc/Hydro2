@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests;
+
+use FilesystemIterator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Pivel\Hydro2\Exceptions\PackageManifestException;
+use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Services\PackageManifestService;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+
+#[CoversClass(PackageManifestService::class)]
+class PackageManifestServiceTest extends TestCase
+{
+    private string $appDir;
+
+    protected function setUp(): void
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'hydro2-manifest-');
+        if ($temporaryFile === false || !unlink($temporaryFile) || !mkdir($temporaryFile)) {
+            $this->fail('Unable to create a temporary package directory.');
+        }
+
+        $this->appDir = $temporaryFile;
+    }
+
+    protected function tearDown(): void
+    {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($this->appDir, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
+        );
+
+        foreach ($iterator as $item) {
+            if ($item->isDir()) {
+                rmdir($item->getPathname());
+            } else {
+                unlink($item->getPathname());
+            }
+        }
+
+        rmdir($this->appDir);
+    }
+
+    public function testLoadsSemanticVersionsAndMarksDirectDependencies(): void
+    {
+        $this->writeManifest('Pivel', 'Core', $this->manifest('Pivel', 'Core', '1.2.0'));
+        $this->writeManifest('Pivel', 'Addon', $this->manifest(
+            'Pivel',
+            'Addon',
+            '2.0.0',
+            [['vendor' => 'Pivel', 'name' => 'Core', 'min_version' => '1.1.0']],
+        ));
+
+        $packages = $this->createService()->GetPackageManifest();
+
+        $this->assertSame('1.2.0', $packages['Pivel']['Core']['version']);
+        $this->assertTrue($packages['Pivel']['Core']['has_dependent']);
+        $this->assertFalse($packages['Pivel']['Addon']['has_dependent']);
+    }
+
+    public function testRejectsMissingDependencies(): void
+    {
+        $this->writeManifest('Pivel', 'Addon', $this->manifest(
+            'Pivel',
+            'Addon',
+            '1.0.0',
+            [['vendor' => 'Pivel', 'name' => 'Missing', 'min_version' => '1.0.0']],
+        ));
+
+        $this->expectException(PackageManifestException::class);
+        $this->createService()->GetPackageManifest();
+    }
+
+    public function testRejectsDependenciesBelowTheirMinimumVersion(): void
+    {
+        $this->writeManifest('Pivel', 'Core', $this->manifest('Pivel', 'Core', '1.2.0'));
+        $this->writeManifest('Pivel', 'Addon', $this->manifest(
+            'Pivel',
+            'Addon',
+            '1.0.0',
+            [['vendor' => 'Pivel', 'name' => 'Core', 'min_version' => '1.3.0']],
+        ));
+
+        $this->expectException(PackageManifestException::class);
+        $this->createService()->GetPackageManifest();
+    }
+
+    public function testRejectsCircularDependencies(): void
+    {
+        $this->writeManifest('Pivel', 'First', $this->manifest(
+            'Pivel',
+            'First',
+            '1.0.0',
+            [['vendor' => 'Pivel', 'name' => 'Second', 'min_version' => '1.0.0']],
+        ));
+        $this->writeManifest('Pivel', 'Second', $this->manifest(
+            'Pivel',
+            'Second',
+            '1.0.0',
+            [['vendor' => 'Pivel', 'name' => 'First', 'min_version' => '1.0.0']],
+        ));
+
+        $this->expectException(PackageManifestException::class);
+        $this->createService()->GetPackageManifest();
+    }
+
+    public function testReadsLegacyFourPartVersions(): void
+    {
+        $manifest = $this->manifest('Pivel', 'Legacy', '1.0.0');
+        unset($manifest['manifest_schema_version']);
+        $manifest['version'] = [1, 0, 0, 4];
+        $this->writeManifest('Pivel', 'Legacy', $manifest);
+
+        $packages = $this->createService()->GetPackageManifest();
+
+        $this->assertSame('1.0.0.4', $packages['Pivel']['Legacy']['version']);
+    }
+
+    private function manifest(string $vendor, string $name, string $version, array $dependencies = []): array
+    {
+        return [
+            'manifest_schema_version' => 1,
+            'vendor' => $vendor,
+            'name' => $name,
+            'description' => "{$name} package",
+            'version' => $version,
+            'dependencies' => $dependencies,
+        ];
+    }
+
+    private function writeManifest(string $vendor, string $name, array $manifest): void
+    {
+        $packageDir = $this->appDir . DIRECTORY_SEPARATOR . $vendor . DIRECTORY_SEPARATOR . $name;
+        if (!is_dir($packageDir) && !mkdir($packageDir, 0777, true) && !is_dir($packageDir)) {
+            $this->fail("Unable to create package fixture {$vendor}/{$name}.");
+        }
+
+        file_put_contents(
+            $packageDir . DIRECTORY_SEPARATOR . 'manifest.json',
+            json_encode($manifest, JSON_THROW_ON_ERROR),
+        );
+    }
+
+    private function createService(): PackageManifestService
+    {
+        return new PackageManifestService(new Hydro2('', $this->appDir));
+    }
+}

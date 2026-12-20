@@ -85,10 +85,11 @@ configurable independently.
 ## Package manifests
 
 Manifests have a schema version distinct from the package release version.
-Package identity is `vendor/name`; release versions and dependency constraints
-use Semantic Versioning. A manifest declares required PHP/extensions,
+Package identity is `vendor/name`; package releases and minimum dependency
+versions use Semantic Versioning. A manifest declares required PHP/extensions,
 dependencies, autoloading, and registrations such as services, controllers,
-providers, views, and assets.
+providers, views, and assets. Legacy four-part numeric versions are accepted
+only when reading manifests without a schema version.
 
 The loader validates the complete dependency graph before registration. Missing
 packages, incompatible constraints, malformed metadata, and dependency cycles

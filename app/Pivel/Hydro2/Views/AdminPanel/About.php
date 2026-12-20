@@ -29,7 +29,7 @@ class About extends BaseAdminPanelViewPage
         $h2manifest = $manifest['Pivel']['Hydro2'];
 
         $this->AboutWebsite = $h2manifest['author']['website'];
-        $this->Version = implode('.', $h2manifest['version']);
+        $this->Version = is_array($h2manifest['version']) ? implode('.', $h2manifest['version']) : $h2manifest['version'];
         $this->ReleaseDate = $h2manifest['release_date'];
         $this->PHPVersion = phpversion();
         $this->WebServer = $_SERVER['SERVER_SOFTWARE'];
@@ -44,7 +44,7 @@ class About extends BaseAdminPanelViewPage
         foreach ($manifest as $vendorName => $vendorPackages) {
             foreach ($vendorPackages as $packageName => $package) {
                 $this->NumPackages++;
-                $version = implode('.', $package['version']);
+                $version = is_array($package['version']) ? implode('.', $package['version']) : $package['version'];
                 // TODO make this a view?
                 $this->PackageTableRows[] = "<tr><td>{$package['vendor']}</td><td><a href=\"{$package['author']['website']}\" title=\"{$package['name']}\">{$package['name']}</a></td><td>{$version}</td><td>{$package['description']}</td></tr>";
             }
