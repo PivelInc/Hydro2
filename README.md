@@ -42,3 +42,7 @@ composer test
 ```
 
 Continuous integration runs the suite on PHP 8.3, 8.4, and 8.5.
+
+## License
+
+Hydro2 is distributed under the [MIT License](./LICENSE).

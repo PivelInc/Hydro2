@@ -335,47 +335,35 @@ class JsonPersistenceProvider implements IEntityPersistenceProvider
         return $result;
     }
 
-    /**
-     * @see https://stackoverflow.com/questions/11434305/simulating-like-in-php
-     * @author DaveRandom
-     */
-    private static function preg_sql_like ($input, $pattern, $escape = '\\') : bool {
-        // Split the pattern into special sequences and the rest
-        $expr = '/((?:'.preg_quote($escape, '/').')?(?:'.preg_quote($escape, '/').'|%|_))/';
-        $parts = preg_split($expr, $pattern, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
-    
-        // Loop the split parts and convert/escape as necessary to build regex
-        $expr = '/^';
-        $lastWasPercent = FALSE;
-        foreach ($parts as $part) {
-            switch ($part) {
-                case $escape.$escape:
-                    $expr .= preg_quote($escape, '/');
-                    break;
-                case $escape.'%':
-                    $expr .= '%';
-                    break;
-                case $escape.'_':
-                    $expr .= '_';
-                    break;
-                case '%':
-                    if (!$lastWasPercent) {
-                        $expr .= '.*?';
-                    }
-                    break;
-                case '_':
-                    $expr .= '.';
-                    break;
-                default:
-                    $expr .= preg_quote($part, '/');
-                    break;
+    private static function preg_sql_like(string $input, string $pattern, string $escape = '\\'): bool
+    {
+        $regex = '~\A';
+        $patternLength = strlen($pattern);
+
+        for ($index = 0; $index < $patternLength; $index++) {
+            $character = $pattern[$index];
+
+            if ($character === $escape && $index + 1 < $patternLength) {
+                $nextCharacter = $pattern[$index + 1];
+                if ($nextCharacter === $escape || $nextCharacter === '%' || $nextCharacter === '_') {
+                    $regex .= preg_quote($nextCharacter, '~');
+                    $index++;
+                    continue;
+                }
             }
-            $lastWasPercent = $part == '%';
+
+            if ($character === '%') {
+                $regex .= '.*';
+            } elseif ($character === '_') {
+                $regex .= '.';
+            } else {
+                $regex .= preg_quote($character, '~');
+            }
         }
-        $expr .= '$/i';
-    
-        // Look for a match and return bool
-        return (bool) preg_match($expr, $input);
+
+        $regex .= '\z~is';
+
+        return preg_match($regex, $input) === 1;
     }
 
     public static function ConvertValueToStorage(EntityFieldDefinition $field, mixed $value): mixed {
