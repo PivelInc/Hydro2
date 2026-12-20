@@ -17,6 +17,7 @@ use Pivel\Hydro2\Services\AutoloadService;
 use Pivel\Hydro2\Services\Entity\EntityRepository;
 use Pivel\Hydro2\Services\Entity\EntityService;
 use Pivel\Hydro2\Services\Entity\IEntityService;
+use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\EnvironmentService;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\ILoggerService;
@@ -52,6 +53,13 @@ class Hydro2
         $app->ResolveRouterService(RouterService::class);
 
         $app->RestoreOrRegisterManifestDI();
+
+        $logger = $app->ResolveDependency(ILoggerService::class);
+        $configurationService = $app->ResolveDependency(IConfigurationService::class);
+        if (!$logger instanceof LoggerService || !$configurationService instanceof IConfigurationService) {
+            throw new \RuntimeException('Unable to configure Hydro2 logging from persisted settings.');
+        }
+        $logger->Configure($configurationService);
 
         return $app;
     }

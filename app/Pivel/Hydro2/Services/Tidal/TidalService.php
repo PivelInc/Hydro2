@@ -223,21 +223,17 @@ class TidalService implements ITidalService
 
     public function StartTidalService() : void {
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Request to start Tidal service...");
-        echo "Request to start Tidal service...\n";
         if ($this->GetStatus() !== TidalStatus::Stopped) {
             $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Tidal service is already running.");
-            echo "Tidal is already running.\n";
             throw new \Exception("Tidal service is already running");
         }
 
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Starting Tidal service...");
-        echo "Starting tidal service...\n";
 
         $this->server = new TidalServer($this->_app, $this->_logger, $this, $this->_configuration);
 
         // SIGINT = 2
         $this->_app->OnSignal(2, function() {
-            echo "SIGINT received. Stopping Tidal service...\n";
             $this->_logger->Info(self::LOG_PACKAGE_NAME, "SIGINT received. Stopping Tidal service...");
             TidalServer::Stop($this->_configuration);
         });
@@ -266,20 +262,16 @@ class TidalService implements ITidalService
     }
 
     public function StopTidalService() : void {
-        echo "Request to stop Tidal service...\n";
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Request to stop Tidal service...");
         if ($this->GetStatus() === TidalStatus::Stopped) {
-            echo "Tidal is not running.\n";
             $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Tidal service not running.");
             return;
         }
 
-        echo "Stopping Tidal service...\n";
         $this->_logger->Warn(self::LOG_PACKAGE_NAME, "Stopping Tidal service...");
         
         TidalServer::Stop($this->_configuration);
 
-        echo "Tidal service stopped.\n";
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Tidal service stopped.");
 
         return;
@@ -294,7 +286,7 @@ class TidalService implements ITidalService
         $pkg_manifest = $this->_packageManifestService->GetPackageManifest();
         foreach ($pkg_manifest as $vendor_name => $vendor_pkg) {
             foreach ($vendor_pkg as $pkg_name => $pkg_info) {
-                echo "Checking package {$vendor_name}/{$pkg_name} for controllers...\n";
+                $this->_logger->Debug(self::LOG_PACKAGE_NAME, "Checking package {$vendor_name}/{$pkg_name} for controllers.");
                 if (!isset($pkg_info['controllers'])) {
                     continue;
                 }
@@ -307,7 +299,7 @@ class TidalService implements ITidalService
 
         foreach ($controllers as $c) {
             $class = new ReflectionClass($c);
-            echo "Checking class {$class->getName()} for Tidal subscriptions...\n";
+            $this->_logger->Debug(self::LOG_PACKAGE_NAME, "Checking class {$class->getName()} for Tidal subscriptions.");
 
             if (count($class->getAttributes(TidalController::class)) == 0) {
                 continue;
@@ -322,7 +314,6 @@ class TidalService implements ITidalService
 
                 foreach ($attributes as $attribute) {
                     $subscription = $attribute->newInstance();
-                    echo "Found Tidal subscription: {$subscription->event} in {$c}::{$method->getName()}\n";
                     $this->_logger->Info(self::LOG_PACKAGE_NAME, "Found Tidal subscription: {$subscription->event} in {$c}::{$method->getName()}");
                     $subscribers[] = [
                         'event' => $subscription->event,
@@ -333,7 +324,6 @@ class TidalService implements ITidalService
             }
         }
 
-        echo "Found " . count($subscribers) . " Tidal subscriptions.\n";
         $this->_logger->Info(self::LOG_PACKAGE_NAME, "Found " . count($subscribers) . " Tidal subscriptions.");
 
         return $subscribers;

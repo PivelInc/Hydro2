@@ -2,82 +2,183 @@
 
 namespace Pivel\Hydro2\Services;
 
-use DateTime;
+use DateTimeImmutable;
 use DateTimeZone;
+use InvalidArgumentException;
 use Pivel\Hydro2\Hydro2;
+use RuntimeException;
 
 class LoggerService implements ILoggerService
 {
-    private Hydro2 $_app;
-    
-    private string $logFilePath;
-    private int $logFileSizeLimit;
-    private string $fileNamePrefix;
+    private const array LEVELS = [
+        'DEBUG' => 0,
+        'INFO' => 1,
+        'WARN' => 2,
+        'ERROR' => 3,
+    ];
 
-    // fields: date time
-    public function __construct(Hydro2 $app, string $file_name_prefix='hydro2')
+    /**
+     * @var array{
+     *     core: array{path: string, minimum_level: int},
+     *     tidal: array{path: string, minimum_level: int}
+     * }
+     */
+    private array $channels;
+
+    public function __construct(private Hydro2 $app)
     {
-        $this->_app = $app;
-        $this->logFilePath = $this->_app->MainAppDir . DIRECTORY_SEPARATOR . '.logs';
-        $this->logFileSizeLimit = 10*1024*1024; // 10 MB
-        $this->fileNamePrefix = $file_name_prefix;
+        $corePath = $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'hydro2.log';
+        $tidalPath = $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'tidal.log';
+        $this->channels = [
+            'core' => ['path' => $corePath, 'minimum_level' => self::LEVELS['DEBUG']],
+            'tidal' => ['path' => $tidalPath, 'minimum_level' => self::LEVELS['DEBUG']],
+        ];
+        $this->EnsureLogFile($corePath);
+    }
 
-        if (!is_dir($this->logFilePath)) {
-            mkdir($this->logFilePath, recursive: true);
+    public function Configure(IConfigurationService $configurationService): void
+    {
+        $defaults = [
+            'core' => $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'hydro2.log',
+            'tidal' => $this->app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'tidal.log',
+        ];
+        $channels = [];
+
+        foreach (['core', 'tidal'] as $channel) {
+            $pathSetting = $configurationService->Get(
+                "logging.{$channel}.path",
+                $defaults[$channel],
+            ) ?? $defaults[$channel];
+            $levelSetting = $configurationService->Get("logging.{$channel}.level", 'DEBUG') ?? 'DEBUG';
+            if (trim($pathSetting) === '' || str_contains($pathSetting, "\0")) {
+                throw new InvalidArgumentException("The {$channel} log path is invalid.");
+            }
+            $level = strtoupper(trim($levelSetting));
+            if (!array_key_exists($level, self::LEVELS)) {
+                throw new InvalidArgumentException("Invalid {$channel} log level '{$levelSetting}'.");
+            }
+
+            $path = $this->ResolveLogPath($pathSetting);
+            $channels[$channel] = [
+                'path' => $path,
+                'minimum_level' => self::LEVELS[$level],
+            ];
         }
 
-        if (!file_exists($this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}.log")) {
-            $this->CreateLogFile();
+        $pathComparison = static function (string $path): string {
+            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path);
+            return DIRECTORY_SEPARATOR === '\\' ? strtolower($path) : $path;
+        };
+        if ($pathComparison($channels['core']['path']) === $pathComparison($channels['tidal']['path'])) {
+            throw new InvalidArgumentException('Core and Tidal log files must be different.');
+        }
+
+        foreach ($channels as $channel) {
+            $this->EnsureLogFile($channel['path']);
+        }
+        $this->channels = $channels;
+    }
+
+    private function ResolveLogPath(string $path): string
+    {
+        $path = trim($path);
+        $isAbsolute = str_starts_with($path, '/')
+            || str_starts_with($path, '\\')
+            || preg_match('/^[A-Za-z]:[\\\\\/]/', $path) === 1;
+
+        return $isAbsolute
+            ? $path
+            : $this->app->MainAppDir . DIRECTORY_SEPARATOR . $path;
+    }
+
+    private function EnsureLogFile(string $path): void
+    {
+        $directory = dirname($path);
+        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+            throw new RuntimeException("Unable to create log directory '{$directory}'.");
+        }
+
+        if (!file_exists($path) && file_put_contents($path, $this->LogHeader(), LOCK_EX) === false) {
+            throw new RuntimeException("Unable to create log file '{$path}'.");
         }
     }
 
-    private function CreateLogFile()
+    private function LogHeader(): string
     {
-        $newLog = "#Version: 1.0\n";
-        $newLog .= "#Software: Hydro2\n";
-        $newLog .= "#Fields: date time type package message\n";
-        file_put_contents($this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}.log", $newLog);
+        return "#Version: 1.0\n"
+            . "#Software: Hydro2\n"
+            . "#Fields: date time type package message\n";
     }
 
-    private function AppendLine(array $fields)
+    private function AppendLine(string $path, array $fields): void
     {
         $line = implode("\t", $fields) . "\n";
-        file_put_contents($this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}.log", $line, FILE_APPEND);
+        if (file_put_contents($path, $line, FILE_APPEND | LOCK_EX) === false) {
+            throw new RuntimeException("Unable to append to log file '{$path}'.");
+        }
     }
 
-    private function Log(string $type, string $package, string $message) : void
+    private function Log(string $type, string $package, string $message): void
     {
-        $now = new DateTime(timezone: new DateTimeZone('UTC'));
-        $this->AppendLine([
+        $channel = $this->IsTidalPackage($package) ? 'tidal' : 'core';
+        if (self::LEVELS[$type] < $this->channels[$channel]['minimum_level']) {
+            return;
+        }
+
+        $now = new DateTimeImmutable(timezone: new DateTimeZone('UTC'));
+        $line = [
             $now->format('Y-m-d'),
             $now->format('H:i:s.v'),
             $type,
             $package,
             $message,
-        ]);
+        ];
+        $path = $this->channels[$channel]['path'];
+        $this->AppendLine($path, $line);
 
-        if (filesize($this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}.log") >= $this->logFileSizeLimit) {
-            rename($this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}.log", $this->logFilePath . DIRECTORY_SEPARATOR . "{$this->fileNamePrefix}_{$now->getTimestamp()}.log");
-            $this->CreateLogFile();
+        $fileSize = filesize($path);
+        if ($fileSize === false) {
+            throw new RuntimeException("Unable to read log file size for '{$path}'.");
+        }
+        if ($fileSize >= 10 * 1024 * 1024) {
+            $pathInfo = pathinfo($path);
+            $extension = isset($pathInfo['extension']) ? '.' . $pathInfo['extension'] : '';
+            $rotatedPath = $pathInfo['dirname'] . DIRECTORY_SEPARATOR
+                . $pathInfo['filename'] . '_' . $now->format('Ymd_His_u') . $extension;
+            if (!rename($path, $rotatedPath)) {
+                throw new RuntimeException("Unable to rotate log file '{$path}'.");
+            }
+            $this->EnsureLogFile($path);
+        }
+
+        if ($channel === 'tidal' && PHP_SAPI === 'cli') {
+            echo $now->format('Y-m-d H:i:s.v') . " {$type} {$package}: {$message}\n";
         }
     }
 
-    public function Info(string $package, string $message) : void
+    private function IsTidalPackage(string $package): bool
+    {
+        $package = strtolower(str_replace('\\', '/', $package));
+
+        return in_array($package, ['hydro2/tidal', 'tidalserver'], true);
+    }
+
+    public function Info(string $package, string $message): void
     {
         $this->Log('INFO', $package, $message);
     }
 
-    public function Warn(string $package, string $message) : void
+    public function Warn(string $package, string $message): void
     {
         $this->Log('WARN', $package, $message);
     }
 
-    public function Error(string $package, string $message) : void
+    public function Error(string $package, string $message): void
     {
         $this->Log('ERROR', $package, $message);
     }
 
-    public function Debug(string $package, string $message) : void
+    public function Debug(string $package, string $message): void
     {
         $this->Log('DEBUG', $package, $message);
     }

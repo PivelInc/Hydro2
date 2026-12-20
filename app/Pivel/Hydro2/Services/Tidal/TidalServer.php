@@ -133,7 +133,6 @@ class TidalServer implements ITidalServer
                 try {
                     call_user_func($callback, $this, $connection, $data);
                 } catch (\Throwable $e) {
-                    echo "Error invoking Tidal subscriber for event '$event': " . $e->getMessage() . "\n";
                     $this->_logger->Error("TidalServer", "Error invoking Tidal subscriber for event '$event': " . $e->getMessage());
                 }
             }
@@ -215,13 +214,11 @@ class TidalServer implements ITidalServer
             if (file_exists($this->_configuration->GetStopFilePath())) {
                 $this->writeStatus(TidalStatus::Stopping);
                 // disconnect all clients
-                echo "Stopping Tidal server. Disconnecting all clients...\n";
                 $this->_logger->Info("TidalServer", "Stopping Tidal server. Disconnecting all clients...");
                 foreach ($this->_connections as $connection) {
                     $this->disconnectClient($connection->socket, false);
                 }
                 $this->writeStatus(TidalStatus::Stopped);
-                echo "Tidal server stopped.\n";
                 $this->_logger->Info("TidalServer", "Tidal server stopped.");
                 break;
             }
@@ -243,13 +240,11 @@ class TidalServer implements ITidalServer
                 if ($read_socket === $socket) {
                     $client_socket = socket_accept($socket);
                     if (!$client_socket) {
-                        echo "Failed to accept client connection: " . socket_strerror(socket_last_error($socket)) . "\n";
                         $this->_logger->Error("TidalServer", "Failed to accept client connection: " . socket_strerror(socket_last_error($socket)));
                         continue;
                     }
 
                     $this->handleNewConnection($client_socket);
-                    echo "New client connected.\n";
                     $this->_logger->Info("TidalServer", "New client connected.");
                     continue;
                 }
@@ -267,19 +262,16 @@ class TidalServer implements ITidalServer
                         case SOCKET_EHOSTUNREACH:
                         case SOCKET_EREMOTEIO:
                         case 125: // ECANCELED
-                            echo "Client disconnected.\n";
                             $this->_logger->Info("TidalServer", "Client disconnected.");
                             $this->disconnectClient($read_socket);
                             break;
                         default:
-                            echo "Socket error: " . socket_strerror(socket_last_error($read_socket)) . "\n";
                             $this->_logger->Error("TidalServer", "Socket error: " . socket_strerror(socket_last_error($read_socket)));
                     }
                     continue;
                 }
 
                 if ($n === 0) {
-                    echo "Client disconnected.\n";
                     $this->_logger->Info("TidalServer", "Client disconnected.");
                     $this->disconnectClient($read_socket);
                     continue;
@@ -288,7 +280,6 @@ class TidalServer implements ITidalServer
                 // get TidalConnection from socket
                 $connection = $this->getTidalConnectionFromSocket($read_socket);
                 if (!$connection) {
-                    echo "Failed to get TidalConnection from socket.\n";
                     $this->_logger->Error("TidalServer", "Failed to get TidalConnection from socket.");
                     continue;
                 }
@@ -385,8 +376,6 @@ class TidalServer implements ITidalServer
     {
         $messageData = json_decode(trim($message), true);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            echo "Failed to decode JSON message from user {$connection->id}: " . json_last_error_msg() . "\n";
-            echo "message: $message\n";
             $this->_logger->Error("TidalServer", "Failed to decode JSON message from user {$connection->id}: " . json_last_error_msg());
             $this->send($connection, json_encode(['error' => 'Invalid JSON message']));
             return;
@@ -411,7 +400,7 @@ class TidalServer implements ITidalServer
                 return;
             }
 
-            echo "Connection {$connection->id} authenticated with token {$token->token}.\n";
+            $this->_logger->Info("TidalServer", "Connection {$connection->id} authenticated.");
             $connection->token = $token;
             $connection->user = $token->user;
             $connection->isAuthenticated = true;
@@ -479,7 +468,7 @@ class TidalServer implements ITidalServer
 
     private function disconnectClient(Socket $socket, $triggerClosed = true, $sockErrNo = null)
     {
-        echo "Disconnecting client...\n";
+        $this->_logger->Debug("TidalServer", "Disconnecting client.");
         $connection = $this->getTidalConnectionFromSocket($socket);
 
         if ($connection === null) {
@@ -535,7 +524,7 @@ class TidalServer implements ITidalServer
 
     private function doHandshake(TidalConnection $connection, string $buffer)
     {
-        echo "Performing handshake with client...\n";
+        $this->_logger->Debug("TidalServer", "Performing handshake with client.");
         $magicGUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
         $headers = array();
         $lines = explode("\n", $buffer);
@@ -569,7 +558,7 @@ class TidalServer implements ITidalServer
             $handshakeResponse = "HTTP/1.1 400 Bad Request";
         }
         if (!isset($headers['sec-websocket-version']) || strtolower($headers['sec-websocket-version']) != 13) {
-            echo "Client requested WebSocket version {$headers['sec-websocket-version']}, but only version 13 is supported.\n";
+            $this->_logger->Warn("TidalServer", "Client requested an unsupported WebSocket version; only version 13 is supported.");
             $handshakeResponse = "HTTP/1.1 426 Upgrade Required\r\nSec-WebSocketVersion: 13";
         }
         if (isset($headers['sec-websocket-protocol']) && !$this->checkWebsocProtocol($headers['sec-websocket-protocol'])) {
@@ -582,7 +571,7 @@ class TidalServer implements ITidalServer
         // Done verifying the _required_ headers and optionally required headers.
 
         if (isset($handshakeResponse)) {
-            echo "Handshake failed. Sending response: $handshakeResponse\n";
+            $this->_logger->Warn("TidalServer", "WebSocket handshake failed.");
             socket_write($connection->socket, $handshakeResponse, strlen($handshakeResponse));
             $this->disconnectClient($connection->socket);
             return;
@@ -604,7 +593,7 @@ class TidalServer implements ITidalServer
 
         $handshakeResponse = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: $handshakeToken$subProtocol$extensions\r\n";
         socket_write($connection->socket, $handshakeResponse, strlen($handshakeResponse));
-        echo "Handshake complete with client.\n";
+        $this->_logger->Debug("TidalServer", "WebSocket handshake completed.");
         $this->onConnected($connection);
     }
 
