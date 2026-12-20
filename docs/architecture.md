@@ -92,6 +92,10 @@ heartbeat reports `stopped`. An operating-system process check is not by
 itself proof that the listener is accepting connections. TLS may terminate at
 a reverse proxy, but the public `wss` URL and internal transport must be
 configurable independently.
+Admin start controls launch Tidal in a separate PHP CLI worker; stop controls
+use the shared file-based stop signal and wait for the worker to exit. The
+launcher uses native process detachment for Windows and POSIX systems rather
+than relying on shell-specific daemon commands.
 
 Core and Tidal logs use independent file paths and minimum severity levels.
 Tidal messages are written through the Tidal log channel and also emitted by

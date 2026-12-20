@@ -18,6 +18,7 @@ interface ITidalService
     public function GetStatus(): TidalStatus;
     public function IsRestartRequired(): bool;
     public function IsTidalRunning() : bool;
+    public function StartTidalWorker(): void;
     public function StartTidalService() : void;
     public function StopTidalService() : void;
 }

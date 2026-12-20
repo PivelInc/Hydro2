@@ -16,6 +16,7 @@ use Pivel\Hydro2\Services\Entity\IEntityService;
 use Pivel\Hydro2\Services\ILoggerService;
 use Pivel\Hydro2\Services\PackageManifestService;
 use ReflectionClass;
+use RuntimeException;
 
 class TidalService implements ITidalService
 {
@@ -224,6 +225,51 @@ class TidalService implements ITidalService
 
     public function IsTidalRunning() : bool {
         return $this->GetStatus() === TidalStatus::Running;
+    }
+
+    public function StartTidalWorker(): void
+    {
+        if ($this->GetStatus() !== TidalStatus::Stopped) {
+            throw new RuntimeException('Tidal service is already running or changing state.');
+        }
+
+        $entryPoint = $this->_app->WebDir . DIRECTORY_SEPARATOR . 'index.php';
+        if (!is_file($entryPoint)) {
+            throw new RuntimeException("Tidal worker entry point was not found: {$entryPoint}");
+        }
+        (new DetachedProcessLauncher())->Launch(
+            [$this->GetPhpCliBinary(), '-f', $entryPoint, '~TidalStart'],
+            $this->_app->MainAppDir,
+        );
+
+        $deadline = microtime(true) + 5;
+        do {
+            $status = $this->GetStatus();
+            if ($status === TidalStatus::Starting || $status === TidalStatus::Running) {
+                return;
+            }
+            if ($status === TidalStatus::Stopping) {
+                throw new RuntimeException('Tidal worker is stopping and cannot be started yet.');
+            }
+            usleep(100_000);
+        } while (microtime(true) < $deadline);
+
+        throw new RuntimeException('Tidal worker did not report a started state. Check the Tidal log for details.');
+    }
+
+    private function GetPhpCliBinary(): string
+    {
+        if (PHP_SAPI === 'cli') {
+            return PHP_BINARY;
+        }
+
+        $binaryName = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
+        $binaryPath = PHP_BINDIR . DIRECTORY_SEPARATOR . $binaryName;
+        if (!is_file($binaryPath)) {
+            throw new RuntimeException('Unable to locate the PHP CLI executable needed to start Tidal.');
+        }
+
+        return $binaryPath;
     }
 
     public function StartTidalService() : void {
