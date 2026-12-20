@@ -3,6 +3,7 @@
 app/dbconfig.json
 app/routes.json
 app/persistenceprofiles.json
+app/.state/
 *.sqlite3
 *.log
 tools/
