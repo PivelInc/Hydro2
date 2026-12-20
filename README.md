@@ -53,18 +53,26 @@ Continuous integration runs the suite on PHP 8.3, 8.4, and 8.5.
 Tidal listens on `0.0.0.0:8080` by default, while its public websocket URL is
 derived from the HTTP request's scheme and host (`ws` for HTTP and `wss` for
 HTTPS) with the `/ws` path. Set an explicit public URL for deployments using a
-reverse proxy, nonstandard public port, or different websocket path. Configure
-deployments with:
+reverse proxy, nonstandard public port, or different websocket path.
 
-- `HYDRO2_TIDAL_LISTEN_ADDRESS` and `HYDRO2_TIDAL_LISTEN_PORT` for the
-  IPv4 listener.
-- `HYDRO2_TIDAL_INTERNAL_HOST` for Hydro2's server-side event publisher
-  (defaults to `127.0.0.1`).
-- `HYDRO2_TIDAL_PATH` for the listener handshake path (defaults to `/ws`).
-- `HYDRO2_TIDAL_PUBLIC_URL` to override the public `ws://` or `wss://` URL,
-  including its externally routed path.
-- `HYDRO2_TIDAL_STATE_DIRECTORY` to select the directory used for process
-  status and stop signals.
+Manage settings in the Admin panel at **Hydro2 > Configuration > Framework**
+(`/admin/hydro2/config/framework`). Users need the
+`managehydro2configuration` permission. The page configures the IPv4 listen
+address and port, internal host used by Hydro2's event publisher, WebSocket
+path, optional public `ws://` or `wss://` URL, and separate core and Tidal log
+files and minimum levels. The internal host defaults to `127.0.0.1`; the path
+defaults to `/ws`.
+
+Settings are stored by Hydro2; The page also shows the worker status and
+provides start, stop, and restart controls. If saved listener or logging
+settings differ from a running worker, restart Tidal to apply them. Tidal's
+status and stop-signal files are kept under the application's `.state/tidal`
+directory by default.
+
+The default listener binds to all IPv4 interfaces. Restrict the listen address
+and apply appropriate firewall rules for your deployment. Tidal does not
+terminate TLS itself; deployments using HTTPS should expose a `wss://` public
+URL and configure TLS termination at the reverse proxy.
 
 The HTTP status endpoint returns `status` as a boolean for compatibility,
 `state` as `starting`, `running`, `stopping`, or `stopped`, and the resolved
