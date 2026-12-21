@@ -48,6 +48,27 @@ composer test
 
 Continuous integration runs the suite on PHP 8.3, 8.4, and 8.5.
 
+## Minimal reference app
+
+The [minimal reference app](./examples/minimal-app) demonstrates an application
+package that uses Hydro2 routing, the built-in view templates, and JSON-backed
+configuration without loading the Admin, identity, email, Tidal, or MySQL
+packages. From the repository root, start it with:
+
+```sh
+php -S 127.0.0.1:8001 -t examples/minimal-app/public examples/minimal-app/public/router.php
+```
+
+Open <http://127.0.0.1:8001/>. Save a message with:
+
+```sh
+curl -X POST -d "message=Hello from my app" http://127.0.0.1:8001/api/message
+```
+
+The message is stored in the framework's JSON-backed configuration entity and
+rendered by the app's own view template. Runtime data and logs are written
+under `examples/minimal-app/app/`.
+
 ## Tidal configuration
 
 Tidal listens on `0.0.0.0:8080` by default, while its public websocket URL is

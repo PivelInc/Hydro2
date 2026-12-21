@@ -189,7 +189,7 @@ class Hydro2
             foreach ($vendor_pkgs as $pkg_info) {
                 if (isset($pkg_info['controllers'])) {
                     foreach ($pkg_info['controllers'] as $c) {
-                        $this->RegisterSingleton($c);
+                        $this->RegisterTransient($c);
                     }
                 }
 

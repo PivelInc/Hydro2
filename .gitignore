@@ -4,6 +4,9 @@ app/dbconfig.json
 app/routes.json
 app/persistenceprofiles.json
 app/.state/
+/examples/minimal-app/app/persistenceprofiles.json
+/examples/minimal-app/app/routes.json
+/examples/minimal-app/app/.logs/
 *.sqlite3
 *.log
 tools/
