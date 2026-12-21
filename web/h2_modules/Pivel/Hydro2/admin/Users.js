@@ -5,7 +5,6 @@ import "../components/RichTable/RichTable.js";
 
 var users_table_renderer = function(table) {
                 table._nextRowId = 0;
-                // if no data, display placeholder
                 if (table._data.length == 0) {
                     if (table._hasContextMenu) {
                         table._table.Nodes("tbody").HTML("<tr><td class=\"placeholder\" colspan=\"20\">No data</td><td></td></tr>");
@@ -15,17 +14,13 @@ var users_table_renderer = function(table) {
                     return;
                 }
                 var tbodyHtml = "";
-                // for each row in this._data:
                 for (var row of table._data) {
-                    // add <tr>
                     if (table._hasContextMenu) {
                         tbodyHtml += "<tr data-row=\"" + table._nextRowId + "\">";
                     } else {
                         tbodyHtml += "<tr>";
                     }
-                    // for each property in this._columns:
                     for (var property of table._columns) {
-                        // add <td>row[property]</td> to tbodyHtml
                         if (property == 'role') {
                             if (row['role'] != null) {
                                 var value = row['role']['name'];
@@ -50,19 +45,16 @@ var users_table_renderer = function(table) {
                         tbodyHtml += "<td>" + H.HtmlEncode(value) + "</td>";
                     }
                     if (table._hasContextMenu) {
-                        tbodyHtml += "<td><button class=\"rich-table-context-btn\" title=\"More...\" data-row=\"" + table._nextRowId + "\">...</button></td>";
+                        tbodyHtml += "<td><button type=\"button\" class=\"rich-table-context-btn\" aria-label=\"More row actions\" data-row=\"" + table._nextRowId + "\">...</button></td>";
                         table._nextRowId++;
                     }
-                    // add </tr>
                     tbodyHtml += "</tr>";
                 }
                 table._e.Nodes("tbody").HTML(tbodyHtml);
                 
                 if (table._hasContextMenu) {
-                    // attach event handlers to buttons
                     table._contextButtons = table._table.Nodes(".rich-table-context-btn");
                     table._contextButtons.AddEventHandler("click", table._contextMenuClick.bind(table));
-                    // attach event handlers to rows
                     table._table.Nodes("tbody > tr").AddEventHandler("contextmenu", table._contextMenuClick.bind(table));
                 }
             }
@@ -94,14 +86,12 @@ var users_table_renderer = function(table) {
             H.Nodes("#user_edit_form").AddEventHandler("submit", onUserEditFormSubmit);
 
             function onUserResetPassword(data) {
-                // show spinner
                 users_table._showSpinner();
                 var request = new H.AjaxRequest("POST", "/api/hydro2/identity/users/" + data["uuid"] + "/sendpasswordreset");
                 request.Send(userResetPasswordCallback);
             }
 
             function onUserApprove(data) {
-                // first, check if already approved.
                 if (!data["needs_review"]) {
                     users_table.ShowToast("User is already approved.", false, "success");
                     return;
@@ -111,7 +101,7 @@ var users_table_renderer = function(table) {
                 request.SetJsonData({
                     "needs_review": false,
                 });
-                request.Send(function(r){this._submitUserCallback(r,"User approved!");})
+                request.Send(r => _submitUserCallback(r, "User approved!"));
             }
 
             function onUserUnlock(data) {
@@ -121,7 +111,7 @@ var users_table_renderer = function(table) {
                     "reset_failed_login_attempts": true,
                     "reset_failed_2fa_attempts": true,
                 });
-                request.Send(function(r){this._submitUserCallback(r,"Account unlocked!");})
+                request.Send(r => _submitUserCallback(r, "Account unlocked!"));
             }
 
             function userResetPasswordCallback(response) {
@@ -145,7 +135,7 @@ var users_table_renderer = function(table) {
 
             function fillUserRoles() {
                 var request = new H.AjaxRequest("GET", "/api/hydro2/identity/userroles");
-                request.Send(this._fillUserRolesCallback);
+                request.Send(_fillUserRolesCallback);
             }
 
             var user_avail_roles = {};
@@ -218,7 +208,6 @@ var users_table_renderer = function(table) {
             }
 
             function SubmitUserCreateForm() {
-                // disable submit button and change contents to spinner
                 H.Nodes("#user_create_form_submit").Disable();
                 var request = new H.AjaxRequest("POST", "/api/hydro2/identity/users");
                 request.SetJsonData({
@@ -228,7 +217,7 @@ var users_table_renderer = function(table) {
                     "needs_review": users_create_needs_review.input.Value(),
                     "role_id": users_create_role.Value(),
                 });
-                request.Send(function(r){this._submitUserCallback(r,"User created successfully!");});
+                request.Send(r => _submitUserCallback(r, "User created successfully!"));
             }
 
             function SubmitUserEditForm() {
@@ -240,18 +229,14 @@ var users_table_renderer = function(table) {
                     "enabled": users_edit_enabled.input.Value(),
                     "role_id": users_edit_role.Value(),
                 });
-                request.Send(function(r){this._submitUserCallback(r,"Changes saved!");});
+                request.Send(r => _submitUserCallback(r, "Changes saved!"));
             }
 
             function _submitUserCallback(response, successMessage) {
                 if (response.Status == H.StatusCode.Created || response.Status == H.StatusCode.NoContent) {
-                    // display toast (success)
                     users_table.ShowToast(successMessage, false, "success");
-                    // trigger table refresh
                     users_table.Load();
-                    // hide overlay
                     users_table.HideOverlays();
-                    // clear forms
                     users_create_name.input.Value("New User");
                     users_create_email.input.Value("");
                     users_create_enabled.input.Value(false);
@@ -272,20 +257,11 @@ var users_table_renderer = function(table) {
                     users_table.ShowToast("There was a problem with the server.", false, "error");
                 } else if (response.Status == H.StatusCode.NotFound) {
                     users_table.ShowToast("You don't have permission to do this.", false, "error");
-                /*} else if (response.Data["validation_errors"][0]["name"] == "email") {
-                    users_create_email.SetValidation(false, response.Data["validation_errors"][0]["message"]);
-                    users_edit_email.SetValidation(false, response.Data["validation_errors"][0]["message"]);
-                    users_table.ShowToast(response.Data["validation_errors"][0]["message"], false, "error");
-                } else if (response.Data["validation_errors"][0]["name"] == "role_id") {
-                    users_create_role.SetValidation(false, response.Data["validation_errors"][0]["message"]);
-                    users_edit_role.SetValidation(false, response.Data["validation_errors"][0]["message"]);
-                    users_table.ShowToast(response.Data["validation_errors"][0]["message"], false, "error");*/
                 } else {
                     console.log(response);
                     users_table.ShowToast("There was an unknown error.", false, "error");
                 }
                 
-                //  restore submit button
                 H.Nodes("#user_create_form_submit").Enable();
                 H.Nodes("#user_edit_form_submit").Enable();
             }

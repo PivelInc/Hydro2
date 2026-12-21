@@ -5,11 +5,11 @@
     {{ render_view('Pivel\\Hydro2\\Views\\Components\\SortableTable', {
         Id: 'persistence_profiles_table',
         Headers: [
-            '<th class="sortable" data-property="key">Name</th>',
-            '<th class="sortable" data-property="persistenceProviderClass">Driver</th>',
-            '<th class="sortable" data-property="hostOrPath">Host/Path</th>',
-            '<th class="sortable" data-property="username">Username</th>',
-            '<th class="sortable" data-property="databaseSchema">Schema Name</th>'
+            '<th class="sortable" scope="col" data-property="key">Name</th>',
+            '<th class="sortable" scope="col" data-property="persistenceProviderClass">Driver</th>',
+            '<th class="sortable" scope="col" data-property="hostOrPath">Host/Path</th>',
+            '<th class="sortable" scope="col" data-property="username">Username</th>',
+            '<th class="sortable" scope="col" data-property="databaseSchema">Schema Name</th>'
         ],
         ApiEndpoint: '/api/hydro2/persistence/profiles'
     }) }}

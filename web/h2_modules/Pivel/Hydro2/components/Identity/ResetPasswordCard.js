@@ -12,8 +12,6 @@ export class ResetPasswordCard extends MultiPageCard {
         this.reset_new = new LabelledFormPasswordField(id+"_resetpasswordform_new-password");
 
         this._e.Nodes(id+"_resetpasswordform").AddEventHandler("submit", this._onResetFormSubmit.bind(this));
-        // check whether we are connected via https. If not, display a warning to use
-        //  https
     }
 
     _onResetFormSubmit(event) {
@@ -23,7 +21,6 @@ export class ResetPasswordCard extends MultiPageCard {
     }
 
     SubmitResetForm() {
-        // disable submit button and change contents to spinner
         this._e.Nodes(this.id+"_resetpasswordform_submit").Disable();
         var id = this._e.Nodes(this.id+"_resetpasswordform_userid").Value();
         var request = new H.AjaxRequest("POST", "/api/hydro2/identity/users/"+id+"/changepassword");
@@ -44,7 +41,6 @@ export class ResetPasswordCard extends MultiPageCard {
             return;
         }
 
-        // display feedback message
         if (response.Status == H.StatusCode.InternalServerError) {
             this.reset_new.SetValidation(false, "There was a problem with the server.");
         } else if (response.Data["validation_errors"][0]["message"] == "The provided password reset token is incorrect, expired, or already used.") {
@@ -56,7 +52,6 @@ export class ResetPasswordCard extends MultiPageCard {
 
 
 
-        //  restore submit button
         this._e.Nodes(this.id+"_resetpasswordform_submit").Enable();
     }
 }

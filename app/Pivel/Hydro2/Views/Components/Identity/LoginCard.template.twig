@@ -1,7 +1,7 @@
 <h2-login-card id="{{ Id }}" class="logincard" data-default-page="{{ DefaultPage }}">
     <div id="{{ Id }}_multipagecard" class="card multipage">
-        <div id="login" class="card-page hide-left active">
-            <h2>Login</h2>
+        <section id="login" class="card-page hide-left active" aria-labelledby="{{ Id }}_login_heading">
+            <h2 id="{{ Id }}_login_heading">Login</h2>
             {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\Form', {
                 Id: LoginFormId,
                 Fields: [
@@ -16,14 +16,14 @@
                     })
                 ]
             }) }}
-            <p><a href="#" data-multipagecardtarget="resetpassword">Forgot password?</a></p>
-        </h2-login-card>
-        <div id="alreadyloggedin" class="card-page">
-            <h2>Already logged in</h2>
+            <p><a href="#resetpassword" data-multipagecardtarget="resetpassword">Forgot password?</a></p>
+        </section>
+        <section id="alreadyloggedin" class="card-page" aria-labelledby="{{ Id }}_already_logged_in_heading">
+            <h2 id="{{ Id }}_already_logged_in_heading">Already logged in</h2>
             <p>You are already logged in.</p>
-        </div>
-        <div id="changepassword" class="card-page">
-            <h2>Password change required</h2>
+        </section>
+        <section id="changepassword" class="card-page" aria-labelledby="{{ Id }}_change_password_heading">
+            <h2 id="{{ Id }}_change_password_heading">Password change required</h2>
             <p>Your password has expired. Create a new password below.</p>
             {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\Form', {
                 Id: ChangePasswordFormId,
@@ -39,17 +39,17 @@
                     })
                 ]
             }) }}
-        </div>
-        <div id="changepasswordsuccess" class="card-page">
-            <h2>Password changed</h2>
+        </section>
+        <section id="changepasswordsuccess" class="card-page" aria-labelledby="{{ Id }}_password_changed_heading">
+            <h2 id="{{ Id }}_password_changed_heading">Password changed</h2>
             <p>You are now logged in.</p>
-        </div>
-        <div id="mfachallenge" class="card-page">
-            <h2>Verification</h2>
+        </section>
+        <section id="mfachallenge" class="card-page" aria-labelledby="{{ Id }}_verification_heading">
+            <h2 id="{{ Id }}_verification_heading">Verification</h2>
             <p>Not implemented yet.</p>
-        </div>
-        <div id="resetpassword" class="card-page">
-            <h2>Password reset</h2>
+        </section>
+        <section id="resetpassword" class="card-page" aria-labelledby="{{ Id }}_reset_password_heading">
+            <h2 id="{{ Id }}_reset_password_heading">Password reset</h2>
             <p>Enter your email address below to send a link to reset your password.</p>
             {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\Form', {
                 Id: ResetPasswordFormId,
@@ -62,12 +62,12 @@
                     })
                 ]
             }) }}
-            <p><a href="#" data-multipagecardtarget="login">Go back</a></p>
-        </div>
-        <div id="resetlinksent" class="card-page">
-            <h2>Password reset link sent</h2>
+            <p><a href="#login" data-multipagecardtarget="login">Go back</a></p>
+        </section>
+        <section id="resetlinksent" class="card-page" aria-labelledby="{{ Id }}_reset_link_sent_heading">
+            <h2 id="{{ Id }}_reset_link_sent_heading">Password reset link sent</h2>
             <p>A password reset link has been sent to the provided email address. Please check your email and follow the instructions to finish resetting your password.</p>
-            <p><a href="#" data-multipagecardtarget="login">Return to login</a></p>
-        </div>
+            <p><a href="#login" data-multipagecardtarget="login">Return to login</a></p>
+        </section>
     </div>
-</div>
+</h2-login-card>

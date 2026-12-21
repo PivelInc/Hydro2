@@ -21,7 +21,9 @@ class TwigIdentityViewsContractTest extends TestCase
         $this->assertStringContainsString('<title>Login</title>', $html);
         $this->assertStringContainsString('id="logincard_id_loginform"', $html);
         $this->assertStringContainsString('id="logincard_id_loginform_email"', $html);
-        $this->assertStringContainsString('data-multipagecardtarget="resetpassword"', $html);
+        $this->assertStringContainsString('<main>', $html);
+        $this->assertStringContainsString('<section id="login"', $html);
+        $this->assertStringContainsString('href="#resetpassword" data-multipagecardtarget="resetpassword"', $html);
         $this->assertStringContainsString('data-default-page="resetpassword"', $html);
     }
 
@@ -36,6 +38,7 @@ class TwigIdentityViewsContractTest extends TestCase
 
         $this->assertSame('', $unexpectedOutput);
         $this->assertStringContainsString('Password Reset Link Invalid', $html);
+        $this->assertStringContainsString('<main>', $html);
         $this->assertStringNotContainsString('name="new-password"', $html);
     }
 
@@ -46,6 +49,14 @@ class TwigIdentityViewsContractTest extends TestCase
         $this->assertStringContainsString('<title>Email Verification</title>', $html);
         $this->assertStringContainsString('Your email address is now verified.', $html);
         $this->assertStringContainsString('name="new-password"', $html);
+
+        $componentStart = strpos($html, '<h2-reset-password-card');
+        $successPage = strpos($html, '<section id="resetpasswordsuccess"', $componentStart);
+        $componentEnd = strpos($html, '</h2-reset-password-card>', $componentStart);
+        $this->assertNotFalse($componentStart);
+        $this->assertNotFalse($successPage);
+        $this->assertNotFalse($componentEnd);
+        $this->assertGreaterThan($successPage, $componentEnd);
     }
 
     private function CreateApp(): Hydro2

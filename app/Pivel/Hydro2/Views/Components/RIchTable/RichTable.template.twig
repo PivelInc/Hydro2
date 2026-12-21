@@ -3,10 +3,12 @@
         <div class="rich-table-controls">
             {% if IsSearchEnabled %}
                 {% set searchInput %}
-                    <div class="input-group">
-                        <input name="q" type="text" id="{{ SearchFormId }}_q" title="Search" placeholder="Search" />
-                        <button type="button" id="{{ SearchFormId }}_submit" title="Search">Search</button>
-                    </h2-rich-table>
+                    {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\FormInputGroup', {
+                        Inputs: [
+                            '<input name="q" type="search" id="' ~ SearchFormId ~ '_q" placeholder="Search" />',
+                            '<button type="submit" id="' ~ SearchFormId ~ '_submit">Search</button>'
+                        ]
+                    }) }}
                 {% endset %}
                 {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\Form', {
                     Id: SearchFormId,
@@ -29,9 +31,9 @@
                 {% if Headers %}
                     {% for header in Headers %}{{ header|raw }}{% endfor %}
                 {% else %}
-                    <th>Empty Table</th>
+                    <th scope="col">Empty Table</th>
                 {% endif %}
-                {% if HasContextMenu %}<th class="context-header">...</th>{% endif %}
+                {% if HasContextMenu %}<th class="context-header" scope="col">Actions</th>{% endif %}
             </tr>
         </thead>
         <tbody>
@@ -42,11 +44,11 @@
         {{ render_view('Pivel\\Hydro2\\Views\\Components\\Spinner') }}
     </div>
     {% if HasContextMenu %}
-        <div id="{{ Id }}_context" class="context-menu">
+        <div id="{{ Id }}_context" class="context-menu" role="group" aria-label="Row actions">
             <ul>
-                {% if IsDetailEnabled %}<li><button class="context-menu-item" data-option="details">View details</button></li>{% endif %}
-                {% if IsEditEnabled %}<li><button class="context-menu-item" data-option="edit">Edit</button></li>{% endif %}
-                {% if IsDeleteEnabled %}<li><button class="context-menu-item" data-option="delete">Delete</button></li>{% endif %}
+                {% if IsDetailEnabled %}<li><button type="button" class="context-menu-item" data-option="details">View details</button></li>{% endif %}
+                {% if IsEditEnabled %}<li><button type="button" class="context-menu-item" data-option="edit">Edit</button></li>{% endif %}
+                {% if IsDeleteEnabled %}<li><button type="button" class="context-menu-item" data-option="delete">Delete</button></li>{% endif %}
             </ul>
         </div>
     {% endif %}
@@ -89,5 +91,5 @@
             </div>
         </div>
     {% endif %}
-    <div id="{{ Id }}_toast" class="rich-table-toast"><span></span></div>
-</div>
+    <div id="{{ Id }}_toast" class="rich-table-toast" role="status" aria-live="polite" aria-atomic="true"><span></span></div>
+</h2-rich-table>

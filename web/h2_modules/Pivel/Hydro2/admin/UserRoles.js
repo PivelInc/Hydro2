@@ -5,7 +5,6 @@ import "../components/RichTable/RichTable.js";
 
 var user_roles_table_renderer = function(table) {
                 table._nextRowId = 0;
-                // if no data, display placeholder
                 if (table._data.length == 0) {
                     if (table._hasContextMenu) {
                         table._table.Nodes("tbody").HTML("<tr><td class=\"placeholder\" colspan=\"20\">No data</td><td></td></tr>");
@@ -15,17 +14,13 @@ var user_roles_table_renderer = function(table) {
                     return;
                 }
                 var tbodyHtml = "";
-                // for each row in this._data:
                 for (var row of table._data) {
-                    // add <tr>
                     if (table._hasContextMenu) {
                         tbodyHtml += "<tr data-row=\"" + table._nextRowId + "\">";
                     } else {
                         tbodyHtml += "<tr>";
                     }
-                    // for each property in this._columns:
                     for (var property of table._columns) {
-                        // add <td>row[property]</td> to tbodyHtml
                         if (property == 'permissions') {
                             var value = "";
                             for (let i=0; i < row['permissions'].length; i++) {
@@ -56,19 +51,16 @@ var user_roles_table_renderer = function(table) {
                         tbodyHtml += "<td>" + value + "</td>";
                     }
                     if (table._hasContextMenu) {
-                        tbodyHtml += "<td><button class=\"rich-table-context-btn\" title=\"More...\" data-row=\"" + table._nextRowId + "\">...</button></td>";
+                        tbodyHtml += "<td><button type=\"button\" class=\"rich-table-context-btn\" aria-label=\"More row actions\" data-row=\"" + table._nextRowId + "\">...</button></td>";
                         table._nextRowId++;
                     }
-                    // add </tr>
                     tbodyHtml += "</tr>";
                 }
                 table._e.Nodes("tbody").HTML(tbodyHtml);
 
                 if (table._hasContextMenu) {
-                    // attach event handlers to buttons
                     table._contextButtons = table._table.Nodes(".rich-table-context-btn");
                     table._contextButtons.AddEventHandler("click", table._contextMenuClick.bind(table));
-                    // attach event handlers to rows
                     table._table.Nodes("tbody > tr").AddEventHandler("contextmenu", table._contextMenuClick.bind(table));
                 }
             }
@@ -107,7 +99,7 @@ var user_roles_table_renderer = function(table) {
 
             function fillUserRolePermissions() {
                 var request = new H.AjaxRequest("GET", "/api/hydro2/identity/permissions");
-                request.Send(this._fillUserRolePermissionsCallback);
+                request.Send(_fillUserRolePermissionsCallback);
             }
 
             var user_role_avail_permissions = {};
@@ -179,7 +171,6 @@ var user_roles_table_renderer = function(table) {
             }
 
             function SubmitUserRoleCreateForm() {
-                // disable submit button and change contents to spinner
                 H.Nodes("#user_role_create_form_submit").Disable();
                 var request = new H.AjaxRequest("POST", "/api/hydro2/identity/userroles");
                 request.SetJsonData({
@@ -193,7 +184,7 @@ var user_roles_table_renderer = function(table) {
                     "max_2fa_attempts": user_roles_create_max_2fa_attempts.input.Value(),
                     "permissions": user_roles_create_permissions.Value(),
                 });
-                request.Send(function(r){this._submitUserRoleCallback(r,"User role created successfully!");});
+                request.Send(r => _submitUserRoleCallback(r, "User role created successfully!"));
             }
 
             function SubmitUserRoleEditForm() {
@@ -210,18 +201,14 @@ var user_roles_table_renderer = function(table) {
                     "max_2fa_attempts": user_roles_edit_max_2fa_attempts.input.Value(),
                     "permissions": user_roles_edit_permissions.Value(),
                 });
-                request.Send(function(r){this._submitUserRoleCallback(r,"Changes saved!");});
+                request.Send(r => _submitUserRoleCallback(r, "Changes saved!"));
             }
 
             function _submitUserRoleCallback(response, successMessage) {
                 if (response.Status == H.StatusCode.Created || response.Status == H.StatusCode.NoContent) {
-                    // display toast (success)
                     user_roles_table.ShowToast(successMessage, false, "success");
-                    // trigger table refresh
                     user_roles_table.Load();
-                    // hide overlay
                     user_roles_table.HideOverlays();
-                    // clear forms
                     user_roles_create_name.input.Value("New Role");
                     user_roles_create_description.input.Value("");
                     user_roles_create_max_login_attempts.input.Value(5);
@@ -256,7 +243,6 @@ var user_roles_table_renderer = function(table) {
                     user_roles_table.ShowToast("There was an unknown error.", false, "error");
                 }
                 
-                //  restore submit button
                 H.Nodes("#user_role_create_form_submit").Enable();
                 H.Nodes("#user_role_edit_form_submit").Enable();
             }

@@ -5,11 +5,6 @@
     display: flex;
 }
 
-.input-group > input,
-.input-group > button {
-}
-
-
 .input-group > input.button,
 .input-group > button {
     width: auto;

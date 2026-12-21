@@ -12,7 +12,6 @@
 }
 
 .sortable-table > table th.sortable.sorted.asc::after {
-    /*^*/
     border-bottom: 4px solid #000000;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
@@ -20,7 +19,6 @@
 }
 
 .sortable-table > table th.sortable.sorted.desc::after {
-    /*v*/
     border-top: 4px solid #000000;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;

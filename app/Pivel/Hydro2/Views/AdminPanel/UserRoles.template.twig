@@ -32,9 +32,9 @@
             <dt>2FA Challenge Interval (minutes)</dt><dd id="user_role_detail_challenge_interval"></dd>
             <dt>Max 2FA Attempts</dt><dd id="user_role_detail_max_2fa_attempts"></dd>
         </dl>
-        <h4>Permissions</h4>
-        <table id="user_role_detail_permissions">
-            <thead><tr><th>Name</th><th>Description</th></tr></thead>
+        <h4 id="user_role_detail_permissions_heading">Permissions</h4>
+        <table id="user_role_detail_permissions" aria-labelledby="user_role_detail_permissions_heading">
+            <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
             <tbody></tbody>
         </table>
         <button type="button" class="close-overlay" title="Close">Close</button>
@@ -83,10 +83,10 @@
     {{ render_view('Pivel\\Hydro2\\Views\\Components\\RichTable\\RichTable', {
         Id: 'user_roles_table',
         Headers: [
-            '<th class="sortable" data-property="id">Id</th>',
-            '<th class="sortable" data-property="name">Name</th>',
-            '<th class="sortable" data-property="description">Description</th>',
-            '<th data-property="permissions">Permissions</th>'
+            '<th class="sortable" scope="col" data-property="id">Id</th>',
+            '<th class="sortable" scope="col" data-property="name">Name</th>',
+            '<th class="sortable" scope="col" data-property="description">Description</th>',
+            '<th scope="col" data-property="permissions">Permissions</th>'
         ],
         IsSearchEnabled: true,
         IsCreateEnabled: true,

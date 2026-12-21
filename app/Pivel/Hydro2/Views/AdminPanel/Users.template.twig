@@ -41,7 +41,7 @@
             Id: 'user_create_form',
             Fields: [
                 _self.field('name', 'text', 'user_create_form', 'Name', 'New User', ''),
-                _self.field('email', 'text', 'user_create_form', 'Email', '', ''),
+                _self.field('email', 'email', 'user_create_form', 'Email', '', ''),
                 _self.field('enabled', 'checkbox', 'user_create_form', 'Enabled?', '', ''),
                 _self.field('needs_review', 'checkbox', 'user_create_form', 'Needs Review?', '', ''),
                 _self.select('role', 'user_create_form', 'Role'),
@@ -59,7 +59,7 @@
                     Name: 'uuid', Type: 'hidden', IdPrefix: 'user_edit_form'
                 }),
                 _self.field('name', 'text', 'user_edit_form', 'Name', '', ''),
-                _self.field('email', 'text', 'user_edit_form', 'Email', '', ''),
+                _self.field('email', 'email', 'user_edit_form', 'Email', '', ''),
                 _self.field('enabled', 'checkbox', 'user_edit_form', 'Enabled?', '', ''),
                 _self.select('role', 'user_edit_form', 'Role'),
                 _self.submit('user_edit_form', 'Save Changes')
@@ -70,13 +70,13 @@
     {{ render_view('Pivel\\Hydro2\\Views\\Components\\RichTable\\RichTable', {
         Id: 'users_table',
         Headers: [
-            '<th class="sortable" data-property="email">Email</th>',
-            '<th class="sortable" data-property="name">Name</th>',
-            '<th class="sortable" data-property="role">Role</th>',
-            '<th class="sortable" data-property="created">Created</th>',
-            '<th class="sortable" data-property="email_verified">Email Verified</th>',
-            '<th class="sortable" data-property="needs_review">Needs Review</th>',
-            '<th class="sortable" data-property="enabled">Enabled</th>'
+            '<th class="sortable" scope="col" data-property="email">Email</th>',
+            '<th class="sortable" scope="col" data-property="name">Name</th>',
+            '<th class="sortable" scope="col" data-property="role">Role</th>',
+            '<th class="sortable" scope="col" data-property="created">Created</th>',
+            '<th class="sortable" scope="col" data-property="email_verified">Email Verified</th>',
+            '<th class="sortable" scope="col" data-property="needs_review">Needs Review</th>',
+            '<th class="sortable" scope="col" data-property="enabled">Enabled</th>'
         ],
         IsSearchEnabled: true,
         IsCreateEnabled: true,

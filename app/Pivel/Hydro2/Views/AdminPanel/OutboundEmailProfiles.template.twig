@@ -37,11 +37,13 @@
                 _self.field('key', 'text', 'email_profile_create_form', 'Profile Key', '', ''),
                 _self.field('label', 'text', 'email_profile_create_form', 'Profile Name', 'New Profile', ''),
                 _self.field('type', 'text', 'email_profile_create_form', 'Type', 'smtp', ''),
-                _self.field('sender_address', 'text', 'email_profile_create_form', 'Sender Address', '', ''),
+                _self.field('sender_address', 'email', 'email_profile_create_form', 'Sender Address', '', ''),
                 _self.field('sender_name', 'text', 'email_profile_create_form', 'Sender Name', '', ''),
                 _self.field('require_auth', 'checkbox', 'email_profile_create_form', 'Require Auth?', '', ''),
                 _self.field('username', 'text', 'email_profile_create_form', 'Username', '', ''),
-                _self.field('password', 'text', 'email_profile_create_form', 'Password', '', ''),
+                render_view('Pivel\\Hydro2\\Views\\Components\\Form\\LabelledFormPasswordField', {
+                    Name: 'password', IdPrefix: 'email_profile_create_form', Label: 'Password'
+                }),
                 _self.field('host', 'text', 'email_profile_create_form', 'Host', '', ''),
                 _self.field('port', 'number', 'email_profile_create_form', 'Port', '', ''),
                 _self.field('secure', 'text', 'email_profile_create_form', 'SSL/TLS', '', ''),
@@ -60,11 +62,13 @@
                 }),
                 _self.field('label', 'text', 'email_profile_edit_form', 'Profile Name', 'New Profile', ''),
                 _self.field('type', 'text', 'email_profile_edit_form', 'Type', 'smtp', ''),
-                _self.field('sender_address', 'text', 'email_profile_edit_form', 'Sender Address', '', ''),
+                _self.field('sender_address', 'email', 'email_profile_edit_form', 'Sender Address', '', ''),
                 _self.field('sender_name', 'text', 'email_profile_edit_form', 'Sender Name', '', ''),
                 _self.field('require_auth', 'checkbox', 'email_profile_edit_form', 'Require Auth?', '', ''),
                 _self.field('username', 'text', 'email_profile_edit_form', 'Username', '', ''),
-                _self.field('password', 'text', 'email_profile_edit_form', 'Password', '', 'Leave unchanged'),
+                render_view('Pivel\\Hydro2\\Views\\Components\\Form\\LabelledFormPasswordField', {
+                    Name: 'password', IdPrefix: 'email_profile_edit_form', Label: 'Password', Placeholder: 'Leave unchanged'
+                }),
                 _self.field('host', 'text', 'email_profile_edit_form', 'Host', '', ''),
                 _self.field('port', 'number', 'email_profile_edit_form', 'Port', '', ''),
                 _self.field('secure', 'text', 'email_profile_edit_form', 'SSL/TLS', '', ''),
@@ -76,11 +80,11 @@
     {{ render_view('Pivel\\Hydro2\\Views\\Components\\RichTable\\RichTable', {
         Id: 'email_profiles_table',
         Headers: [
-            '<th class="sortable" data-property="key">Key</th>',
-            '<th class="sortable" data-property="label">Name</th>',
-            '<th class="sortable" data-property="type">Type</th>',
-            '<th class="sortable" data-property="sender">Sender</th>',
-            '<th class="sortable" data-property="host">Host</th>'
+            '<th class="sortable" scope="col" data-property="key">Key</th>',
+            '<th class="sortable" scope="col" data-property="label">Name</th>',
+            '<th class="sortable" scope="col" data-property="type">Type</th>',
+            '<th class="sortable" scope="col" data-property="sender">Sender</th>',
+            '<th class="sortable" scope="col" data-property="host">Host</th>'
         ],
         IsSearchEnabled: true,
         IsCreateEnabled: true,

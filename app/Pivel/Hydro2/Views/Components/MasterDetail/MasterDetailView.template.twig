@@ -1,18 +1,18 @@
 <h2-master-detail id="{{ Id }}" class="master-detail" data-base-endpoint="{{ BaseEndpoint }}" data-default-node="{{ DefaultNode }}">
-    <div class="master-nav collapsible-left{% if IsCollapsed %} collapsed{% endif %}">
-        <button class="collapse-control" type="button" title="Show/hide navigation">
-            <span></span>
-            <span></span>
-            <span></span>
+    <aside class="master-nav collapsible-left{% if IsCollapsed %} collapsed{% endif %}">
+        <button class="collapse-control" type="button" title="Show/hide navigation" aria-controls="{{ Id }}_navigation" aria-expanded="{{ IsCollapsed ? 'false' : 'true' }}">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
         </button>
-        <nav>
+        <nav id="{{ Id }}_navigation" aria-label="{{ Title }} navigation">
             <h1>{{ Title }}</h1>
             {{ render_view(NavList) }}
         </nav>
-    </h2-master-detail>
-    <div class="master-content">
+    </aside>
+    <main class="master-content">
         {% for page in ContentPages %}
             {{ render_view(page) }}
         {% endfor %}
-    </div>
-</div>
+    </main>
+</h2-master-detail>

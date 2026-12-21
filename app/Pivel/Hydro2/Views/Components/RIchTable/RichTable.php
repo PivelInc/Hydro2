@@ -8,7 +8,7 @@ use Pivel\Hydro2\Views\BaseWebView;
 use Pivel\Hydro2\Views\Components\SortableTable;
 
 #[RequireScript('/h2_modules/Pivel/Hydro2/components/RichTable/RichTable.js')]
-#[RequireStyle('/assets/Pivel/Hydro2/components/RichTable.css')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/RichTable/RichTable.css')]
 class RichTable extends SortableTable
 {
     protected string $SearchFormId = '';

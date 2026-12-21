@@ -17,12 +17,13 @@
     <h3>Installed Packages</h3>
     <p>There {{ NumPackagesPlural ? 'are' : 'is' }} {{ NumPackages }} package{{ NumPackagesPlural ? 's' : '' }} installed:</p>
     <table>
+        <caption>Installed packages</caption>
         <thead>
             <tr>
-                <th>Vendor</th>
-                <th>Package</th>
-                <th>Version</th>
-                <th>Description</th>
+                <th scope="col">Vendor</th>
+                <th scope="col">Package</th>
+                <th scope="col">Version</th>
+                <th scope="col">Description</th>
             </tr>
         </thead>
         <tbody>

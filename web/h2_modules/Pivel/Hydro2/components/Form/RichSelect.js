@@ -1,6 +1,5 @@
 import H from "../../dom.js";
 
-// TODO should this extend H.DOMNodes ?
 export class RichSelect {
     select = null;
     feedback = null;
@@ -53,7 +52,7 @@ export class RichSelect {
             }
 
             if (newValue != null) {
-                if (this.isMultiple && oneSelected) {
+                if (!this.isMultiple && oneSelected) {
                     option.selected = false;
                     continue;
                 }

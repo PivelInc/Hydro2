@@ -51,20 +51,15 @@ const H = {
         // TODO adding files
 
         SetQueryData(queryData) {
-            // for each key in queryData
-            // queryPart[] = urlencode(key)=urlencode(queryData[key])
             var queryParts = [];
             for (var key in queryData) {
                 queryParts.push(""+encodeURIComponent(key)+"="+encodeURIComponent(queryData[key]));
             }
 
-            // join queryParts with '&'
             var query = queryParts.join("&");
 
-            // remove any query part in this.Url
             this.Url = this.Url.split("?")[0];
 
-            // append new query part to this.Url
             this.Url += "?" + query;
         }
 
@@ -85,7 +80,6 @@ const H = {
         Send(callback) {
             this._request = new XMLHttpRequest();
             this._request.addEventListener("load", function () {
-                // build response
                 var response = new H.AjaxResponse(this.status, this.responseText);
                 callback(response);
             });
@@ -282,7 +276,6 @@ const H = {
         }
 
         Parent() {
-            // returns next parent of this node
             // TODO how to handle when we have multiple nodes?
             return H.Nodes(this._nodeList[0].parentElement);
         }
@@ -315,7 +308,6 @@ const H = {
         SeeOther: 303,
         NotModified: 304,
         UseProxy: 305,
-        //SwitchProxy: 306,
         TemporaryRedirect: 307,
         PermanentRedirect: 308,
 

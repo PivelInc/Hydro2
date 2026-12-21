@@ -32,6 +32,7 @@ class FallbackViewContractTest extends TestCase
         $html = $view->Render($this->CreateApp());
 
         $this->assertStringContainsString('<title>No packages loaded</title>', $html);
+        $this->assertStringContainsString('<main>', $html);
         $this->assertStringContainsString('Version: 2.4.0', $html);
         $this->assertStringContainsString('<link rel="stylesheet" href="/assets/Pivel/Hydro2/hydro2-2.4.0.0.css" />', $html);
         $this->assertStringNotContainsString('<script', $html);

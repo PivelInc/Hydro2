@@ -43,6 +43,10 @@ class BaseWebView extends BaseView
 
     public function Render(Hydro2 $app, bool $isOuter = true): string
     {
+        if ($isOuter) {
+            BaseView::ClearRenderedViewClasses();
+        }
+
         $renderedContent = parent::Render($app, isOuter:false);
         if (!$isOuter) {
             return $renderedContent;
@@ -50,7 +54,7 @@ class BaseWebView extends BaseView
 
         $this->RequiredScripts = [];
         $this->RequiredStyles = [];
-        foreach ($this->viewClassesUsed as $className) {
+        foreach (BaseView::GetRenderedViewClasses() as $className) {
             $rc = new ReflectionClass($className);
             foreach ($rc->getAttributes(RequireScript::class) as $attribute) {
                 $script = $attribute->newInstance();

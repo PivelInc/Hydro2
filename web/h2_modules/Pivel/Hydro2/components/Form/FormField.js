@@ -1,6 +1,5 @@
 import H from "../../dom.js";
 
-// TODO should this extend H.DOMNodes ?
 export class FormField {
     input = null;
     feedback = null;

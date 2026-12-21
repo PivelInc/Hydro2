@@ -23,12 +23,10 @@ export class LoginCard extends MultiPageCard {
         this._e.Nodes(id+"_loginform").AddEventHandler("submit", this._onLoginFormSubmit.bind(this));
         this._e.Nodes(id+"_requestresetpasswordform").AddEventHandler("submit", this._onResetFormSubmit.bind(this));
         this._e.Nodes(id+"_changepasswordform").AddEventHandler("submit", this._onChangePasswordFormSubmit.bind(this));
-        // check whether we are connected via https. If not, display a warning to use https
     }
 
     _onLoginFormSubmit(event) {
         event.preventDefault();
-        console.log("login clicked");
         this.SubmitLoginForm();
         return false;
     }
@@ -46,11 +44,9 @@ export class LoginCard extends MultiPageCard {
     }
 
     SubmitLoginForm() {
-        // disable submit button and change contents to spinner
         this._e.Nodes(this.id+"_loginform_submit").Disable();
         this.login_email.HideValidation();
         this.login_password.HideValidation();
-        // submit POST to ~login (this.$loginCallback)
         var request = new H.AjaxRequest("POST", "/api/hydro2/identity/login");
         request.SetJsonData({
             "email": this._e.Nodes(this.id+"_loginform_email").Value(),
@@ -60,7 +56,6 @@ export class LoginCard extends MultiPageCard {
     }
 
     SubmitResetForm() {
-        // disable submit button and change contents to spinner
         this._e.Nodes(this.id+"_requestresetpasswordform_submit").Disable();
         var request = new H.AjaxRequest("POST", "/api/hydro2/identity/sendpasswordreset");
         request.SetJsonData({
@@ -70,7 +65,6 @@ export class LoginCard extends MultiPageCard {
     }
 
     SubmitChangePasswordForm() {
-        // disable submit button and change contents to spinner
         // session cookie should have already been set.
         this._e.Nodes(this.id+"_changepasswordform_submit").Disable();
         var request = new H.AjaxRequest("POST", "/api/hydro2/identity/changeuserpassword");
@@ -88,19 +82,9 @@ export class LoginCard extends MultiPageCard {
         if (response.Status == H.StatusCode.OK) {
             var result = response.ResponseObject;
             // the session token and key should be saved in a cookie (httponly so we can't read it here)
-            //  if 2FA challenge is required, display 2FA challenge screen
             // TODO implement 2FA challenge
-            //this.NavigateTo("mfachallenge");
-            //  if password change is required, display password change screen
-            //'login_result' => [
-            //    'authenticated' => true,
-            //    'challenge_required' => ($user->Role->ChallengeIntervalMinutes>0),
-            //    'password_change_required' => $userPassword->IsExpired(),
-            //],
             if (result["authenticated"]) {
                 if (result["tidal_token"]) {
-                    // store in cookie using plain js
-                    console.log("Setting tidal_token cookie:", result["tidal_token"]);
                     document.cookie = "tidal_token=" + result["tidal_token"] + "; path=/; samesite=strict";
                 }
                 if (result["password_change_required"]) {
@@ -146,7 +130,6 @@ export class LoginCard extends MultiPageCard {
             this.login_email.SetValidation(false, "There was an unknown error.");
         }
 
-        //  restore submit button
         this._e.Nodes(this.id+"_loginform_submit").Enable();
     }
 
@@ -155,7 +138,6 @@ export class LoginCard extends MultiPageCard {
      */
      _submitResetCallback(response) {
         if (response.Status == H.StatusCode.NoContent) {
-            // switch to #resetlinksent
             this.NavigateTo("resetlinksent");
             this._e.Nodes(this.id+"_requestresetpasswordform_submit").Enable();
             return;
@@ -170,7 +152,6 @@ export class LoginCard extends MultiPageCard {
             this.reset_email.SetValidation(false, "There was an unknown error.");
         }
 
-        //  restore submit button
         this._e.Nodes(this.id+"_requestresetpasswordform_submit").Enable();
     }
 
@@ -186,7 +167,6 @@ export class LoginCard extends MultiPageCard {
             return;
         }
 
-        // display feedback message
         if (response.Status == H.StatusCode.NotFound) {
             this.change_current.SetValidation(false, "There is no matching account found.");
         } else if (response.Status == H.StatusCode.InternalServerError) {
@@ -206,7 +186,6 @@ export class LoginCard extends MultiPageCard {
             this.change_current.SetValidation(false, "There was an unknown error.");
         }
 
-        //  restore submit button
         this._e.Nodes(this.id+"_changepasswordform_submit").Enable();
     }
 }

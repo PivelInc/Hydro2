@@ -5,7 +5,7 @@
                 {% if Headers %}
                     {% for header in Headers %}{{ header|raw }}{% endfor %}
                 {% else %}
-                    <th>Empty Table</th>
+                    <th scope="col">Empty Table</th>
                 {% endif %}
             </tr>
         </thead>

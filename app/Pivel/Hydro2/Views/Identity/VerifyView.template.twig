@@ -3,19 +3,17 @@
 {% block title %}Email Verification{% endblock %}
 
 {% block body %}
-<div>
-    <div>
-        <div class="logincard-backdrop"></div>
-        {{ render_view('Pivel\\Hydro2\\Views\\Components\\Identity\\ResetPasswordCard', {
-            Id: 'setpasswordcard_id',
-            ShowPasswordForm: IsPasswordChangeRequired,
-            ResetToken: PasswordResetToken,
-            UserId: UserId,
-            Heading: IsValid ? 'Email Verified' : 'Verification Link Invalid',
-            Text: IsValid
-                ? (IsPasswordChangeRequired ? 'Your email address is now verified. Please create a new password below.' : 'Your email address is now verified.')
-                : 'This link is either invalid or has already been used.'
-        }) }}
-    </div>
-</div>
+<main>
+    <div class="logincard-backdrop" aria-hidden="true"></div>
+    {{ render_view('Pivel\\Hydro2\\Views\\Components\\Identity\\ResetPasswordCard', {
+        Id: 'setpasswordcard_id',
+        ShowPasswordForm: IsPasswordChangeRequired,
+        ResetToken: PasswordResetToken,
+        UserId: UserId,
+        Heading: IsValid ? 'Email Verified' : 'Verification Link Invalid',
+        Text: IsValid
+            ? (IsPasswordChangeRequired ? 'Your email address is now verified. Please create a new password below.' : 'Your email address is now verified.')
+            : 'This link is either invalid or has already been used.'
+    }) }}
+</main>
 {% endblock %}

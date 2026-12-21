@@ -4,7 +4,6 @@ import "../components/RichTable/RichTable.js";
 
 var email_profiles_table_renderer = function(table) {
                 table._nextRowId = 0;
-                // if no data, display placeholder
                 if (table._data.length == 0) {
                     if (table._hasContextMenu) {
                         table._table.Nodes("tbody").HTML("<tr><td class=\"placeholder\" colspan=\"20\">No data</td><td></td></tr>");
@@ -14,17 +13,13 @@ var email_profiles_table_renderer = function(table) {
                     return;
                 }
                 var tbodyHtml = "";
-                // for each row in this._data:
                 for (var row of table._data) {
-                    // add <tr>
                     if (table._hasContextMenu) {
                         tbodyHtml += "<tr data-row=\"" + table._nextRowId + "\">";
                     } else {
                         tbodyHtml += "<tr>";
                     }
-                    // for each property in this._columns:
                     for (var property of table._columns) {
-                        // add <td>row[property]</td> to tbodyHtml
                         if (property == 'sender') {
                             var value = row['sender']['Name'] + " <" + row['sender']['Address'] + ">";
                             value = H.HtmlEncode(value);
@@ -42,19 +37,16 @@ var email_profiles_table_renderer = function(table) {
                         tbodyHtml += "<td>" + value + "</td>";
                     }
                     if (table._hasContextMenu) {
-                        tbodyHtml += "<td><button class=\"rich-table-context-btn\" title=\"More...\" data-row=\"" + table._nextRowId + "\">...</button></td>";
+                        tbodyHtml += "<td><button type=\"button\" class=\"rich-table-context-btn\" aria-label=\"More row actions\" data-row=\"" + table._nextRowId + "\">...</button></td>";
                         table._nextRowId++;
                     }
-                    // add </tr>
                     tbodyHtml += "</tr>";
                 }
                 table._e.Nodes("tbody").HTML(tbodyHtml);
 
                 if (table._hasContextMenu) {
-                    // attach event handlers to buttons
                     table._contextButtons = table._table.Nodes(".rich-table-context-btn");
                     table._contextButtons.AddEventHandler("click", table._contextMenuClick.bind(table));
-                    // attach event handlers to rows
                     table._table.Nodes("tbody > tr").AddEventHandler("contextmenu", table._contextMenuClick.bind(table));
                 }
             };
@@ -159,7 +151,6 @@ var email_profiles_table_renderer = function(table) {
             }
 
             function SubmitEmailProfileCreateForm() {
-                // disable submit button and change contents to spinner
                 H.Nodes("#email_profile_create_form_submit").Disable();
                 var request = new H.AjaxRequest("POST", "/api/hydro2/email/outboundprofiles");
                 request.SetJsonData({
@@ -175,7 +166,7 @@ var email_profiles_table_renderer = function(table) {
                     "port": email_profiles_create_port.input.Value(),
                     "secure": email_profiles_create_secure.input.Value(),
                 });
-                request.Send(function(r){this._submitEmailProfileCallback(r,"Outbound email profile created successfully!");});
+                request.Send(r => _submitEmailProfileCallback(r, "Outbound email profile created successfully!"));
             }
 
             function SubmitEmailProfileEditForm() {
@@ -194,18 +185,14 @@ var email_profiles_table_renderer = function(table) {
                     "port": email_profiles_edit_port.input.Value(),
                     "secure": email_profiles_edit_secure.input.Value(),
                 });
-                request.Send(function(r){this._submitEmailProfileCallback(r,"Changes saved!");});
+                request.Send(r => _submitEmailProfileCallback(r, "Changes saved!"));
             }
 
             function _submitEmailProfileCallback(response, successMessage) {
                 if (response.Status == H.StatusCode.Created || response.Status == H.StatusCode.NoContent) {
-                    // display toast (success)
                     email_profiles_table.ShowToast(successMessage, false, "success");
-                    // trigger table refresh
                     email_profiles_table.Load();
-                    // hide overlay
                     email_profiles_table.HideOverlays();
-                    // clear forms
                     email_profiles_create_key.input.Value("")  ;      
                     email_profiles_create_label.input.Value("New Profile");
                     email_profiles_create_type.input.Value("smtp");
@@ -244,7 +231,6 @@ var email_profiles_table_renderer = function(table) {
                     email_profiles_table.ShowToast("There was an unknown error.", false, "error");
                 }
                 
-                //  restore submit button
                 H.Nodes("#email_profile_create_form_submit").Enable();
                     H.Nodes("#email_profile_edit_form_submit").Enable();
             }

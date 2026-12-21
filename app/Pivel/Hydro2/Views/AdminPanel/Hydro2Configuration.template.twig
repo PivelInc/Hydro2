@@ -5,13 +5,14 @@
     {% if RestartRequired %}
         <p id="tidal-restart-required" role="alert">Saved Tidal or logging settings differ from the running worker. Restart Tidal to apply them.</p>
     {% endif %}
-    <p>Tidal service status: <strong>{{ TidalStatus }}</strong></p>
-    <div id="tidal-service-controls" aria-label="Tidal service controls">
+    <section id="tidal-service-controls" aria-labelledby="tidal-service-heading">
+        <h3 id="tidal-service-heading">Tidal service</h3>
+        <p>Service status: <strong>{{ TidalStatus }}</strong></p>
         <button type="button" data-tidal-action="start" {% if TidalStartDisabled %}disabled{% endif %}>Start Tidal</button>
         <button type="button" data-tidal-action="stop" {% if TidalStopDisabled %}disabled{% endif %}>Stop Tidal</button>
         <button type="button" data-tidal-action="restart" {% if TidalRestartDisabled %}disabled{% endif %}>Restart Tidal</button>
         <p id="tidal-service-status" role="status" aria-live="polite"></p>
-    </div>
+    </section>
     <form id="hydro2-configuration-form" method="post" action="/api/hydro2/configuration/settings">
         <fieldset>
             <legend>Environment</legend>

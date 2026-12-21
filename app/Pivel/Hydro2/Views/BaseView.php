@@ -10,7 +10,22 @@ use RuntimeException;
 
 class BaseView
 {
+    private static array $renderedViewClasses = [];
+
     protected array $viewClassesUsed = [];
+
+    public static function ClearRenderedViewClasses(): void
+    {
+        self::$renderedViewClasses = [];
+    }
+
+    /**
+     * @return class-string[]
+     */
+    public static function GetRenderedViewClasses(): array
+    {
+        return array_values(array_unique(self::$renderedViewClasses));
+    }
 
     public function Render(Hydro2 $app, bool $isOuter = true): string
     {
@@ -22,6 +37,7 @@ class BaseView
             $className = get_parent_class($className);
         }
         $this->viewClassesUsed = array_reverse($this->viewClassesUsed);
+        self::$renderedViewClasses = array_merge(self::$renderedViewClasses, $this->viewClassesUsed);
 
         $templatePath = str_replace('.php', '.template.twig', $reflection->getFileName());
         if (!file_exists($templatePath)) {
