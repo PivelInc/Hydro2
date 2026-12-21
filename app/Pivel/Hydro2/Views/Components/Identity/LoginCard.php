@@ -6,8 +6,8 @@ use Pivel\Hydro2\Extensions\RequireScript;
 use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Views\Components\MultiPageCard;
 
-#[RequireScript('LoginCard.js')]
-#[RequireStyle('LoginCard.css')]
+#[RequireScript('/h2_modules/Pivel/Hydro2/components/Identity/LoginCard.js')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/Identity/LoginCard.css')]
 class LoginCard extends MultiPageCard
 {
     protected string $LoginFormId;
@@ -16,9 +16,21 @@ class LoginCard extends MultiPageCard
 
     public function __construct(
         protected ?string $Id,
+        protected string $DefaultPage = '',
     ) {
         $this->LoginFormId = $Id . '_loginform';
         $this->ChangePasswordFormId = $Id . '_changepasswordform';
         $this->ResetPasswordFormId = $Id . '_requestresetpasswordform';
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Id' => $this->Id,
+            'DefaultPage' => $this->DefaultPage,
+            'LoginFormId' => $this->LoginFormId,
+            'ChangePasswordFormId' => $this->ChangePasswordFormId,
+            'ResetPasswordFormId' => $this->ResetPasswordFormId,
+        ];
     }
 }

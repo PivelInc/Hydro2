@@ -1,0 +1,19 @@
+<h2-sortable-table id="{{ Id }}" class="sortable-table" data-api-endpoint="{{ ApiEndpoint }}" data-auto-load="{{ AutoLoad ? 'true' : 'false' }}">
+    <table class="sortable">
+        <thead>
+            <tr>
+                {% if Headers %}
+                    {% for header in Headers %}{{ header|raw }}{% endfor %}
+                {% else %}
+                    <th>Empty Table</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="placeholder" colspan="20">No data</td></tr>
+        </tbody>
+    </table>
+    <div class="spinner-container">
+        {{ render_view('Pivel\\Hydro2\\Views\\Components\\Spinner') }}
+    </h2-sortable-table>
+</div>

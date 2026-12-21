@@ -33,7 +33,8 @@ class FallbackViewContractTest extends TestCase
 
         $this->assertStringContainsString('<title>No packages loaded</title>', $html);
         $this->assertStringContainsString('Version: 2.4.0', $html);
-        $this->assertStringContainsString('<script src="/assets/Pivel/Hydro2/hydro2-2.4.0.0.js"></script>', $html);
+        $this->assertStringContainsString('<link rel="stylesheet" href="/assets/Pivel/Hydro2/hydro2-2.4.0.0.css" />', $html);
+        $this->assertStringNotContainsString('<script', $html);
     }
 
     public function testEscapesTemplateDataInWebShell(): void

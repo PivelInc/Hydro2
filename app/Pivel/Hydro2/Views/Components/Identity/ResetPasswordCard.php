@@ -6,8 +6,8 @@ use Pivel\Hydro2\Extensions\RequireScript;
 use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Views\Components\MultiPageCard;
 
-#[RequireScript('ResetPasswordCard.js')]
-#[RequireStyle('ResetPasswordCard.css')]
+#[RequireScript('/h2_modules/Pivel/Hydro2/components/Identity/ResetPasswordCard.js')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/Identity/ResetPasswordCard.css')]
 class ResetPasswordCard extends MultiPageCard
 {
     protected string $ResetPasswordFormId;
@@ -20,7 +20,19 @@ class ResetPasswordCard extends MultiPageCard
         protected ?string $ResetToken=null,
         protected ?string $UserId=null,
     ) {
-        echo $this->ShowPasswordForm?'show form':'hide form' . "\n";
         $this->ResetPasswordFormId = $Id . '_resetpasswordform';
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Id' => $this->Id,
+            'Heading' => $this->Heading,
+            'Text' => $this->Text,
+            'ShowPasswordForm' => $this->ShowPasswordForm,
+            'ResetToken' => $this->ResetToken,
+            'UserId' => $this->UserId,
+            'ResetPasswordFormId' => $this->ResetPasswordFormId,
+        ];
     }
 }

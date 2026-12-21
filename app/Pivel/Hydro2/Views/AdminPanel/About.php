@@ -8,7 +8,7 @@ use Pivel\Hydro2\Services\PackageManifestService;
 
 class About extends BaseAdminPanelViewPage
 {
-    protected string $AboutWebsite = '';
+    protected ?string $AboutWebsite = null;
     protected string $Version = '';
     protected string $ReleaseDate = '';
     protected string $PHPVersion = '';
@@ -17,7 +17,7 @@ class About extends BaseAdminPanelViewPage
     protected string $EnvironmentType = '';
     protected int $NumPackages = 0;
     protected bool $NumPackagesPlural = true;
-    protected array $PackageTableRows = [];
+    protected array $Packages = [];
 
     public function __construct(
         private PackageManifestService $manifestService,
@@ -27,11 +27,11 @@ class About extends BaseAdminPanelViewPage
         $manifest = $manifestService->GetPackageManifest();
         $h2manifest = $manifest['Pivel']['Hydro2'];
 
-        $this->AboutWebsite = $h2manifest['author']['website'];
+        $this->AboutWebsite = $this->GetSafeWebsite($h2manifest['author']['website'] ?? null);
         $this->Version = is_array($h2manifest['version']) ? implode('.', $h2manifest['version']) : $h2manifest['version'];
         $this->ReleaseDate = $h2manifest['release_date'];
         $this->PHPVersion = phpversion();
-        $this->WebServer = $_SERVER['SERVER_SOFTWARE'];
+        $this->WebServer = $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown';
 
         // TODO get this information from future implementation of global configuration
         $this->InstallDate = 'Not implemented';
@@ -39,21 +39,49 @@ class About extends BaseAdminPanelViewPage
         $this->EnvironmentType = $environmentService->GetEnvironmentType()->value;
 
         $this->NumPackages = 0;
-        $this->PackageTableRows = [];
+        $this->Packages = [];
         foreach ($manifest as $vendorName => $vendorPackages) {
             foreach ($vendorPackages as $packageName => $package) {
                 $this->NumPackages++;
                 $version = is_array($package['version']) ? implode('.', $package['version']) : $package['version'];
-                $website = $package['author']['website'] ?? null;
-                $packageLink = \is_string($website) && $website !== ''
-                    ? "<a href=\"{$website}\" title=\"{$package['name']}\">{$package['name']}</a>"
-                    : $package['name'];
-                // TODO make this a view?
-                $this->PackageTableRows[] = "<tr><td>{$package['vendor']}</td><td>{$packageLink}</td><td>{$version}</td><td>{$package['description']}</td></tr>";
+                $website = $this->GetSafeWebsite($package['author']['website'] ?? null);
+                $this->Packages[] = [
+                    'vendor' => $package['vendor'],
+                    'name' => $package['name'],
+                    'version' => $version,
+                    'description' => $package['description'],
+                    'website' => $website,
+                ];
             }
         }
 
         $this->NumPackagesPlural = $this->NumPackages !== 1;
 
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'AboutWebsite' => $this->AboutWebsite,
+            'Version' => $this->Version,
+            'ReleaseDate' => $this->ReleaseDate,
+            'PHPVersion' => $this->PHPVersion,
+            'WebServer' => $this->WebServer,
+            'InstallDate' => $this->InstallDate,
+            'EnvironmentType' => $this->EnvironmentType,
+            'NumPackages' => $this->NumPackages,
+            'NumPackagesPlural' => $this->NumPackagesPlural,
+            'Packages' => $this->Packages,
+        ]);
+    }
+
+    private function GetSafeWebsite(mixed $website): ?string
+    {
+        if (!is_string($website) || filter_var($website, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($website, PHP_URL_SCHEME));
+        return in_array($scheme, ['http', 'https'], true) ? $website : null;
     }
 }

@@ -12,6 +12,8 @@ use Pivel\Hydro2\Services\Tidal\ITidalService;
 use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
 use Pivel\Hydro2\Services\Tidal\TidalStatus;
 use Pivel\Hydro2\Views\AdminPanel\Hydro2Configuration;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
 #[CoversClass(Hydro2Configuration::class)]
 class Hydro2ConfigurationTest extends TestCase
@@ -31,6 +33,7 @@ class Hydro2ConfigurationTest extends TestCase
         $tidalService->method('GetStatus')->willReturn(TidalStatus::Running);
         $tidalService->method('IsRestartRequired')->willReturn(true);
         $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $app->RegisterSingleton(TwigTemplateRenderer::class, ITemplateRenderer::class);
         $tidalConfiguration = new TidalConfiguration(
             app: $app,
             configurationService: $configurationService,

@@ -4,7 +4,7 @@ namespace Pivel\Hydro2\Views\Components\Form;
 
 use Pivel\Hydro2\Extensions\RequireScript;
 
-#[RequireScript('LabelledFormPasswordField.js')]
+#[RequireScript('/h2_modules/Pivel/Hydro2/components/Form/LabelledFormPasswordField.js')]
 class LabelledFormPasswordField extends LabelledFormField
 {
 
@@ -18,5 +18,17 @@ class LabelledFormPasswordField extends LabelledFormField
         protected ?string $Placeholder=null,
     ) {
         $this->IdPrefix ??= bin2hex(random_bytes(16));
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Name' => $this->Name,
+            'IdPrefix' => $this->IdPrefix,
+            'AutoComplete' => $this->AutoComplete,
+            'Title' => $this->Title,
+            'Label' => $this->Label,
+            'Placeholder' => $this->Placeholder,
+        ];
     }
 }

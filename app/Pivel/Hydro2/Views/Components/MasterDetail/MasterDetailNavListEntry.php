@@ -19,4 +19,14 @@ class MasterDetailNavListEntry extends BaseView
             $this->NavList = new MasterDetailNavList($this->ChildNavTree);
         }
     }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Key' => $this->Key,
+            'Name' => $this->Name,
+            'HasChildren' => $this->HasChildren,
+            'NavList' => $this->NavList,
+        ];
+    }
 }

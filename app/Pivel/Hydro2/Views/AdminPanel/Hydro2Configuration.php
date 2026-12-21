@@ -2,6 +2,7 @@
 
 namespace Pivel\Hydro2\Views\AdminPanel;
 
+use Pivel\Hydro2\Extensions\RequireScript;
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\EnvironmentType;
 use Pivel\Hydro2\Services\IConfigurationService;
@@ -10,22 +11,23 @@ use Pivel\Hydro2\Services\Tidal\ITidalService;
 use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
 use Pivel\Hydro2\Services\Tidal\TidalStatus;
 
+#[RequireScript('/h2_modules/Pivel/Hydro2/admin/Hydro2Configuration.js')]
 class Hydro2Configuration extends BaseAdminPanelViewPage
 {
-    protected string $EnvironmentTypeOptions;
+    protected array $EnvironmentTypeOptions;
     protected string $ListenAddress;
     protected string $ListenPort;
     protected string $InternalHost;
     protected string $WebsocketPath;
     protected string $PublicUrl;
     protected string $CoreLogPath;
-    protected string $CoreLogLevelOptions;
+    protected array $CoreLogLevelOptions;
     protected string $TidalLogPath;
-    protected string $TidalLogLevelOptions;
+    protected array $TidalLogLevelOptions;
     protected string $TidalStatus;
-    protected string $TidalStartDisabled;
-    protected string $TidalStopDisabled;
-    protected string $TidalRestartDisabled;
+    protected bool $TidalStartDisabled;
+    protected bool $TidalStopDisabled;
+    protected bool $TidalRestartDisabled;
     protected bool $RestartRequired;
 
     public function __construct(
@@ -43,59 +45,73 @@ class Hydro2Configuration extends BaseAdminPanelViewPage
             ),
             $environmentService->GetEnvironmentType()->value,
         );
-        $this->ListenAddress = $this->Escape($tidalConfiguration->listenAddress);
+        $this->ListenAddress = $tidalConfiguration->listenAddress;
         $this->ListenPort = (string) $tidalConfiguration->listenPort;
-        $this->InternalHost = $this->Escape($tidalConfiguration->internalHost);
-        $this->WebsocketPath = $this->Escape($tidalConfiguration->path);
-        $this->PublicUrl = $this->Escape($tidalConfiguration->publicUrl ?? '');
-        $this->CoreLogPath = $this->Escape($configurationService->Get(
+        $this->InternalHost = $tidalConfiguration->internalHost;
+        $this->WebsocketPath = $tidalConfiguration->path;
+        $this->PublicUrl = $tidalConfiguration->publicUrl ?? '';
+        $this->CoreLogPath = $configurationService->Get(
             'logging.core.path',
             $app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'hydro2.log',
-        ) ?? '');
+        ) ?? '';
         $this->CoreLogLevelOptions = $this->BuildLogLevelOptions(
             $configurationService->Get('logging.core.level', 'DEBUG') ?? 'DEBUG',
         );
-        $this->TidalLogPath = $this->Escape($configurationService->Get(
+        $this->TidalLogPath = $configurationService->Get(
             'logging.tidal.path',
             $app->MainAppDir . DIRECTORY_SEPARATOR . '.logs' . DIRECTORY_SEPARATOR . 'tidal.log',
-        ) ?? '');
+        ) ?? '';
         $this->TidalLogLevelOptions = $this->BuildLogLevelOptions(
             $configurationService->Get('logging.tidal.level', 'DEBUG') ?? 'DEBUG',
         );
         $status = $tidalService->GetStatus();
         $this->TidalStatus = ucfirst($status->value);
-        $this->TidalStartDisabled = $status === TidalStatus::Stopped ? '' : 'disabled';
-        $this->TidalStopDisabled = in_array($status, [TidalStatus::Stopped, TidalStatus::Stopping], true)
-            ? 'disabled'
-            : '';
-        $this->TidalRestartDisabled = in_array($status, [TidalStatus::Starting, TidalStatus::Stopping], true)
-            ? 'disabled'
-            : '';
+        $this->TidalStartDisabled = $status !== TidalStatus::Stopped;
+        $this->TidalStopDisabled = in_array($status, [TidalStatus::Stopped, TidalStatus::Stopping], true);
+        $this->TidalRestartDisabled = in_array($status, [TidalStatus::Starting, TidalStatus::Stopping], true);
         $this->RestartRequired = $tidalService->IsRestartRequired();
     }
 
     /**
      * @param string[] $values
+     * @return array<array{value: string, selected: bool}>
      */
-    private function BuildOptions(array $values, string $selected): string
+    private function BuildOptions(array $values, string $selected): array
     {
-        $options = '';
+        $options = [];
         foreach ($values as $value) {
-            $escapedValue = $this->Escape($value);
-            $selectedAttribute = $value === $selected ? ' selected' : '';
-            $options .= "<option value=\"{$escapedValue}\"{$selectedAttribute}>{$escapedValue}</option>";
+            $options[] = [
+                'value' => $value,
+                'selected' => $value === $selected,
+            ];
         }
 
         return $options;
     }
 
-    private function BuildLogLevelOptions(string $selected): string
+    private function BuildLogLevelOptions(string $selected): array
     {
         return $this->BuildOptions(['DEBUG', 'INFO', 'WARN', 'ERROR'], strtoupper($selected));
     }
 
-    private function Escape(string $value): string
+    protected function GetTemplateData(): array
     {
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return array_merge(parent::GetTemplateData(), [
+            'EnvironmentTypeOptions' => $this->EnvironmentTypeOptions,
+            'ListenAddress' => $this->ListenAddress,
+            'ListenPort' => $this->ListenPort,
+            'InternalHost' => $this->InternalHost,
+            'WebsocketPath' => $this->WebsocketPath,
+            'PublicUrl' => $this->PublicUrl,
+            'CoreLogPath' => $this->CoreLogPath,
+            'CoreLogLevelOptions' => $this->CoreLogLevelOptions,
+            'TidalLogPath' => $this->TidalLogPath,
+            'TidalLogLevelOptions' => $this->TidalLogLevelOptions,
+            'TidalStatus' => $this->TidalStatus,
+            'TidalStartDisabled' => $this->TidalStartDisabled,
+            'TidalStopDisabled' => $this->TidalStopDisabled,
+            'TidalRestartDisabled' => $this->TidalRestartDisabled,
+            'RestartRequired' => $this->RestartRequired,
+        ]);
     }
 }

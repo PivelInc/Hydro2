@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        {{ Head|raw }}
+        {% block head %}{{ Head|raw }}{% endblock %}
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{% block title %}{{ Title|default('Blank Page') }}{% endblock %}</title>

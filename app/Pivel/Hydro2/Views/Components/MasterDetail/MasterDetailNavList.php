@@ -16,4 +16,9 @@ class MasterDetailNavList extends BaseView
             $this->ListEntries[] = new MasterDetailNavListEntry($branch['key'], $branch['name'], $branch['children']);
         }
     }
+
+    protected function GetTemplateData(): array
+    {
+        return ['ListEntries' => $this->ListEntries];
+    }
 }

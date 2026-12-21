@@ -11,4 +11,9 @@ class BaseAdminPanelViewPage extends BaseView
     ) {
 
     }
+
+    protected function GetTemplateData(): array
+    {
+        return ['Content' => $this->Content];
+    }
 }

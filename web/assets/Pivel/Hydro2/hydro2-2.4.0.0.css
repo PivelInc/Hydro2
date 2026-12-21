@@ -45,3 +45,12 @@ table th {
 table>tbody>tr:nth-child(2n) {
     background-color: #eeeeee;
 }
+
+h2-login-card,
+h2-master-detail,
+h2-multi-page-card,
+h2-reset-password-card,
+h2-rich-table,
+h2-sortable-table {
+    display: block;
+}

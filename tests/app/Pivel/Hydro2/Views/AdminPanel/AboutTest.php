@@ -9,6 +9,8 @@ use Pivel\Hydro2\Models\EnvironmentType;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\PackageManifestService;
 use Pivel\Hydro2\Views\AdminPanel\About;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
 #[CoversClass(About::class)]
 class AboutTest extends TestCase
@@ -43,7 +45,9 @@ class AboutTest extends TestCase
 
         try {
             $view = new About($manifestService, $environmentService);
-            $html = $view->Render(new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()));
+            $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+            $app->RegisterSingleton(TwigTemplateRenderer::class, ITemplateRenderer::class);
+            $html = $view->Render($app);
         } finally {
             if ($hadServerSoftware) {
                 $_SERVER['SERVER_SOFTWARE'] = $originalServerSoftware;
@@ -53,7 +57,7 @@ class AboutTest extends TestCase
         }
 
         $this->assertStringContainsString('<a href="https://example.test" title="Hydro2">Hydro2</a>', $html);
-        $this->assertStringContainsString('>Hydro2MySql</td>', $html);
+        $this->assertStringContainsString('Hydro2MySql', $html);
         $this->assertStringNotContainsString('href="" title="Hydro2MySql"', $html);
     }
 }

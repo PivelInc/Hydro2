@@ -2,9 +2,11 @@
 
 namespace Pivel\Hydro2\Views\Identity;
 
+use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Models\Identity\PasswordResetToken;
 use Pivel\Hydro2\Views\BaseWebView;
 
+#[RequireStyle('/assets/Pivel/Hydro2/identity/IdentityPages.css')]
 class VerifyView extends BaseWebView
 {
     protected string $PasswordResetToken = '';
@@ -31,5 +33,15 @@ class VerifyView extends BaseWebView
 
     public function SetUserId(string $Id) {
         $this->UserId = $Id;
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'IsValid' => $this->IsValid,
+            'IsPasswordChangeRequired' => $this->IsPasswordChangeRequired,
+            'PasswordResetToken' => $this->PasswordResetToken,
+            'UserId' => $this->UserId,
+        ]);
     }
 }

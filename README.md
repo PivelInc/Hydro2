@@ -6,7 +6,8 @@ Hydro2 is a modular PHP framework with a browser UI and the Tidal websocket
 server.
 
 See the [architecture contracts](./docs/architecture.md) for the kernel and
-package boundaries.
+package boundaries, and the [UI system guide](./docs/ui-system.md) for Twig
+templates, component composition, and client-side conventions.
 
 ## Requirements
 
@@ -97,8 +98,14 @@ URL and configure TLS termination at the reverse proxy.
 
 The HTTP status endpoint returns `status` as a boolean for compatibility,
 `state` as `starting`, `running`, `stopping`, or `stopped`, and the resolved
-`public_url`. Pass that URL to `H.Tidal.Connect(token, publicUrl)` when using a
-non-default public endpoint.
+`public_url`. Import the browser client and pass that URL to `Tidal.Connect()`
+when using a non-default public endpoint:
+
+```js
+import { Tidal } from "/h2_modules/Pivel/Hydro2/Tidal.js";
+
+Tidal.Connect(token, publicUrl);
+```
 
 ## License
 

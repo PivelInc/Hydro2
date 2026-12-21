@@ -4,7 +4,7 @@ namespace Pivel\Hydro2\Views\Components\Form;
 
 use Pivel\Hydro2\Extensions\RequireStyle;
 
-#[RequireStyle('LabelledFormField.css')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/Form/LabelledFormField.css')]
 class LabelledFormField extends FormField
 {
 
@@ -20,5 +20,20 @@ class LabelledFormField extends FormField
         protected ?string $Value=null,
     ) {
         $this->IdPrefix ??= bin2hex(random_bytes(16));
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Input' => $this->Input,
+            'Name' => $this->Name,
+            'Type' => $this->Type,
+            'IdPrefix' => $this->IdPrefix,
+            'AutoComplete' => $this->AutoComplete,
+            'Title' => $this->Title,
+            'Label' => $this->Label,
+            'Placeholder' => $this->Placeholder,
+            'Value' => $this->Value,
+        ];
     }
 }

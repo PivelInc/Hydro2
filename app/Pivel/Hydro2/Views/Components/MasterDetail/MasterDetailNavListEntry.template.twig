@@ -1,0 +1,4 @@
+<li{% if HasChildren %} class="expandable"{% endif %}>
+    <a href="#" data-masterdetailtarget="{{ Key }}">{{ Name }}</a>
+    {% if HasChildren %}{{ render_view(NavList) }}{% endif %}
+</li>

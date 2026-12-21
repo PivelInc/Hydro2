@@ -1,0 +1,9 @@
+<h2-multi-page-card id="{{ Id }}" class="card multipage">
+    {% for page in Pages %}
+        {% if page.view is not null %}
+            {{ render_view(page.view) }}
+        {% else %}
+            {{ page.html|raw }}
+        {% endif %}
+    {% endfor %}
+</h2-multi-page-card>

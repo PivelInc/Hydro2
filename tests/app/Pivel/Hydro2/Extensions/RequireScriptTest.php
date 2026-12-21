@@ -11,10 +11,9 @@ class RequireScriptTest extends TestCase
 {
     public function testConstructor()
     {
-        $result = new RequireScript('fakeValue', false);
+        $result = new RequireScript('/h2_modules/Example/Package/main.js');
 
         $this->assertInstanceOf(RequireScript::class, $result);
-        $this->assertEquals('fakeValue', $result->Path);
-        $this->assertEquals(false, $result->Inline);
+        $this->assertSame('/h2_modules/Example/Package/main.js', $result->Path);
     }
 }

@@ -12,4 +12,12 @@ class Form extends BaseView
         protected array $Fields,
     ) {
     }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Id' => $this->Id,
+            'Fields' => $this->Fields,
+        ];
+    }
 }

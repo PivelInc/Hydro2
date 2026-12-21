@@ -1,0 +1,19 @@
+{% extends "BaseWebView.template.twig" %}
+
+{% block title %}Password Reset{% endblock %}
+
+{% block body %}
+<div>
+    <div>
+        <div class="logincard-backdrop"></div>
+        {{ render_view('Pivel\\Hydro2\\Views\\Components\\Identity\\ResetPasswordCard', {
+            Id: 'setpasswordcard_id',
+            ShowPasswordForm: IsValid,
+            ResetToken: PasswordResetToken,
+            UserId: UserId,
+            Heading: IsValid ? 'Set New Password' : 'Password Reset Link Invalid',
+            Text: IsValid ? 'Please create a new password below.' : 'This link is either invalid, expired, or has already been used.'
+        }) }}
+    </div>
+</div>
+{% endblock %}

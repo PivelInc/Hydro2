@@ -2,9 +2,11 @@
 
 namespace Pivel\Hydro2\Views\AdminPanel;
 
+use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Views\BaseWebView;
 use Pivel\Hydro2\Views\Components\MasterDetail\MasterDetailViewPage;
 
+#[RequireStyle('/assets/Pivel/Hydro2/admin/AdminPanel.css')]
 class AdminPanelView extends BaseWebView
 {
     protected array $NavTree = [];
@@ -52,5 +54,14 @@ class AdminPanelView extends BaseWebView
         }
 
         return $tree;
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'NavTree' => $this->NavTree,
+            'ContentPages' => $this->ContentPages,
+            'DefaultNode' => $this->DefaultNode,
+        ]);
     }
 }

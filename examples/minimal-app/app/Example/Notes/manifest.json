@@ -16,6 +16,10 @@
         {
             "class": "Pivel\\Hydro2\\Services\\ConfigurationService",
             "interface": "Pivel\\Hydro2\\Services\\IConfigurationService"
+        },
+        {
+            "class": "Pivel\\Hydro2\\Views\\Rendering\\TwigTemplateRenderer",
+            "interface": "Pivel\\Hydro2\\Views\\Rendering\\ITemplateRenderer"
         }
     ],
     "persistence_providers": [

@@ -6,8 +6,8 @@ use Pivel\Hydro2\Extensions\RequireScript;
 use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Views\BaseView;
 
-#[RequireStyle('FormField.css')]
-#[RequireScript('FormField.js')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/Form/FormField.css')]
+#[RequireScript('/h2_modules/Pivel/Hydro2/components/Form/FormField.js')]
 class FormField extends BaseView
 {
 
@@ -23,5 +23,19 @@ class FormField extends BaseView
     ) {
         $this->IdPrefix ??= bin2hex(random_bytes(16));
         $this->Placeholder ??= $this->Title;
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Input' => $this->Input,
+            'Name' => $this->Name,
+            'Type' => $this->Type,
+            'IdPrefix' => $this->IdPrefix,
+            'AutoComplete' => $this->AutoComplete,
+            'Title' => $this->Title,
+            'Placeholder' => $this->Placeholder,
+            'Value' => $this->Value,
+        ];
     }
 }

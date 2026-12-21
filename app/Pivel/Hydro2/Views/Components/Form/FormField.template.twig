@@ -1,0 +1,8 @@
+<div class="form-field">
+    {% if Input is not null %}
+        {{ Input|raw }}
+    {% else %}
+        <input name="{{ Name }}" type="{{ Type }}" id="{{ IdPrefix }}_{{ Name }}" autocomplete="{{ AutoComplete }}" title="{{ Title }}" placeholder="{{ Placeholder }}" value="{{ Value }}" />
+    {% endif %}
+    <div class="feedback"></div>
+</div>

@@ -11,6 +11,14 @@ class HomeView extends BaseView
 
     public function __construct(string $message)
     {
-        $this->Message = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $this->Message = $message;
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Title' => $this->Title,
+            'Message' => $this->Message,
+        ];
     }
 }

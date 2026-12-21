@@ -7,17 +7,22 @@ path for package UIs. TaxiSite and Zapatch are not migrated by this change.
 
 - `ITemplateRenderer` is the renderer boundary. `TwigTemplateRenderer` provides
   Twig 3 with HTML autoescaping and strict variable checks.
-- Twig is optional for applications that do not render Twig views. Add
-  `twig/twig` to the application dependencies to use the Twig renderer.
-- A `BaseView` with a sibling `.template.twig` file uses that template and the
-  explicit array returned by `GetTemplateData()`.
-- The fallback web page and Hydro2 email views use Twig. Email HTML and
-  plaintext are separate templates, and each email view declares its subject.
-- Other Hydro2 views still use the old parser. Do not add new templates in that
-  format; migration of the Admin, identity, and component views remains
-  outstanding.
-- Client-side assets and component loading are not yet unified. The conventions
-  below describe the target for new and migrated package UIs.
+- All Hydro2 core views and the minimal reference app use Twig; the custom
+  template parser has been removed. Every `BaseView` must have a sibling
+  `.template.twig` file and provide the data it needs through
+  `GetTemplateData()`.
+- Twig is a runtime dependency because Hydro2's fallback and Admin views use
+  Twig. `CreateHydro2App()` loads the Composer autoloader at `../vendor/autoload.php`
+  relative to the app directory when present; applications must run Composer
+  installation so `twig/twig` is available. The Hydro2 package manifest registers
+  `TwigTemplateRenderer`.
+- `render_view()` composes only `BaseView` instances or view classes resolved
+  through Hydro2 dependency injection. Rendered child views are trusted
+  framework markup; ordinary data remains escaped.
+- Email HTML and plaintext are separate templates, and each email view declares
+  its subject.
+- Browser behavior uses native ES modules and Custom Elements. `RequireScript`
+  and `RequireStyle` attributes emit external module and stylesheet URLs.
 
 ## PHP view contract
 
@@ -43,9 +48,9 @@ values must remain ordinary escaped data.
 
 Twig inheritance is supported. Web views can extend
 `BaseWebView.template.twig` and override its `title` and `body` blocks.
-`RequireScript` and `RequireStyle` remain the current asset-registration
-mechanism for the migrated fallback page; a package-wide asset publication
-contract is still to be completed.
+`RequireScript` and `RequireStyle` collect assets from rendered child views,
+deduplicate each URL, and inject them into the base web template. Scripts are
+emitted as `type="module"`.
 
 ## Email views
 
@@ -68,14 +73,33 @@ New client behavior should use native ES modules and browser Custom Elements:
 - Keep behavior in external `.js` modules and styling in external `.css`
   files. Avoid inline scripts, inline stylesheets, and script attributes that
   contain source code.
-- Declare every browser-delivered file in the owning package's `web_files`
-  manifest list. Do not rely on files being available merely because they are
-  next to PHP source files.
+- Declare every browser-delivered file, including transitive module imports, in
+  the owning package's `web_files` manifest list. URLs emitted by the view
+  attributes are rooted at the web server; corresponding manifest paths omit
+  the leading slash and `web/` prefix.
 - The Tidal browser client should be imported only by applications that use
   Tidal; it should not be coupled to general DOM helpers.
 
 Do not introduce a second component convention such as `div.h2-view`,
 `data-view`, or dynamic class loading from an element's `is` attribute.
+
+The shared Hydro2 DOM helper is imported as a module:
+
+```js
+import H from "/h2_modules/Pivel/Hydro2/dom.js";
+```
+
+Applications using Tidal import it separately:
+
+```js
+import { Tidal } from "/h2_modules/Pivel/Hydro2/Tidal.js";
+
+const tidal = Tidal.Connect(token, publicUrl);
+```
+
+`publicUrl` may be omitted to use the current host's `/ws` endpoint. The Tidal
+client module has no dependency on the DOM helper and is not loaded by core
+views.
 
 ## TaxiSite and Zapatch migration checklist
 

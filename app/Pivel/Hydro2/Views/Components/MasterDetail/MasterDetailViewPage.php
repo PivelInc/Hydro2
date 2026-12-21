@@ -12,4 +12,12 @@ class MasterDetailViewPage extends BaseView
     ) {
 
     }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Key' => $this->Key,
+            'Content' => $this->Content,
+        ];
+    }
 }

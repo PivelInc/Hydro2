@@ -40,6 +40,11 @@ class Hydro2
         $appDir ??= dirname(__FILE__, 3);
         $webDir ??= dirname(__FILE__, 4) . DIRECTORY_SEPARATOR . '/web';
 
+        $composerAutoload = dirname($appDir) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+        if (is_file($composerAutoload)) {
+            require_once $composerAutoload;
+        }
+
         $app = new Hydro2($webDir, $appDir, $additionalAppDirs);
         $app->RegisterAutoloader();
 

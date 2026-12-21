@@ -1,0 +1,15 @@
+{% extends "BaseWebView.template.twig" %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+<div>
+    <div>
+        <div class="logincard-backdrop"></div>
+        {{ render_view('Pivel\\Hydro2\\Views\\Components\\Identity\\LoginCard', {
+            Id: 'logincard_id',
+            DefaultPage: DefaultPage
+        }) }}
+    </div>
+</div>
+{% endblock %}

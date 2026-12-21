@@ -18,6 +18,7 @@ class TwigTemplateRendererTest extends TestCase
         $this->templateDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'hydro2-twig-' . bin2hex(random_bytes(8));
         mkdir($this->templateDirectory);
         file_put_contents($this->templateDirectory . DIRECTORY_SEPARATOR . 'example.twig', '<p>{{ value }}</p>');
+        file_put_contents($this->templateDirectory . DIRECTORY_SEPARATOR . 'component.twig', '{{ render_view("example", {value: value}) }}');
     }
 
     protected function tearDown(): void
@@ -43,5 +44,17 @@ class TwigTemplateRendererTest extends TestCase
 
         $this->expectException(LoaderError::class);
         $renderer->Render($this->templateDirectory . DIRECTORY_SEPARATOR . 'missing.twig');
+    }
+
+    public function testRenderViewFunctionReturnsEscapedComponentMarkup(): void
+    {
+        $renderer = new TwigTemplateRenderer();
+        $output = $renderer->Render(
+            $this->templateDirectory . DIRECTORY_SEPARATOR . 'component.twig',
+            ['value' => '<input>'],
+            viewRenderer: static fn(string $class, array $arguments): string => '<b>' . htmlspecialchars($arguments['value'], ENT_QUOTES) . '</b>',
+        );
+
+        $this->assertSame('<b>&lt;input&gt;</b>', $output);
     }
 }

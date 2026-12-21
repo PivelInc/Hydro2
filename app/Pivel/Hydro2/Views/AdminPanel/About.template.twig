@@ -1,0 +1,45 @@
+{% extends "BaseAdminPanelViewPage.template.twig" %}
+
+{% block content %}
+    <h2>About Hydro2</h2>
+    <p>Hydro2 is an open source dynamic web framework built with PHP.</p>
+    {% if AboutWebsite %}
+        <p><a href="{{ AboutWebsite }}" title="Hydro2 website">Learn more...</a></p>
+    {% endif %}
+    <h3>General Information</h3>
+    <dl class="inline">
+        <dt>Hydro2 Version</dt><dd>{{ Version }} (released on {{ ReleaseDate }})</dd>
+        <dt>PHP Version</dt><dd>{{ PHPVersion }}</dd>
+        <dt>Web Server</dt><dd>{{ WebServer }}</dd>
+        <dt>Installation Date</dt><dd>{{ InstallDate }}</dd>
+        <dt>Environment Type</dt><dd>{{ EnvironmentType }}</dd>
+    </dl>
+    <h3>Installed Packages</h3>
+    <p>There {{ NumPackagesPlural ? 'are' : 'is' }} {{ NumPackages }} package{{ NumPackagesPlural ? 's' : '' }} installed:</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Vendor</th>
+                <th>Package</th>
+                <th>Version</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for package in Packages %}
+                <tr>
+                    <td>{{ package.vendor }}</td>
+                    <td>
+                        {% if package.website %}
+                            <a href="{{ package.website }}" title="{{ package.name }}">{{ package.name }}</a>
+                        {% else %}
+                            {{ package.name }}
+                        {% endif %}
+                    </td>
+                    <td>{{ package.version }}</td>
+                    <td>{{ package.description }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

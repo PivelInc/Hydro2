@@ -11,10 +11,9 @@ class RequireStyleTest extends TestCase
 {
     public function testConstructor()
     {
-        $result = new RequireStyle('fakeValue', false);
+        $result = new RequireStyle('/assets/Example/Package/main.css');
 
         $this->assertInstanceOf(RequireStyle::class, $result);
-        $this->assertEquals('fakeValue', $result->Path);
-        $this->assertEquals(false, $result->Inline);
+        $this->assertSame('/assets/Example/Package/main.css', $result->Path);
     }
 }

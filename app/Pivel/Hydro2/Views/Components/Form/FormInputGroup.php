@@ -5,12 +5,17 @@ namespace Pivel\Hydro2\Views\Components\Form;
 use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Views\BaseView;
 
-#[RequireStyle('FormInputGroup.css')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/FormInputGroup.css')]
 class FormInputGroup extends BaseView
 {
 
     public function __construct(
         protected ?array $Inputs=null,
     ) {
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return ['Inputs' => $this->Inputs ?? []];
     }
 }

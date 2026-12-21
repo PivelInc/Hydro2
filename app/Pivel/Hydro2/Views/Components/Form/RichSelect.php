@@ -5,8 +5,8 @@ namespace Pivel\Hydro2\Views\Components\Form;
 use Pivel\Hydro2\Extensions\RequireScript;
 use Pivel\Hydro2\Extensions\RequireStyle;
 
-#[RequireStyle('RichSelect.css')]
-#[RequireScript('RichSelect.js')]
+#[RequireStyle('/assets/Pivel/Hydro2/components/Form/RichSelect.css')]
+#[RequireScript('/h2_modules/Pivel/Hydro2/components/Form/RichSelect.js')]
 class RichSelect extends FormField
 {
 
@@ -19,5 +19,16 @@ class RichSelect extends FormField
         protected bool $Multiple=false,
     ) {
         $this->IdPrefix ??= bin2hex(random_bytes(16));
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Name' => $this->Name,
+            'IdPrefix' => $this->IdPrefix,
+            'Title' => $this->Title,
+            'Label' => $this->Label,
+            'Multiple' => $this->Multiple,
+        ];
     }
 }
