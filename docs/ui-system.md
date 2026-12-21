@@ -9,7 +9,7 @@ path for package UIs. TaxiSite and Zapatch are not migrated by this change.
   Twig 3 with HTML autoescaping and strict variable checks.
 - All Hydro2 core views and the minimal reference app use Twig; the custom
   template parser has been removed. Every `BaseView` must have a sibling
-  `.template.twig` file and provide the data it needs through
+  `.html.twig` file and provide the data it needs through
   `GetTemplateData()`.
 - Twig is a runtime dependency because Hydro2's fallback and Admin views use
   Twig. `CreateHydro2App()` loads the Composer autoloader at `../vendor/autoload.php`
@@ -38,7 +38,7 @@ protected function GetTemplateData(): array
 ```
 
 Place the Twig template beside its view class and name it by replacing `.php`
-with `.template.twig`. Twig uses HTML autoescaping by default; undefined
+with `.html.twig`. Twig uses HTML autoescaping by default; undefined
 variables are errors. Do not expose service objects or query data from Twig.
 Load data in PHP and pass it explicitly.
 
@@ -47,7 +47,7 @@ Use `|raw` only for trusted markup created by the framework. In particular,
 values must remain ordinary escaped data.
 
 Twig inheritance is supported. Web views can extend
-`BaseWebView.template.twig` and override its `title` and `body` blocks.
+`BaseWebView.html.twig` and override its `title` and `body` blocks.
 `RequireScript` and `RequireStyle` collect assets from rendered child views,
 deduplicate each URL, and inject them into the base web template. Scripts are
 emitted as `type="module"`.
@@ -56,8 +56,8 @@ emitted as `type="module"`.
 
 Each `BaseEmailView` requires both:
 
-- `<ViewName>.emailtemplate.html.twig`
-- `<ViewName>.emailtemplate.txt.twig`
+- `<ViewName>.html.twig`
+- `<ViewName>.txt.twig`
 
 HTML templates use normal Twig HTML escaping. Plaintext templates disable HTML
 escaping and must not contain HTML markup. Set `Subject` in the view class and

@@ -1,4 +1,4 @@
-{% extends "BaseAdminPanelViewPage.template.twig" %}
+{% extends "BaseAdminPanelViewPage.html.twig" %}
 
 {% macro field(name, type, idPrefix, label, value) %}
     {{ render_view('Pivel\\Hydro2\\Views\\Components\\Form\\LabelledFormField', {

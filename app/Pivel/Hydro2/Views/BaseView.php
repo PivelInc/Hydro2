@@ -39,7 +39,7 @@ class BaseView
         $this->viewClassesUsed = array_reverse($this->viewClassesUsed);
         self::$renderedViewClasses = array_merge(self::$renderedViewClasses, $this->viewClassesUsed);
 
-        $templatePath = str_replace('.php', '.template.twig', $reflection->getFileName());
+        $templatePath = str_replace('.php', '.html.twig', $reflection->getFileName());
         if (!file_exists($templatePath)) {
             throw new RuntimeException("Twig template '{$templatePath}' was not found.");
         }

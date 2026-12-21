@@ -12,7 +12,7 @@ class BaseEmailView extends BaseView
     protected ?string $Subject = null;
 
     public function Render(Hydro2 $app, bool $isOuter=true) : string {
-        $templatePath = str_replace('.php', '.emailtemplate.html.twig', (new \ReflectionClass($this))->getFileName());
+        $templatePath = str_replace('.php', '.html.twig', (new \ReflectionClass($this))->getFileName());
         $renderer = $app->ResolveDependency(ITemplateRenderer::class);
         if (!$renderer instanceof ITemplateRenderer) {
             throw new RuntimeException('No template renderer is registered for Twig email views.');
@@ -21,7 +21,7 @@ class BaseEmailView extends BaseView
     }
 
     public function RenderPlaintext(Hydro2 $app) : string {
-        $templatePath = str_replace('.php', '.emailtemplate.txt.twig', (new \ReflectionClass($this))->getFileName());
+        $templatePath = str_replace('.php', '.txt.twig', (new \ReflectionClass($this))->getFileName());
         $renderer = $app->ResolveDependency(ITemplateRenderer::class);
         if (!$renderer instanceof ITemplateRenderer) {
             throw new RuntimeException('No template renderer is registered for Twig email views.');

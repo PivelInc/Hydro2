@@ -57,7 +57,7 @@ requested.
 - A view receives explicit data and produces a rendered string or response.
 - `ITemplateRenderer` is the rendering boundary. `TwigTemplateRenderer` is an
   optional Twig 3 adapter with HTML autoescaping and strict variable checks.
-- Twig views use a sibling `.template.twig` file and an explicit
+- Twig views use a sibling `.html.twig` file and an explicit
   `GetTemplateData()` array. Email views use separate HTML and plaintext
   templates and declare their subject in PHP.
 - The custom parser remains temporarily for Hydro2 views not yet migrated; new
