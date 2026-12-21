@@ -14,5 +14,15 @@ class NewEmailNotificationEmailView extends BaseEmailView
         $this->Name = $name;
         $this->OldEmail = $oldEmail;
         $this->NewEmail = $newEmail;
+        $this->Subject = 'Your email address has been updated';
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'Name' => $this->Name,
+            'OldEmail' => $this->OldEmail,
+            'NewEmail' => $this->NewEmail,
+        ]);
     }
 }

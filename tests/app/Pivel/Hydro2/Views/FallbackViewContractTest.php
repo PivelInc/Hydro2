@@ -33,4 +33,22 @@ class FallbackViewContractTest extends TestCase
         $this->assertStringContainsString('Version: 2.4.0', $html);
         $this->assertStringContainsString('<script src="/assets/Pivel/Hydro2/hydro2-2.4.0.0.js"></script>', $html);
     }
+
+    public function testEscapesTemplateDataInWebShell(): void
+    {
+        $manifestService = $this->createStub(PackageManifestService::class);
+        $manifestService->method('GetPackageManifest')->willReturn([
+            'Pivel' => [
+                'Hydro2' => [
+                    'version' => '<script>alert(1)</script>',
+                ],
+            ],
+        ]);
+
+        $view = new FallbackView($manifestService);
+        $html = $view->Render(new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()));
+
+        $this->assertStringContainsString('Version: &lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('Version: <script>alert(1)</script>', $html);
+    }
 }

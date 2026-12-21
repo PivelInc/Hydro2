@@ -3,6 +3,7 @@
 namespace Pivel\Hydro2\Views;
 
 use Pivel\Hydro2\Hydro2;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 use ReflectionClass;
 use ReflectionException;
 
@@ -26,10 +27,25 @@ class BaseView
         // reverse because parent scripts must be included first in basewebview.
         $this->viewClassesUsed = array_reverse($this->viewClassesUsed);
         $templatePath = str_replace('.php','.template.html', $this->rc->getFileName());
+        $twigTemplatePath = str_replace('.php','.template.twig', $this->rc->getFileName());
+
+        if (file_exists($twigTemplatePath)) {
+            $renderer = new TwigTemplateRenderer([dirname($twigTemplatePath)]);
+            return $renderer->Render(basename($twigTemplatePath), $this->GetTemplateData());
+        }
+
         $template = file_get_contents($templatePath);
         $rendered = $this->ResolveTemplate($app, $template);
         $renderedContent = $rendered['content'];
         return $renderedContent;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function GetTemplateData(): array
+    {
+        return [];
     }
 
     public function GetViewClassesUsed() : array {

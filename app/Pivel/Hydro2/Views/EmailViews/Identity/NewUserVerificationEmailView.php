@@ -12,5 +12,14 @@ class NewUserVerificationEmailView extends BaseEmailView
     public function __construct(string $verifyUrl, string $name) {
         $this->VerifyUrl = $verifyUrl;
         $this->Name = $name;
+        $this->Subject = 'Please verify your email address';
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'VerifyUrl' => $this->VerifyUrl,
+            'Name' => $this->Name,
+        ]);
     }
 }

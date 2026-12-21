@@ -4,50 +4,33 @@ namespace Pivel\Hydro2\Views\EmailViews;
 
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Views\BaseView;
-use ReflectionClass;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
 class BaseEmailView extends BaseView
 {
+    protected ?string $Subject = null;
+
     public function Render(Hydro2 $app, bool $isOuter=true) : string {
-        $this->rc = new ReflectionClass($this);        
-        $this->properties = array_map(fn($a) => $a->name,$this->rc->getProperties());
-        $templatePath = str_replace('.php','.emailtemplate.html', $this->rc->getFileName());
-        $template = file_get_contents($templatePath);
-        $rendered = $this->ResolveTemplate($app, $template)['content'];
-        $rendered = preg_replace("/<plaintext>[\s\S]*<\/plaintext>/", '', $rendered); // remove plaintext section from HTML render
-        return $rendered;
+        $templatePath = str_replace('.php', '.emailtemplate.html.twig', (new \ReflectionClass($this))->getFileName());
+        $renderer = new TwigTemplateRenderer([dirname($templatePath)]);
+        return $renderer->Render(basename($templatePath), $this->GetTemplateData());
     }
 
-    public function RenderPlaintext(Hydro2 $app) : ?string {
-        $this->rc = new ReflectionClass($this);        
-        $this->properties = array_map(fn($a) => $a->name,$this->rc->getProperties());
-        $templatePath = str_replace('.php','.emailtemplate.html', $this->rc->getFileName());
-        $template = file_get_contents($templatePath);
-        $rendered = $this->ResolveTemplate($app, $template)['content'];
-        $matches = [];
-        $rendered = preg_match("/(?<=<plaintext>)[\s\S]*(?=<\/plaintext>)/", $rendered, $matches); // remove plaintext section from HTML render
-        if (count($matches) !== 1) {
-            return null;
-        }
-        $plaintext = ltrim($matches[0]);
-        return $plaintext;
+    public function RenderPlaintext(Hydro2 $app) : string {
+        $templatePath = str_replace('.php', '.emailtemplate.txt.twig', (new \ReflectionClass($this))->getFileName());
+        $renderer = new TwigTemplateRenderer([dirname($templatePath)], autoescape: false);
+        return $renderer->Render(basename($templatePath), $this->GetTemplateData());
+    }
+
+    public function GetSubject(Hydro2 $app) : ?string {
+        return $this->Subject;
     }
 
     /**
-     * Tries to get subject line from template's <title></title> tag, otherwise returns null.
+     * @return array<string, mixed>
      */
-    public function GetSubject(Hydro2 $app) : ?string {
-        $this->rc = new ReflectionClass($this);        
-        $this->properties = array_map(fn($a) => $a->name,$this->rc->getProperties());
-        $templatePath = str_replace('.php','.emailtemplate.html', $this->rc->getFileName());
-        $template = file_get_contents($templatePath);
-        $rendered = $this->ResolveTemplate($app, $template)['content'];
-        $matches = [];
-        $rendered = preg_match("/(?<=<title>)[\s\S]*(?=<\/title>)/", $rendered, $matches); // remove plaintext section from HTML render
-        if (count($matches) !== 1) {
-            return null;
-        }
-        $subject = trim($matches[0]);
-        return $subject;
+    protected function GetTemplateData(): array
+    {
+        return ['Subject' => $this->Subject];
     }
 }

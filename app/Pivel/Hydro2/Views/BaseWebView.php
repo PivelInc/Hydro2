@@ -30,6 +30,17 @@ class BaseWebView extends BaseView
         
     }
 
+    protected function GetTemplateData(): array
+    {
+        return [
+            'Head' => $this->Head ?? null,
+            'Title' => $this->Title ?? null,
+            'Body' => $this->Body ?? null,
+            'Scripts' => $this->Scripts,
+            'Styles' => $this->Styles,
+        ];
+    }
+
     /**
      * BaseWebView objects can have
      *  #[RequireScript('path')] and

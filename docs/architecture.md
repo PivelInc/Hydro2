@@ -55,8 +55,16 @@ requested.
 ### Views and assets
 
 - A view receives explicit data and produces a rendered string or response.
-- Template resolution, escaping, and resource collection have documented,
-  testable behavior.
+- `ITemplateRenderer` is the rendering boundary. `TwigTemplateRenderer` is an
+  optional Twig 3 adapter with HTML autoescaping and strict variable checks.
+- Twig views use a sibling `.template.twig` file and an explicit
+  `GetTemplateData()` array. Email views use separate HTML and plaintext
+  templates and declare their subject in PHP.
+- The custom parser remains temporarily for Hydro2 views not yet migrated; new
+  templates must use Twig. See [ui-system.md](./ui-system.md) for authoring and
+  migration guidance.
+- Resource publication is still being migrated from class attributes and
+  inline assets to package-declared browser files.
 - The kernel exposes the rendering and asset-registration contracts; concrete
   UI components and view engines can be packages.
 
