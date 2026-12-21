@@ -2,7 +2,6 @@
 
 namespace Pivel\Hydro2\Views\Rendering;
 
-use InvalidArgumentException;
 use RuntimeException;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -16,44 +15,29 @@ final class TwigTemplateRenderer implements ITemplateRenderer
 
     private Environment $environment;
 
-    /**
-     * @param string[] $templateDirectories
-     */
-    public function __construct(
-        array $templateDirectories,
-        ?string $cacheDirectory = null,
-        bool $debug = false,
-        string|bool $autoescape = 'html',
-    ) {
+    public function Render(string $templatePath, array $data = [], string|bool $autoescape = 'html'): string
+    {
+        $templateDirectory = dirname($templatePath);
+        $template = basename($templatePath);
         if (!class_exists(Environment::class)) {
             throw new RuntimeException('Twig is required to render Twig templates. Install twig/twig in the application.');
         }
 
-        if ($templateDirectories === []) {
-            throw new InvalidArgumentException('At least one template directory is required.');
-        }
-
         $environmentKey = hash('sha256', serialize([
-            $templateDirectories,
-            $cacheDirectory,
-            $debug,
+            $templateDirectory,
             $autoescape,
         ]));
         if (!isset(self::$environments[$environmentKey])) {
-            $loader = new FilesystemLoader($templateDirectories);
+            $loader = new FilesystemLoader($templateDirectory);
             self::$environments[$environmentKey] = new Environment($loader, [
                 'autoescape' => $autoescape,
-                'cache' => $cacheDirectory ?? false,
-                'debug' => $debug,
+                'cache' => false,
+                'debug' => false,
                 'strict_variables' => true,
             ]);
         }
 
         $this->environment = self::$environments[$environmentKey];
-    }
-
-    public function Render(string $template, array $data = []): string
-    {
         return $this->environment->render($template, $data);
     }
 }

@@ -40,7 +40,7 @@ class EmailMessage
     {
         $this->htmlBody = $view->Render($app);
         $this->plaintextBody = $view->RenderPlaintext($app);
-        $this->subject = $view->GetSubject($app);
+        $this->subject = $view->GetSubject();
         $this->To = $to;
         $this->Cc = $cc;
         $this->Bcc = $bcc;

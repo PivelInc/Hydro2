@@ -3,9 +3,10 @@
 namespace Pivel\Hydro2\Views;
 
 use Pivel\Hydro2\Hydro2;
-use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
 use ReflectionClass;
 use ReflectionException;
+use RuntimeException;
 
 class BaseView
 {
@@ -30,8 +31,11 @@ class BaseView
         $twigTemplatePath = str_replace('.php','.template.twig', $this->rc->getFileName());
 
         if (file_exists($twigTemplatePath)) {
-            $renderer = new TwigTemplateRenderer([dirname($twigTemplatePath)]);
-            return $renderer->Render(basename($twigTemplatePath), $this->GetTemplateData());
+            $renderer = $app->ResolveDependency(ITemplateRenderer::class);
+            if (!$renderer instanceof ITemplateRenderer) {
+                throw new RuntimeException('No template renderer is registered for Twig views.');
+            }
+            return $renderer->Render($twigTemplatePath, $this->GetTemplateData());
         }
 
         $template = file_get_contents($templatePath);

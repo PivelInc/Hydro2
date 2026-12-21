@@ -12,13 +12,15 @@ use Pivel\Hydro2\Views\EmailViews\Identity\PasswordChangedNotificationEmailView;
 use Pivel\Hydro2\Views\EmailViews\Identity\PasswordResetEmailView;
 use Pivel\Hydro2\Views\EmailViews\TestEmailView;
 use Pivel\Hydro2\Views\Components\Email\ButtonLink;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
 #[CoversClass(BaseEmailView::class)]
 class BaseEmailViewContractTest extends TestCase
 {
     public function testRendersHtmlAndPlaintextFromSeparateEscapedTemplates(): void
     {
-        $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $app = $this->CreateApp();
         $view = new NewUserVerificationEmailView(
             'https://example.test/verify?value=<tag>',
             '<Reader>',
@@ -33,12 +35,12 @@ class BaseEmailViewContractTest extends TestCase
         $this->assertStringContainsString('Hi <Reader>', $plaintext);
         $this->assertStringContainsString('value=<tag>', $plaintext);
         $this->assertStringNotContainsString('<p>', $plaintext);
-        $this->assertSame('Please verify your email address', $view->GetSubject($app));
+        $this->assertSame('Please verify your email address', $view->GetSubject());
     }
 
     public function testAllCoreEmailTemplatesRender(): void
     {
-        $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $app = $this->CreateApp();
         $views = [
             new NewEmailNotificationEmailView('Reader', 'old@example.test', 'new@example.test'),
             new NewUserVerificationEmailView('https://example.test/verify', 'Reader'),
@@ -50,11 +52,18 @@ class BaseEmailViewContractTest extends TestCase
         foreach ($views as $view) {
             $this->assertNotSame('', $view->Render($app));
             $this->assertNotSame('', $view->RenderPlaintext($app));
-            $this->assertNotNull($view->GetSubject($app));
+            $this->assertNotNull($view->GetSubject());
         }
 
         $button = new ButtonLink('https://example.test/path?a=1&b=2', '<Go>');
         $this->assertStringContainsString('a=1&amp;b=2', $button->Render($app));
         $this->assertStringContainsString('&lt;Go&gt;', $button->Render($app));
+    }
+
+    private function CreateApp(): Hydro2
+    {
+        $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $app->RegisterSingleton(TwigTemplateRenderer::class, ITemplateRenderer::class);
+        return $app;
     }
 }

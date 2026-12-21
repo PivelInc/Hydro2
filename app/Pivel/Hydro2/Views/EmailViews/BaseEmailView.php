@@ -4,7 +4,8 @@ namespace Pivel\Hydro2\Views\EmailViews;
 
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Views\BaseView;
-use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
+use RuntimeException;
 
 class BaseEmailView extends BaseView
 {
@@ -12,17 +13,23 @@ class BaseEmailView extends BaseView
 
     public function Render(Hydro2 $app, bool $isOuter=true) : string {
         $templatePath = str_replace('.php', '.emailtemplate.html.twig', (new \ReflectionClass($this))->getFileName());
-        $renderer = new TwigTemplateRenderer([dirname($templatePath)]);
-        return $renderer->Render(basename($templatePath), $this->GetTemplateData());
+        $renderer = $app->ResolveDependency(ITemplateRenderer::class);
+        if (!$renderer instanceof ITemplateRenderer) {
+            throw new RuntimeException('No template renderer is registered for Twig email views.');
+        }
+        return $renderer->Render($templatePath, $this->GetTemplateData());
     }
 
     public function RenderPlaintext(Hydro2 $app) : string {
         $templatePath = str_replace('.php', '.emailtemplate.txt.twig', (new \ReflectionClass($this))->getFileName());
-        $renderer = new TwigTemplateRenderer([dirname($templatePath)], autoescape: false);
-        return $renderer->Render(basename($templatePath), $this->GetTemplateData());
+        $renderer = $app->ResolveDependency(ITemplateRenderer::class);
+        if (!$renderer instanceof ITemplateRenderer) {
+            throw new RuntimeException('No template renderer is registered for Twig email views.');
+        }
+        return $renderer->Render($templatePath, $this->GetTemplateData(), autoescape: false);
     }
 
-    public function GetSubject(Hydro2 $app) : ?string {
+    public function GetSubject() : ?string {
         return $this->Subject;
     }
 

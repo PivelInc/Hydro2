@@ -7,5 +7,5 @@ interface ITemplateRenderer
     /**
      * @param array<string, mixed> $data
      */
-    public function Render(string $template, array $data = []): string;
+    public function Render(string $templatePath, array $data = [], string|bool $autoescape = 'html'): string;
 }

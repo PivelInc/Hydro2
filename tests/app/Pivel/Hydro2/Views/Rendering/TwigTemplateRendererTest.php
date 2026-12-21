@@ -30,24 +30,18 @@ class TwigTemplateRendererTest extends TestCase
 
     public function testRendersTemplatesWithHtmlEscaping(): void
     {
-        $renderer = new TwigTemplateRenderer([$this->templateDirectory]);
+        $renderer = new TwigTemplateRenderer();
 
-        $this->assertSame('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', $renderer->Render('example.twig', [
+        $this->assertSame('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', $renderer->Render($this->templateDirectory . DIRECTORY_SEPARATOR . 'example.twig', [
             'value' => '<script>alert(1)</script>',
         ]));
     }
 
     public function testMissingTemplateFailsExplicitly(): void
     {
-        $renderer = new TwigTemplateRenderer([$this->templateDirectory]);
+        $renderer = new TwigTemplateRenderer();
 
         $this->expectException(LoaderError::class);
-        $renderer->Render('missing.twig');
-    }
-
-    public function testRequiresAtLeastOneTemplateDirectory(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        new TwigTemplateRenderer([]);
+        $renderer->Render($this->templateDirectory . DIRECTORY_SEPARATOR . 'missing.twig');
     }
 }

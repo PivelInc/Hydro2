@@ -9,6 +9,8 @@ use Pivel\Hydro2\Services\PackageManifestService;
 use Pivel\Hydro2\Views\BaseView;
 use Pivel\Hydro2\Views\BaseWebView;
 use Pivel\Hydro2\Views\FallbackView;
+use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
+use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
 #[CoversClass(BaseView::class)]
 #[CoversClass(BaseWebView::class)]
@@ -27,7 +29,7 @@ class FallbackViewContractTest extends TestCase
         ]);
 
         $view = new FallbackView($manifestService);
-        $html = $view->Render(new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()));
+        $html = $view->Render($this->CreateApp());
 
         $this->assertStringContainsString('<title>No packages loaded</title>', $html);
         $this->assertStringContainsString('Version: 2.4.0', $html);
@@ -46,9 +48,16 @@ class FallbackViewContractTest extends TestCase
         ]);
 
         $view = new FallbackView($manifestService);
-        $html = $view->Render(new Hydro2(sys_get_temp_dir(), sys_get_temp_dir()));
+        $html = $view->Render($this->CreateApp());
 
         $this->assertStringContainsString('Version: &lt;script&gt;alert(1)&lt;/script&gt;', $html);
         $this->assertStringNotContainsString('Version: <script>alert(1)</script>', $html);
+    }
+
+    private function CreateApp(): Hydro2
+    {
+        $app = new Hydro2(sys_get_temp_dir(), sys_get_temp_dir());
+        $app->RegisterSingleton(TwigTemplateRenderer::class, ITemplateRenderer::class);
+        return $app;
     }
 }
