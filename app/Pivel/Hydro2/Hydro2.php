@@ -89,7 +89,7 @@ class Hydro2
     public function RegisterAutoloader() : void
     {
         // set up autoloader
-        require_once $this->MainAppDir."/Pivel/Hydro2/Services/AutoloadService.php";
+        require_once __DIR__ . DIRECTORY_SEPARATOR . 'Services' . DIRECTORY_SEPARATOR . 'AutoloadService.php';
         
         $this->_autoloadService = new AutoloadService($this->MainAppDir);
         foreach ($this->AdditionalAppDirs as $additionalAppDir) {
