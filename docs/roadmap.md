@@ -1,0 +1,210 @@
+# Hydro2 release roadmap
+
+This roadmap covers Hydro2 Core and its first-party packages only. TaxiSite and
+Zapatch migrations are out of scope.
+
+It distinguishes the remaining 2.5.0 foundation work from proposed 2.6.0
+distribution and deployment work. The version labels are planning targets;
+release tags and published artifacts must still be verified independently.
+
+## Current baseline
+
+The 2.5.0 foundation already includes:
+
+- A Core-owned kernel, with UI, Identity, Email, Tidal, Admin, and MySQL
+  capabilities extracted into first-party packages with declared dependencies.
+- Manifest dependency validation that excludes unavailable packages and
+  reports diagnostics without disabling unrelated packages.
+- Twig-based Core views, the optional Hydro2UI component package, and API and
+  architecture documentation.
+- The MySQL persistence provider only in Hydro2MySql; Core's former
+  compatibility class has been removed.
+- A Tidal lifecycle and status contract, including resilience to invalid
+  status-file contents.
+
+The repository is still a monorepo development/source layout. The root
+`composer.json` autoloads all package namespaces directly; package directories
+do not yet have their own Composer metadata. Runtime package discovery scans
+the application directory and configured additional application directories
+for `vendor/package/manifest.json`. It does not yet install or discover
+Composer packages from `vendor/`.
+
+Package manifests declare public web paths in `web_files`, but there is not yet
+a package asset bundling or publishing lifecycle. Current CI runs on Ubuntu
+with PHP 8.3, 8.4, and 8.5, and installs optional database and socket
+extensions in every matrix job. The existing Postman API suite has not yet
+been added to the repository or CI.
+
+## Remaining 2.5.0 goals
+
+### 1. Define package-level Composer metadata in the monorepo
+
+- Add a `composer.json` to each distributable first-party package, with a
+  stable Composer name, PHP and extension requirements, PSR-4 autoloading, and
+  package dependencies.
+- Keep the existing package `manifest.json` for Hydro2-specific registrations
+  such as controllers, services, permissions, Admin nodes, and web assets.
+- Establish one source of truth for install-time dependencies. If requirements
+  remain in both Composer metadata and the Hydro2 manifest, add CI validation
+  that fails when they disagree.
+- Keep the monorepo useful for development. Prefer a development root that
+  consumes local packages through Composer path repositories or an equivalent
+  local mechanism.
+- Ensure the development root's broad autoload configuration cannot hide a
+  missing package-level autoload rule.
+
+**Done when:** every package Composer file validates, and a clean consumer
+fixture resolves and autoloads only the selected local packages through the
+same package metadata intended for future publication.
+
+### 2. Prove the 2.5.0 source-copy consumer workflow
+
+- Document the supported copy-and-reorganize installation shape, including
+  package directory placement, minimum Core version, required PHP extensions,
+  and which package sets are needed for common features.
+- Document how the consumer makes package-declared web files available under
+  the public web root using the current manual process.
+- Add a clean fixture or integration test that follows those instructions
+  without relying on the monorepo root's package autoload mappings.
+- Test Core-only startup and representative optional package combinations,
+  including unavailable or omitted packages.
+
+**Done when:** a third-party consumer can follow the documented procedure from
+a clean source archive and run the reference application without hidden
+symlinks or undeclared repository-local dependencies.
+
+### 3. Strengthen package contracts and CI
+
+- Add focused tests for package manifests, autoloading, dependency boundaries,
+  and registrations for Admin, Email, UI, MySQL, Identity, and Tidal.
+- Test package asset declarations for missing files and incorrect public paths.
+- Add a Core-only CI profile without optional extensions, alongside feature
+  profiles that explicitly install the extensions they need.
+- Retain the supported PHP 8.3-8.5 matrix. Add Windows coverage for Tidal's
+  file handling and worker lifecycle, which currently have platform-specific
+  behavior.
+- Add a browser smoke test for representative rendered pages, checking
+  template failures, required CSS/module URLs, and uncaught JavaScript errors.
+
+**Done when:** CI demonstrates both that Core runs without optional packages
+and that each supported package combination works with its declared
+requirements.
+
+### 4. Add deployed web API integration tests
+
+- Locate and export the existing Postman collections into version control
+  under `tests/api/`. Organize requests by package or API area and document
+  how to run them locally.
+- Commit only sanitized collection and environment templates. Use variables
+  such as `{{baseUrl}}`; keep credentials, tokens, and environment-specific
+  values in CI secrets or local untracked files.
+- Pin a Postman-compatible command-line runner such as Newman, with its
+  dependencies locked for reproducible CI.
+- Add a CI job that deploys a disposable Hydro2 instance, waits for a health
+  check, seeds deterministic test data, runs the API suite, collects a report,
+  and tears down the instance and its data.
+- Exercise each package's externally visible contract. For packages without
+  HTTP endpoints, cover their behavior through a consumer API or rendered
+  page; for example, test Hydro2UI through HTML/assets and Hydro2MySql through
+  a test application using the MySQL provider.
+- Keep API tests complementary to PHPUnit. Use PHPUnit for focused unit and
+  provider tests; use the deployed API suite for routing, dependency
+  registration, persistence, permissions, and package integration.
+
+**Done when:** a clean CI run can deploy the intended package profile and run
+the checked-in API suite without developer-local state, credentials, or
+services.
+
+### 5. Close the 2.5.0 release gate
+
+- Run Composer validation for the root and each package, syntax checks, the
+  full test matrix, the source-copy consumer fixture, and the deployed API
+  suite.
+- Verify dependency minimums, Core version metadata, release notes, and the
+  release tag are aligned.
+- Record the exact supported installation and upgrade procedure; do not imply
+  that Composer package installation or automatic asset publishing is already
+  supported.
+
+**Done when:** the 2.5.0 source layout and its consumer contract are repeatable
+and validated, without requiring a package registry or an in-application
+installer.
+
+## Proposed 2.6.0 concepts
+
+These items are future design targets, not features of the current deployment
+flow.
+
+### Composer distribution
+
+- Build immutable, package-level release artifacts from the monorepo and
+  publish public first-party packages to Packagist when their source is
+  intended to be public.
+- Use a private Composer repository only for private packages, curated
+  distributions, or controlled mirrors.
+- Decide whether independent Git repositories are actually needed. Composer
+  packages and release artifacts can be produced from a monorepo; split
+  repositories only if independent ownership, release cadence, or repository
+  access justifies the additional maintenance.
+- Let Composer resolve package versions, PHP requirements, extensions, and
+  dependencies. Continue using the Hydro2 manifest for framework runtime
+  registrations and asset declarations.
+
+### Composer package discovery and deployment
+
+- Extend package discovery to locate installed Composer packages as well as
+  development application directories. Keep the latter as a supported local
+  development path.
+- Bundle browser files with each package artifact. Define both the packaged
+  source path and the public destination; the current `web_files` entries only
+  identify paths and are not an install/uninstall protocol.
+- Build the deployment's public asset tree from the locked installed package
+  set. Track package ownership, detect collisions, reject unsafe paths, and
+  avoid deleting assets still owned by another package.
+- Make deployment repeatable and staged, with an atomic release switch and a
+  rollback path. Package removal should update the next deployment rather than
+  deleting files directly from a live web request.
+
+### Package management experience
+
+- Consider an optional Hydro2PackageManager for browsing compatible packages,
+  reviewing dependency changes, and requesting installs, removals, or updates.
+- Build it only after the CLI/deployment workflow is reliable. The UI should
+  submit changes to a trusted deployment worker or pipeline; it should not run
+  Composer or mutate production code and assets directly in an HTTP request.
+- A Hydro2-based package catalog/store may provide publishing or curation
+  workflows, but should use Composer repository metadata and must not replace
+  Composer's dependency solver.
+
+### Website and demo experience
+
+- Improve the public website and demo/reference app as an adoption track.
+- Keep this work independently schedulable; it should not block the correctness
+  of package installation, asset publishing, or rollback.
+
+## Decisions for future implementation sessions
+
+Before implementing 2.6.0, settle and document:
+
+1. Stable Composer package names and how they map to Hydro2 manifest identities.
+2. Per-package versioning and release-tag policy for a monorepo or split
+   repositories. The recommended default is independent Semantic Versioning:
+   Core versions express Core API changes, while each optional package versions
+   its own API. Composer constraints and tested package profiles express
+   compatibility; an optional metapackage or release manifest can describe a
+   known-good set without requiring every package to receive every version
+   bump.
+3. The package artifact layout and the exact asset source-to-public-destination
+   schema.
+4. Whether deployments publish into versioned release directories or update an
+   existing web root, including rollback behavior.
+5. How package-owned data migrations and configuration changes are staged and
+   reversed.
+6. Whether the package store is a managed/private Composer repository, a
+   self-hosted repository, or only a catalog over public Packagist.
+
+## Out of scope
+
+- TaxiSite and Zapatch package migrations.
+- Live, in-request Composer installation or package file mutation.
+- Replacing Composer with a custom dependency solver or package archive format.
