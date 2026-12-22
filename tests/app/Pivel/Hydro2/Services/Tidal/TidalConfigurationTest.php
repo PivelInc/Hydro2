@@ -129,6 +129,26 @@ class TidalConfigurationTest extends TestCase
         $this->assertFalse(TidalServer::IsRestartRequired($configuration));
     }
 
+    public function testTreatsInvalidServerStateAsStopped(): void
+    {
+        $configuration = new TidalConfiguration(
+            listenAddress: '127.0.0.1',
+            listenPort: 18765,
+            stateDirectory: $this->stateDirectory,
+        );
+
+        foreach ([
+            "\0\0\0\0",
+            '{invalid json',
+            '{"status":"unknown","updated_at":1}',
+            '{"status":"running","updated_at":"invalid"}',
+        ] as $contents) {
+            file_put_contents($configuration->GetStateFilePath(), $contents);
+
+            $this->assertSame(TidalStatus::Stopped, TidalServer::GetStatus($configuration));
+        }
+    }
+
     public function testWorkerIdentityAndRestartFlagAreIndependentOfListenerPort(): void
     {
         $runningConfiguration = new TidalConfiguration(

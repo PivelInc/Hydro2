@@ -356,12 +356,40 @@ class TidalServer implements ITidalServer
         if ($configurationFingerprint !== null) {
             $state['configuration_fingerprint'] = $configurationFingerprint;
         }
-        if (file_put_contents(
-            $configuration->GetStateFilePath(),
-            json_encode($state, JSON_THROW_ON_ERROR),
-            LOCK_EX,
-        ) === false) {
-            throw new RuntimeException("Unable to write Tidal status file.");
+        $contents = json_encode($state, JSON_THROW_ON_ERROR);
+        $handle = fopen($configuration->GetStateFilePath(), 'c+b');
+        if ($handle === false) {
+            throw new RuntimeException("Unable to open Tidal status file for writing.");
+        }
+
+        $locked = false;
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                throw new RuntimeException("Unable to lock Tidal status file for writing.");
+            }
+            $locked = true;
+
+            if (!ftruncate($handle, 0) || !rewind($handle)) {
+                throw new RuntimeException("Unable to truncate Tidal status file.");
+            }
+
+            $bytesWritten = 0;
+            $contentsLength = \strlen($contents);
+            while ($bytesWritten < $contentsLength) {
+                $written = fwrite($handle, substr($contents, $bytesWritten));
+                if ($written === false || $written === 0) {
+                    throw new RuntimeException("Unable to write Tidal status file.");
+                }
+                $bytesWritten += $written;
+            }
+            if (!fflush($handle)) {
+                throw new RuntimeException("Unable to flush Tidal status file.");
+            }
+        } finally {
+            if ($locked) {
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
         }
     }
 
@@ -392,16 +420,21 @@ class TidalServer implements ITidalServer
             throw new RuntimeException("Unable to read Tidal status file.");
         }
 
-        $state = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        try {
+            $state = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return null;
+        }
         if (!is_array($state)
             || !isset($state['status'], $state['updated_at'])
+            || !is_string($state['status'])
+            || TidalStatus::tryFrom($state['status']) === null
             || !is_int($state['updated_at'])
             || isset($state['configuration_fingerprint']) && !is_string($state['configuration_fingerprint'])
         ) {
-            throw new RuntimeException("Invalid Tidal status file.");
+            return null;
         }
 
-        TidalStatus::from($state['status']);
         return $state;
     }
 
