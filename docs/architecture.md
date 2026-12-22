@@ -155,8 +155,7 @@ with users. Feature packages extend the Admin host through Core's page contract
 and manifest nodes; none depends on the Admin host to declare its own pages.
 Applications that omit a package do not register its controllers, services, or
 browser files. The MySQL adapter is an optional package; JSON and SQLite
-providers remain in Core. The former Hydro2 MySQL class name remains available
-as a compatibility subclass in Hydro2MySql.
+providers remain in Core.
 
 Older CCMS packages and future content-management features are outside this
 contract and are not part of this migration.

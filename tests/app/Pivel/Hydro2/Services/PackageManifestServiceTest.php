@@ -159,18 +159,17 @@ class PackageManifestServiceTest extends TestCase
         $this->assertSame('1.0.0.4', $packages['Pivel']['Legacy']['version']);
     }
 
-    public function testMySqlProviderIsRegisteredByItsOptionalPackage(): void
+    public function testMySqlProviderIsRegisteredOnlyByItsOptionalPackage(): void
     {
         $app = Hydro2::CreateHydro2App();
         $packages = (new PackageManifestService($app))->GetPackageManifest();
         $this->assertSame('2.5.0', $packages['Pivel']['Hydro2']['version']);
         $optionalProvider = 'Pivel\\Hydro2MySql\\Services\\Entity\\MySqlPersistenceProvider';
-        $compatibilityProvider = 'Pivel\\Hydro2\\Services\\Entity\\MySqlPersistenceProvider';
 
         $this->assertContains($optionalProvider, $packages['Pivel']['Hydro2MySql']['persistence_providers']);
-        $this->assertNotContains($compatibilityProvider, $packages['Pivel']['Hydro2']['persistence_providers']);
+        $this->assertNotContains($optionalProvider, $packages['Pivel']['Hydro2']['persistence_providers']);
         $this->assertTrue(class_exists($optionalProvider));
-        $this->assertTrue(is_subclass_of($compatibilityProvider, $optionalProvider));
+        $this->assertFalse(class_exists('Pivel\\Hydro2\\Services\\Entity\\MySqlPersistenceProvider'));
     }
 
     public function testExtractedFeaturePackagesDeclareAcyclicDependenciesAndOwnAssets(): void
