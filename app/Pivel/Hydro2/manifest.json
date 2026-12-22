@@ -3,8 +3,8 @@
     "vendor":"Pivel",
     "description":"Hydro2 Core framework",
     "manifest_schema_version":1,
-    "version":"2.4.0",
-    "release_date":"2026-09-11",
+    "version":"2.5.0",
+    "release_date":"2026-12-21",
     "author": {
         "name":"Thomas Boland",
         "email":"thomas@tbcsvcs.ca",
@@ -15,7 +15,7 @@
         ".htaccess",
         "index.php",
         "robots.txt",
-        "assets/Pivel/Hydro2/hydro2-2.4.0.0.css",
+        "assets/Pivel/Hydro2/hydro2-2.5.0.0.css",
         "h2_modules/Pivel/Hydro2/dom.js"
     ],
 

@@ -163,6 +163,7 @@ class PackageManifestServiceTest extends TestCase
     {
         $app = Hydro2::CreateHydro2App();
         $packages = (new PackageManifestService($app))->GetPackageManifest();
+        $this->assertSame('2.5.0', $packages['Pivel']['Hydro2']['version']);
         $optionalProvider = 'Pivel\\Hydro2MySql\\Services\\Entity\\MySqlPersistenceProvider';
         $compatibilityProvider = 'Pivel\\Hydro2\\Services\\Entity\\MySqlPersistenceProvider';
 

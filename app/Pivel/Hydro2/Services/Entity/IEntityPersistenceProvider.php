@@ -8,8 +8,12 @@ use Pivel\Hydro2\Models\EntityDefinition;
 use Pivel\Hydro2\Models\EntityFieldDefinition;
 use Pivel\Hydro2\Models\EntityPersistenceProfile;
 
+/**
+ * Backend contract for storing entity collections and their field values.
+ */
 interface IEntityPersistenceProvider
 {
+    /** Returns a human-readable provider name for administration UI. */
     public static function GetFriendlyName() : string;
 
     public function __construct(EntityPersistenceProfile $profile);
@@ -25,16 +29,16 @@ interface IEntityPersistenceProvider
     // Schema manipulation
 
     /**
-     * @return bool Returns true if the profile given has the permission to create new database schemas, otherwise false.
-     *              If the peristence provider doesn't support separate database schemas, returns false.
+     * Returns whether this provider supports creating separate database schemas
+     * with the current profile.
      */
     public function CanCreateDatabaseSchemas() : bool;
     /**
-     * @return string[] Returns a list of names of database schemas. If the provider doesn't support schemas, returns an empty array.
+     * Returns available schema names, or an empty list when schemas are unsupported.
      */
     public function GetDatabaseSchemas() : array;
     /**
-     * @return bool Whether the schema was created successfully. If the provider doesn't support schemas, returns false.
+     * Creates a schema when supported and reports success.
      */
     public function CreateDatabaseSchema(string $schemaName) : bool;
 

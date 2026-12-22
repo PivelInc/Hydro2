@@ -7,7 +7,7 @@ use Pivel\Hydro2\Extensions\RequireStyle;
 use Pivel\Hydro2\Hydro2;
 use ReflectionClass;
 
-#[RequireStyle('/assets/Pivel/Hydro2/hydro2-2.4.0.0.css')]
+#[RequireStyle('/assets/Pivel/Hydro2/hydro2-2.5.0.0.css')]
 class BaseWebView extends BaseView
 {
     protected string $Scripts = '';

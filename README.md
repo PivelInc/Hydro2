@@ -8,6 +8,8 @@ Admin packages.
 See the [architecture contracts](./docs/architecture.md) for the kernel and
 package boundaries, and the [UI system guide](./docs/ui-system.md) for Twig
 templates, component composition, and client-side conventions.
+The [API reference](./docs/api.md) documents the core PHP entry points and
+interfaces.
 
 ## Requirements
 
@@ -35,7 +37,7 @@ development only. In deployment, point the web server document root at `web/`
 and configure it to route non-file requests to `web/index.php`.
 
 The Composer package version is derived from Git tags. Keep each release tag
-and the four-part version in `app/Pivel/Hydro2/manifest.json` aligned when
+and the semantic version in `app/Pivel/Hydro2/manifest.json` aligned when
 preparing a release; development branches retain the last released package
 version.
 

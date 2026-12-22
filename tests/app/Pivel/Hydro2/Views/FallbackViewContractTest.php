@@ -23,7 +23,7 @@ class FallbackViewContractTest extends TestCase
         $manifestService->method('GetPackageManifest')->willReturn([
             'Pivel' => [
                 'Hydro2' => [
-                    'version' => '2.4.0',
+                    'version' => '2.5.0',
                 ],
             ],
         ]);
@@ -33,8 +33,8 @@ class FallbackViewContractTest extends TestCase
 
         $this->assertStringContainsString('<title>No packages loaded</title>', $html);
         $this->assertStringContainsString('<main>', $html);
-        $this->assertStringContainsString('Version: 2.4.0', $html);
-        $this->assertStringContainsString('<link rel="stylesheet" href="/assets/Pivel/Hydro2/hydro2-2.4.0.0.css" />', $html);
+        $this->assertStringContainsString('Version: 2.5.0', $html);
+        $this->assertStringContainsString('<link rel="stylesheet" href="/assets/Pivel/Hydro2/hydro2-2.5.0.0.css" />', $html);
         $this->assertStringNotContainsString('<script', $html);
     }
 
