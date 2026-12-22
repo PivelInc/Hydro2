@@ -4,7 +4,7 @@ namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Pivel\Hydro2\Services\Tidal\DetachedProcessLauncher;
+use Pivel\Hydro2Tidal\Services\Tidal\DetachedProcessLauncher;
 use RuntimeException;
 
 #[CoversClass(DetachedProcessLauncher::class)]
@@ -40,7 +40,7 @@ class DetachedProcessLauncherTest extends TestCase
     {
         $autoloadPath = dirname(__DIR__, 6) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
         $parentCode = 'require ' . var_export($autoloadPath, true)
-            . '; (new \\Pivel\\Hydro2\\Services\\Tidal\\DetachedProcessLauncher())->Launch('
+            . '; (new \\Pivel\\Hydro2Tidal\\Services\\Tidal\\DetachedProcessLauncher())->Launch('
             . '[PHP_BINARY, "-r", $argv[1], $argv[2]], $argv[3]);';
         $workerCode = 'usleep(300000); file_put_contents($argv[1], chr(65));';
         $nullDevice = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';

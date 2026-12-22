@@ -5,9 +5,9 @@ namespace Tests;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Hydro2;
-use Pivel\Hydro2\Views\Identity\LoginView;
-use Pivel\Hydro2\Views\Identity\ResetView;
-use Pivel\Hydro2\Views\Identity\VerifyView;
+use Pivel\Hydro2Identity\Views\Identity\LoginView;
+use Pivel\Hydro2Identity\Views\Identity\ResetView;
+use Pivel\Hydro2Identity\Views\Identity\VerifyView;
 use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
 use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 

@@ -1,0 +1,48 @@
+{
+    "name": "Hydro2Identity",
+    "vendor": "Pivel",
+    "description": "Hydro2 user, role, session, and account management",
+    "manifest_schema_version": 1,
+    "version": "1.0.0",
+    "dependencies": [
+        {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.4.0"},
+        {"vendor": "Pivel", "name": "Hydro2Email", "min_version": "1.0.0"},
+        {"vendor": "Pivel", "name": "Hydro2UI", "min_version": "1.0.0"}
+    ],
+    "web_files": [
+        "assets/Pivel/Hydro2Identity/components/Identity/LoginCard.css",
+        "assets/Pivel/Hydro2Identity/components/Identity/ResetPasswordCard.css",
+        "assets/Pivel/Hydro2Identity/identity/IdentityPages.css",
+        "h2_modules/Pivel/Hydro2Identity/admin/UserRoles.js",
+        "h2_modules/Pivel/Hydro2Identity/admin/Users.js",
+        "h2_modules/Pivel/Hydro2Identity/components/Identity/LoginCard.js",
+        "h2_modules/Pivel/Hydro2Identity/components/Identity/ResetPasswordCard.js"
+    ],
+    "controllers": [
+        "Pivel\\Hydro2Identity\\Controllers\\SessionController",
+        "Pivel\\Hydro2Identity\\Controllers\\UserController",
+        "Pivel\\Hydro2Identity\\Controllers\\UserRoleController"
+    ],
+    "singletons": [
+        {
+            "class": "Pivel\\Hydro2Identity\\Services\\IdentityService",
+            "interface": "Pivel\\Hydro2Identity\\Services\\Identity\\IIdentityService"
+        },
+        {"class": "Pivel\\Hydro2Identity\\Services\\IdentityService"},
+        {"class": "Pivel\\Hydro2Identity\\Services\\UserNotificationService"}
+    ],
+    "permissions": [
+        {"key": "viewusers", "name": "View Users", "requires": ["pivel/hydro2/viewadminpanel"], "description": "Allow viewing a list of other users."},
+        {"key": "manageusers", "name": "Manage Users", "requires": ["pivel/hydro2/viewusers"], "description": "Allow editing or deleting other users."},
+        {"key": "createusers", "name": "Create Users", "requires": ["pivel/hydro2/viewusers"], "description": "Allow creating new users."},
+        {"key": "createuserroles", "name": "Create User Roles", "requires": ["pivel/hydro2/viewadminpanel"], "description": "Allow creating user roles."},
+        {"key": "manageuserroles", "name": "Manage User Roles", "requires": ["pivel/hydro2/viewadminpanel"], "description": "Allow editing or deleting user roles."},
+        {"key": "viewusersessions", "name": "View User Sessions", "requires": ["pivel/hydro2/viewusers"], "description": "Allow viewing user sessions."},
+        {"key": "endusersessions", "name": "End User Sessions", "requires": ["pivel/hydro2/viewusersessions"], "description": "Allow terminating user sessions."}
+    ],
+    "admin_panel_nodes": [
+        {"key": "hydro2/identity", "name": "Users & Security"},
+        {"key": "hydro2/identity/roles", "name": "User Roles", "view": "Pivel\\Hydro2Identity\\Views\\AdminPanel\\UserRoles", "requires": ["pivel/hydro2/createuserroles", "pivel/hydro2/manageuserroles"]},
+        {"key": "hydro2/identity/users", "name": "Users", "view": "Pivel\\Hydro2Identity\\Views\\AdminPanel\\Users", "requires": "pivel/hydro2/viewusers"}
+    ]
+}

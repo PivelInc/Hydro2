@@ -4,8 +4,8 @@ namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Pivel\Hydro2\Models\Identity\PasswordResetToken;
-use Pivel\Hydro2\Models\Identity\User;
+use Pivel\Hydro2Identity\Models\Identity\PasswordResetToken;
+use Pivel\Hydro2Identity\Models\Identity\User;
 
 #[CoversClass(PasswordResetToken::class)]
 class PasswordResetTokenTest extends TestCase

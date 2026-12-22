@@ -6,15 +6,15 @@ use Mocks\Services\MockIdentityService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Controllers\BaseController;
-use Pivel\Hydro2\Controllers\UserRoleController;
+use Pivel\Hydro2Identity\Controllers\UserRoleController;
 use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\Database\Order;
 use Pivel\Hydro2\Models\HTTP\Request;
 use Pivel\Hydro2\Models\HTTP\StatusCode;
-use Pivel\Hydro2\Models\Identity\Permission;
-use Pivel\Hydro2\Models\Identity\User;
-use Pivel\Hydro2\Models\Identity\UserRole;
-use Pivel\Hydro2\Models\Permissions;
+use Pivel\Hydro2Identity\Models\Identity\Permission;
+use Pivel\Hydro2Identity\Models\Identity\User;
+use Pivel\Hydro2Identity\Models\Identity\UserRole;
+use Pivel\Hydro2Identity\Models\Permissions;
 use ReflectionClass;
 
 #[CoversClass(UserRoleController::class)]

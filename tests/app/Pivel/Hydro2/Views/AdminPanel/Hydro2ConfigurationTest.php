@@ -8,10 +8,10 @@ use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\EnvironmentType;
 use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\IEnvironmentService;
-use Pivel\Hydro2\Services\Tidal\ITidalService;
-use Pivel\Hydro2\Services\Tidal\TidalConfiguration;
-use Pivel\Hydro2\Services\Tidal\TidalStatus;
-use Pivel\Hydro2\Views\AdminPanel\Hydro2Configuration;
+use Pivel\Hydro2Tidal\Services\Tidal\ITidalService;
+use Pivel\Hydro2Tidal\Services\Tidal\TidalConfiguration;
+use Pivel\Hydro2Tidal\Services\Tidal\TidalStatus;
+use Pivel\Hydro2Tidal\Views\AdminPanel\Hydro2Configuration;
 use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
 use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 

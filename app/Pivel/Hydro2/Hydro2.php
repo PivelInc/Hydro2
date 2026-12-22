@@ -170,6 +170,15 @@ class Hydro2
         return $instance;
     }
 
+    public function ResolveOptionalDependency(string $classOrInterface): ?object
+    {
+        if (!isset($this->diClasses[$classOrInterface])) {
+            return null;
+        }
+
+        return $this->ResolveDependency($classOrInterface);
+    }
+
     public function ResolveLoggerService(string $class) : void
     {
         $this->_loggerService = $this->ResolveDependency($class);

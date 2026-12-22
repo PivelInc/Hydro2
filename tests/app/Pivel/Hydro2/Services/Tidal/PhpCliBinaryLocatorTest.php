@@ -4,7 +4,7 @@ namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Pivel\Hydro2\Services\Tidal\PhpCliBinaryLocator;
+use Pivel\Hydro2Tidal\Services\Tidal\PhpCliBinaryLocator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use FilesystemIterator;

@@ -4,12 +4,12 @@ namespace Mocks\Services;
 
 use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\HTTP\Request;
-use Pivel\Hydro2\Models\Identity\PasswordResetToken;
-use Pivel\Hydro2\Models\Identity\Permission;
-use Pivel\Hydro2\Models\Identity\Session;
-use Pivel\Hydro2\Models\Identity\User;
-use Pivel\Hydro2\Models\Identity\UserRole;
-use Pivel\Hydro2\Services\Identity\IIdentityService;
+use Pivel\Hydro2Identity\Models\Identity\PasswordResetToken;
+use Pivel\Hydro2Identity\Models\Identity\Permission;
+use Pivel\Hydro2Identity\Models\Identity\Session;
+use Pivel\Hydro2Identity\Models\Identity\User;
+use Pivel\Hydro2Identity\Models\Identity\UserRole;
+use Pivel\Hydro2Identity\Services\Identity\IIdentityService;
 
 class MockIdentityService implements IIdentityService
 {

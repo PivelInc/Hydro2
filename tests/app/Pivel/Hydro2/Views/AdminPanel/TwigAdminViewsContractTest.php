@@ -8,13 +8,13 @@ use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\EnvironmentType;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\PackageManifestService;
-use Pivel\Hydro2\Views\AdminPanel\AdminPanelView;
-use Pivel\Hydro2\Views\AdminPanel\About;
-use Pivel\Hydro2\Views\AdminPanel\BaseAdminPanelViewPage;
-use Pivel\Hydro2\Views\AdminPanel\OutboundEmailProfiles;
-use Pivel\Hydro2\Views\Components\RichTable\RichTable;
-use Pivel\Hydro2\Views\AdminPanel\UserRoles;
-use Pivel\Hydro2\Views\AdminPanel\Users;
+use Pivel\Hydro2Admin\Views\AdminPanel\AdminPanelView;
+use Pivel\Hydro2Admin\Views\AdminPanel\About;
+use Pivel\Hydro2\Views\BaseAdminPanelViewPage;
+use Pivel\Hydro2Admin\Views\AdminPanel\OutboundEmailProfiles;
+use Pivel\Hydro2UI\Views\Components\RichTable\RichTable;
+use Pivel\Hydro2Identity\Views\AdminPanel\UserRoles;
+use Pivel\Hydro2Identity\Views\AdminPanel\Users;
 use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
 use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
@@ -39,6 +39,8 @@ class TwigAdminViewsContractTest extends TestCase
         $this->assertStringContainsString('aria-expanded="true"', $html);
         $this->assertStringContainsString('data-masterdetailtarget="hydro2/about"', $html);
         $this->assertStringContainsString('data-default-node="hydro2/about"', $html);
+        $this->assertStringContainsString('class="page" data-page="hydro2/about"', $html);
+        $this->assertStringNotContainsString('class="page active"', $html);
         $this->assertStringContainsString('Admin panel page', $html);
     }
 
@@ -130,18 +132,18 @@ class TwigAdminViewsContractTest extends TestCase
         $html = $view->Render($this->CreateApp());
         preg_match_all('/<script[^>]+src="([^"]+)/', $html, $scriptMatches);
 
-        $this->assertContains('/h2_modules/Pivel/Hydro2/admin/OutboundEmailProfiles.js', $scriptMatches[1]);
-        $this->assertContains('/h2_modules/Pivel/Hydro2/admin/UserRoles.js', $scriptMatches[1]);
-        $this->assertContains('/h2_modules/Pivel/Hydro2/admin/Users.js', $scriptMatches[1]);
-        $this->assertContains('/h2_modules/Pivel/Hydro2/components/Form/LabelledFormPasswordField.js', $scriptMatches[1]);
-        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2/admin/OutboundEmailProfiles.js"', $html);
-        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2/admin/UserRoles.js"', $html);
-        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2/components/Form/LabelledFormPasswordField.js"', $html);
-        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2/admin/Users.js"', $html);
-        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2/components/RichTable/RichTable.js"', $html);
-        $this->assertStringContainsString('href="/assets/Pivel/Hydro2/components/RichTable/RichTable.css"', $html);
-        $this->assertStringContainsString('href="/assets/Pivel/Hydro2/components/SortableTable.css"', $html);
-        $this->assertStringContainsString('href="/assets/Pivel/Hydro2/components/FormInputGroup.css"', $html);
+        $this->assertContains('/h2_modules/Pivel/Hydro2Admin/admin/OutboundEmailProfiles.js', $scriptMatches[1]);
+        $this->assertContains('/h2_modules/Pivel/Hydro2Identity/admin/UserRoles.js', $scriptMatches[1]);
+        $this->assertContains('/h2_modules/Pivel/Hydro2Identity/admin/Users.js', $scriptMatches[1]);
+        $this->assertContains('/h2_modules/Pivel/Hydro2UI/components/Form/LabelledFormPasswordField.js', $scriptMatches[1]);
+        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2Admin/admin/OutboundEmailProfiles.js"', $html);
+        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2Identity/admin/UserRoles.js"', $html);
+        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2UI/components/Form/LabelledFormPasswordField.js"', $html);
+        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2Identity/admin/Users.js"', $html);
+        $this->assertStringContainsString('src="/h2_modules/Pivel/Hydro2UI/components/RichTable/RichTable.js"', $html);
+        $this->assertStringContainsString('href="/assets/Pivel/Hydro2UI/components/RichTable/RichTable.css"', $html);
+        $this->assertStringContainsString('href="/assets/Pivel/Hydro2UI/components/SortableTable.css"', $html);
+        $this->assertStringContainsString('href="/assets/Pivel/Hydro2UI/components/FormInputGroup.css"', $html);
         $this->assertStringContainsString('data-api-endpoint="/api/hydro2/identity/users"', $html);
         $this->assertStringContainsString('data-auto-load="false"', $html);
         $this->assertStringContainsString('type="search"', $html);

@@ -4,18 +4,18 @@ namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Pivel\Hydro2\Controllers\Hydro2ConfigurationController;
+use Pivel\Hydro2Tidal\Controllers\Hydro2ConfigurationController;
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\HTTP\Request;
 use Pivel\Hydro2\Models\HTTP\StatusCode;
-use Pivel\Hydro2\Models\Identity\User;
-use Pivel\Hydro2\Models\Identity\UserRole;
-use Pivel\Hydro2\Models\Permissions;
+use Pivel\Hydro2Identity\Models\Identity\User;
+use Pivel\Hydro2Identity\Models\Identity\UserRole;
+use Pivel\Hydro2Identity\Models\Permissions;
 use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\ILoggerService;
-use Pivel\Hydro2\Services\Identity\IIdentityService;
-use Pivel\Hydro2\Services\Tidal\ITidalService;
-use Pivel\Hydro2\Services\Tidal\TidalStatus;
+use Pivel\Hydro2Identity\Services\Identity\IIdentityService;
+use Pivel\Hydro2Tidal\Services\Tidal\ITidalService;
+use Pivel\Hydro2Tidal\Services\Tidal\TidalStatus;
 use RuntimeException;
 
 #[CoversClass(Hydro2ConfigurationController::class)]

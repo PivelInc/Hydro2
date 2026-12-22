@@ -60,13 +60,14 @@ requested.
 - Twig views use a sibling `.html.twig` file and an explicit
   `GetTemplateData()` array. Email views use separate HTML and plaintext
   templates and declare their subject in PHP.
-- The custom parser remains temporarily for Hydro2 views not yet migrated; new
-  templates must use Twig. See [ui-system.md](./ui-system.md) for authoring and
-  migration guidance.
-- Resource publication is still being migrated from class attributes and
-  inline assets to package-declared browser files.
-- The kernel exposes the rendering and asset-registration contracts; concrete
-  UI components and view engines can be packages.
+- The custom parser has been removed. See [ui-system.md](./ui-system.md) for
+  view authoring and package UI guidance.
+- Browser resources are declared by package manifests. The kernel exposes
+  rendering and view contracts; reusable components and view engines are
+  packages.
+- `BaseAdminPanelViewPage` is a Core-owned view extension contract. Feature
+  packages can contribute pages through `admin_panel_nodes` without depending
+  on the Admin host.
 
 ### Application lifecycle
 
@@ -90,7 +91,7 @@ under `/admin/hydro2/config/framework`. Relative log paths are resolved from
 the application directory. Framework configuration is not read from process
 environment variables.
 
-The public health contract reports `starting`, `running`, `stopping`, or
+Tidal is an optional package. The public health contract reports `starting`, `running`, `stopping`, or
 `stopped`; `running` is written only after the listener has bound and begun
 accepting connections. State is kept in an application-specific directory and
 uses an identity independent of the listener address and port. Its heartbeat
@@ -121,10 +122,11 @@ dependencies, autoloading, and registrations such as services, controllers,
 providers, views, and assets. Legacy four-part numeric versions are accepted
 only when reading manifests without a schema version.
 
-The loader validates the complete dependency graph before registration. Missing
-packages, incompatible constraints, malformed metadata, and dependency cycles
-are reported with the package and requirement involved. The loader does not
-silently remove packages from the graph.
+The loader validates the complete dependency graph before registration.
+Packages with missing or incompatible dependencies, malformed manifests, or
+dependency cycles are excluded, along with packages that depend on them.
+Unrelated valid packages remain available, and package-specific diagnostics are
+shown in the Admin package list.
 
 ## Compatibility and extraction
 
@@ -133,14 +135,28 @@ behavior is covered by contract tests before implementations are moved.
 Deprecated entry points remain available for a documented transition period;
 breaking changes require a major release and migration notes.
 
-The intended optional boundaries are identity/account management, email,
-admin UI, and database drivers. Applications that do not install those packages
-should not load or configure their services. Tidal is included in the Hydro2
-distribution but remains an independently managed service.
-The MySQL persistence adapter is the first extracted package boundary:
-`Pivel/Hydro2MySql` depends on Hydro2 core, while the JSON and SQLite adapters
-remain in core. The previous Hydro2 MySQL class name remains as a compatibility
-subclass for applications that install the optional package.
+Hydro2 ships the kernel and provider-independent persistence contracts. The
+reusable UI components, Email, Identity, Tidal, Admin host, and database
+drivers are separate packages. Their dependency graph is intentionally
+one-way:
+
+```text
+Hydro2UI -> Hydro2
+Hydro2Email -> Hydro2
+Hydro2Identity -> Hydro2 + Hydro2Email + Hydro2UI
+Hydro2Tidal -> Hydro2 + Hydro2Identity
+Hydro2Admin -> Hydro2 + Hydro2Identity + Hydro2Email + Hydro2UI
+```
+
+Identity consumes Tidal only through Core's optional
+`IRealtimeTokenService` contract; it does not depend on the Tidal package.
+Tidal depends on Identity because authenticated realtime tokens are associated
+with users. Feature packages extend the Admin host through Core's page contract
+and manifest nodes; none depends on the Admin host to declare its own pages.
+Applications that omit a package do not register its controllers, services, or
+browser files. The MySQL adapter is an optional package; JSON and SQLite
+providers remain in Core. The former Hydro2 MySQL class name remains available
+as a compatibility subclass in Hydro2MySql.
 
 Older CCMS packages and future content-management features are outside this
 contract and are not part of this migration.

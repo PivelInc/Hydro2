@@ -2,8 +2,8 @@
 
 [![Tests](https://github.com/PivelInc/Hydro2/actions/workflows/ci.yml/badge.svg?branch=roadmap/runtime-baseline)](https://github.com/PivelInc/Hydro2/actions/workflows/ci.yml)
 
-Hydro2 is a modular PHP framework with a browser UI and the Tidal websocket
-server.
+Hydro2 is a modular PHP framework with optional UI, Identity, Email, Tidal, and
+Admin packages.
 
 See the [architecture contracts](./docs/architecture.md) for the kernel and
 package boundaries, and the [UI system guide](./docs/ui-system.md) for Twig
@@ -13,12 +13,13 @@ templates, component composition, and client-side conventions.
 
 - PHP 8.3 or newer, before PHP 9.0
 - Composer 2
-- PHP extensions `pdo` and `sockets`
+- PHP extension `pdo`
 
+Hydro2Email SMTP and Hydro2Tidal additionally require the `sockets` extension.
 The MySQL and SQLite persistence providers additionally require `pdo_mysql` and
-`pdo_sqlite`, respectively.
-The MySQL adapter is distributed as the optional `Pivel/Hydro2MySql` package;
-JSON and SQLite persistence remain available from Hydro2 core.
+`pdo_sqlite`, respectively. The MySQL adapter is distributed as the optional
+`Pivel/Hydro2MySql` package; JSON and SQLite persistence remain available from
+Hydro2 core.
 
 ## Install and run
 
@@ -77,7 +78,8 @@ derived from the HTTP request's scheme and host (`ws` for HTTP and `wss` for
 HTTPS) with the `/ws` path. Set an explicit public URL for deployments using a
 reverse proxy, nonstandard public port, or different websocket path.
 
-Manage settings in the Admin panel at **Hydro2 > Configuration > Framework**
+Install Hydro2Admin, Hydro2Identity, and Hydro2Tidal to manage these settings in
+the Admin panel at **Hydro2 > Configuration > Framework**
 (`/admin/hydro2/config/framework`). Users need the
 `managehydro2configuration` permission. The page configures the IPv4 listen
 address and port, internal host used by Hydro2's event publisher, WebSocket
@@ -102,7 +104,7 @@ The HTTP status endpoint returns `status` as a boolean for compatibility,
 when using a non-default public endpoint:
 
 ```js
-import { Tidal } from "/h2_modules/Pivel/Hydro2/Tidal.js";
+import { Tidal } from "/h2_modules/Pivel/Hydro2Tidal/Tidal.js";
 
 Tidal.Connect(token, publicUrl);
 ```

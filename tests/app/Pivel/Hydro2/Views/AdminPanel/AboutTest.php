@@ -8,7 +8,7 @@ use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\EnvironmentType;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\PackageManifestService;
-use Pivel\Hydro2\Views\AdminPanel\About;
+use Pivel\Hydro2Admin\Views\AdminPanel\About;
 use Pivel\Hydro2\Views\Rendering\ITemplateRenderer;
 use Pivel\Hydro2\Views\Rendering\TwigTemplateRenderer;
 
@@ -36,6 +36,15 @@ class AboutTest extends TestCase
                 ],
             ],
         ]);
+        $manifestService->method('GetPackageDiagnostics')->willReturn([
+            [
+                'vendor' => 'Pivel',
+                'name' => 'UnavailableAddon',
+                'version' => '1.0.0',
+                'description' => 'Requires an unavailable package',
+                'errors' => ['Requires Pivel/Missing 2.0.0 or newer.'],
+            ],
+        ]);
         $environmentService = $this->createStub(IEnvironmentService::class);
         $environmentService->method('GetEnvironmentType')->willReturn(EnvironmentType::Production);
 
@@ -58,6 +67,9 @@ class AboutTest extends TestCase
 
         $this->assertStringContainsString('<a href="https://example.test" title="Hydro2">Hydro2</a>', $html);
         $this->assertStringContainsString('Hydro2MySql', $html);
+        $this->assertStringContainsString('UnavailableAddon', $html);
+        $this->assertStringContainsString('Unavailable', $html);
+        $this->assertStringContainsString('Requires Pivel/Missing 2.0.0 or newer.', $html);
         $this->assertStringNotContainsString('href="" title="Hydro2MySql"', $html);
     }
 }

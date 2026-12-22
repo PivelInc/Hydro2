@@ -26,6 +26,10 @@ path for package UIs. TaxiSite and Zapatch are not migrated by this change.
 
 ## PHP view contract
 
+- Shared form, table, and master-detail components are owned by the optional
+  Hydro2UI package. Identity, Tidal, Email, and Admin own their feature views
+  and contribute Admin pages through Core's `BaseAdminPanelViewPage` contract
+  rather than depending on the Admin host.
 View classes provide only the data a template needs:
 
 ```php
@@ -92,7 +96,7 @@ import H from "/h2_modules/Pivel/Hydro2/dom.js";
 Applications using Tidal import it separately:
 
 ```js
-import { Tidal } from "/h2_modules/Pivel/Hydro2/Tidal.js";
+import { Tidal } from "/h2_modules/Pivel/Hydro2Tidal/Tidal.js";
 
 const tidal = Tidal.Connect(token, publicUrl);
 ```

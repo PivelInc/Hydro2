@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\Route;
 use Pivel\Hydro2\Extensions\RoutePrefix;
 use Pivel\Hydro2\Hydro2;
-use Pivel\Hydro2\Controllers\TidalController;
+use Pivel\Hydro2Tidal\Controllers\TidalController;
 use Pivel\Hydro2\Models\HTTP\Method;
 use Pivel\Hydro2\Services\ILoggerService;
 use Pivel\Hydro2\Services\PackageManifestService;

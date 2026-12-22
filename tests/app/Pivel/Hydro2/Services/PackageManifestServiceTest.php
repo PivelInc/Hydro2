@@ -5,7 +5,6 @@ namespace Tests;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Pivel\Hydro2\Exceptions\PackageManifestException;
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Services\PackageManifestService;
 use RecursiveDirectoryIterator;
@@ -61,8 +60,9 @@ class PackageManifestServiceTest extends TestCase
         $this->assertFalse($packages['Pivel']['Addon']['has_dependent']);
     }
 
-    public function testRejectsMissingDependencies(): void
+    public function testExcludesPackagesWithMissingDependenciesAndReportsTheError(): void
     {
+        $this->writeManifest('Pivel', 'Safe', $this->manifest('Pivel', 'Safe', '1.0.0'));
         $this->writeManifest('Pivel', 'Addon', $this->manifest(
             'Pivel',
             'Addon',
@@ -70,11 +70,17 @@ class PackageManifestServiceTest extends TestCase
             [['vendor' => 'Pivel', 'name' => 'Missing', 'min_version' => '1.0.0']],
         ));
 
-        $this->expectException(PackageManifestException::class);
-        $this->createService()->GetPackageManifest();
+        $service = $this->createService();
+        $packages = $service->GetPackageManifest();
+        $diagnostics = $service->GetPackageDiagnostics();
+
+        $this->assertArrayNotHasKey('Addon', $packages['Pivel']);
+        $this->assertArrayHasKey('Safe', $packages['Pivel']);
+        $this->assertSame('Addon', $diagnostics[0]['name']);
+        $this->assertStringContainsString('Requires missing package Pivel/Missing', $diagnostics[0]['errors'][0]);
     }
 
-    public function testRejectsDependenciesBelowTheirMinimumVersion(): void
+    public function testExcludesPackagesWithOutdatedDependenciesAndTheirDependents(): void
     {
         $this->writeManifest('Pivel', 'Core', $this->manifest('Pivel', 'Core', '1.2.0'));
         $this->writeManifest('Pivel', 'Addon', $this->manifest(
@@ -83,12 +89,26 @@ class PackageManifestServiceTest extends TestCase
             '1.0.0',
             [['vendor' => 'Pivel', 'name' => 'Core', 'min_version' => '1.3.0']],
         ));
+        $this->writeManifest('Pivel', 'Dependent', $this->manifest(
+            'Pivel',
+            'Dependent',
+            '1.0.0',
+            [['vendor' => 'Pivel', 'name' => 'Addon', 'min_version' => '1.0.0']],
+        ));
 
-        $this->expectException(PackageManifestException::class);
-        $this->createService()->GetPackageManifest();
+        $service = $this->createService();
+        $packages = $service->GetPackageManifest();
+        $diagnostics = $service->GetPackageDiagnostics();
+
+        $this->assertArrayHasKey('Core', $packages['Pivel']);
+        $this->assertArrayNotHasKey('Addon', $packages['Pivel']);
+        $this->assertArrayNotHasKey('Dependent', $packages['Pivel']);
+        $this->assertCount(2, $diagnostics);
+        $this->assertStringContainsString('1.3.0 or newer', $diagnostics[0]['errors'][0]);
+        $this->assertStringContainsString('Depends on unavailable package Pivel/Addon', $diagnostics[1]['errors'][0]);
     }
 
-    public function testRejectsCircularDependencies(): void
+    public function testExcludesPackagesWithCircularDependenciesAndReportsTheCycle(): void
     {
         $this->writeManifest('Pivel', 'First', $this->manifest(
             'Pivel',
@@ -103,8 +123,28 @@ class PackageManifestServiceTest extends TestCase
             [['vendor' => 'Pivel', 'name' => 'First', 'min_version' => '1.0.0']],
         ));
 
-        $this->expectException(PackageManifestException::class);
-        $this->createService()->GetPackageManifest();
+        $service = $this->createService();
+        $packages = $service->GetPackageManifest();
+        $diagnostics = $service->GetPackageDiagnostics();
+
+        $this->assertSame([], $packages);
+        $this->assertCount(2, $diagnostics);
+        $this->assertStringContainsString('Circular dependency detected', $diagnostics[0]['errors'][0]);
+    }
+
+    public function testSkipsMalformedPackageManifestAndReportsItsLocation(): void
+    {
+        $packageDir = $this->appDir . DIRECTORY_SEPARATOR . 'Pivel' . DIRECTORY_SEPARATOR . 'Broken';
+        mkdir($packageDir, 0777, true);
+        file_put_contents($packageDir . DIRECTORY_SEPARATOR . 'manifest.json', '{invalid');
+
+        $service = $this->createService();
+
+        $this->assertSame([], $service->GetPackageManifest());
+        $diagnostics = $service->GetPackageDiagnostics();
+        $this->assertSame('Pivel', $diagnostics[0]['vendor']);
+        $this->assertSame('Broken', $diagnostics[0]['name']);
+        $this->assertStringContainsString('Invalid JSON', $diagnostics[0]['errors'][0]);
     }
 
     public function testReadsLegacyFourPartVersions(): void
@@ -130,6 +170,33 @@ class PackageManifestServiceTest extends TestCase
         $this->assertNotContains($compatibilityProvider, $packages['Pivel']['Hydro2']['persistence_providers']);
         $this->assertTrue(class_exists($optionalProvider));
         $this->assertTrue(is_subclass_of($compatibilityProvider, $optionalProvider));
+    }
+
+    public function testExtractedFeaturePackagesDeclareAcyclicDependenciesAndOwnAssets(): void
+    {
+        $app = Hydro2::CreateHydro2App();
+        $packages = (new PackageManifestService($app))->GetPackageManifest();
+        $dependencies = [];
+        foreach (['Hydro2UI', 'Hydro2Email', 'Hydro2Identity', 'Hydro2Tidal', 'Hydro2Admin'] as $name) {
+            $dependencies[$name] = array_column($packages['Pivel'][$name]['dependencies'], 'name');
+        }
+
+        $this->assertSame(['Hydro2'], $dependencies['Hydro2UI']);
+        $this->assertSame(['Hydro2'], $dependencies['Hydro2Email']);
+        $this->assertSame(['Hydro2', 'Hydro2Email', 'Hydro2UI'], $dependencies['Hydro2Identity']);
+        $this->assertSame(['Hydro2', 'Hydro2Identity'], $dependencies['Hydro2Tidal']);
+        $this->assertSame(['Hydro2', 'Hydro2Identity', 'Hydro2Email', 'Hydro2UI'], $dependencies['Hydro2Admin']);
+        $this->assertSame(
+            ['Pivel\\Hydro2\\Controllers\\FallbackController'],
+            $packages['Pivel']['Hydro2']['controllers'],
+        );
+
+        $webDirectory = dirname(__DIR__, 5) . DIRECTORY_SEPARATOR . 'web';
+        foreach ($packages['Pivel'] as $package) {
+            foreach ($package['web_files'] ?? [] as $webFile) {
+                $this->assertFileExists($webDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $webFile));
+            }
+        }
     }
 
     private function manifest(string $vendor, string $name, string $version, array $dependencies = []): array
