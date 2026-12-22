@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Services\PackageManifestService;
+use Pivel\Hydro2Identity\Models\Permissions;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -170,6 +171,41 @@ class PackageManifestServiceTest extends TestCase
         $this->assertNotContains($optionalProvider, $packages['Pivel']['Hydro2']['persistence_providers']);
         $this->assertTrue(class_exists($optionalProvider));
         $this->assertFalse(class_exists('Pivel\\Hydro2\\Services\\Entity\\MySqlPersistenceProvider'));
+    }
+
+    public function testPermissionEnumsAndRequirementsUseOwningPackageKeys(): void
+    {
+        $app = Hydro2::CreateHydro2App();
+        $packages = (new PackageManifestService($app))->GetPackageManifest();
+        $declaredPermissionIds = [];
+        $requiredPermissionIds = [];
+
+        foreach ($packages as $vendorPackages) {
+            foreach ($vendorPackages as $package) {
+                $packagePrefix = strtolower($package['vendor'] . '/' . $package['name'] . '/');
+                foreach ($package['permissions'] ?? [] as $permission) {
+                    $declaredPermissionIds[] = $packagePrefix . strtolower($permission['key']);
+                    $requirements = $permission['requires'] ?? [];
+                    foreach (\is_array($requirements) ? $requirements : [$requirements] as $requiredPermission) {
+                        $requiredPermissionIds[] = strtolower($requiredPermission);
+                    }
+                }
+
+                foreach ($package['admin_panel_nodes'] ?? [] as $node) {
+                    $requirements = $node['requires'] ?? [];
+                    foreach (\is_array($requirements) ? $requirements : [$requirements] as $requiredPermission) {
+                        $requiredPermissionIds[] = strtolower($requiredPermission);
+                    }
+                }
+            }
+        }
+
+        foreach (Permissions::cases() as $permission) {
+            $this->assertContains($permission->value, $declaredPermissionIds);
+        }
+        foreach ($requiredPermissionIds as $requiredPermissionId) {
+            $this->assertContains($requiredPermissionId, $declaredPermissionIds);
+        }
     }
 
     public function testExtractedFeaturePackagesDeclareAcyclicDependenciesAndOwnAssets(): void

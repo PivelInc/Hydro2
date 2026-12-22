@@ -369,7 +369,7 @@ class IdentityService implements IIdentityService
                     continue;
                 }
 
-                // pivel/hydro2/viewusers
+                // pivel/hydro2identity/viewusers
 
                 foreach ($package['permissions'] as $permission) {
                     $permissions[strtolower($vendorName . '/' . $packageName . '/' . $permission['key'])] = new Permission(

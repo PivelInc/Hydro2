@@ -21,13 +21,13 @@
     ],
     "permissions": [
         {"key": "viewadminpanel", "name": "View Admin Panel", "description": "Allow access to the Admin panel."},
-        {"key": "managepersistenceprofiles", "requires": ["pivel/hydro2/viewadminpanel"], "name": "Manage Persistence Profiles", "description": "Allow editing, adding, and deleting persistence profiles."},
-        {"key": "manageoutboundemailprofiles", "requires": ["pivel/hydro2/viewadminpanel"], "name": "Manage Outbound Email Profiles", "description": "Allow editing, adding, and deleting outbound email profiles."}
+        {"key": "managepersistenceprofiles", "requires": ["pivel/hydro2admin/viewadminpanel"], "name": "Manage Persistence Profiles", "description": "Allow editing, adding, and deleting persistence profiles."},
+        {"key": "manageoutboundemailprofiles", "requires": ["pivel/hydro2admin/viewadminpanel"], "name": "Manage Outbound Email Profiles", "description": "Allow editing, adding, and deleting outbound email profiles."}
     ],
     "admin_panel_nodes": [
         {"key": "hydro2", "name": "Hydro2", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\About"},
         {"key": "hydro2/config", "name": "Configuration"},
-        {"key": "hydro2/config/persistence", "name": "Persistence Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\PersistenceProfiles", "requires": "pivel/hydro2/managepersistenceprofiles"},
-        {"key": "hydro2/config/email", "name": "Outbound Email Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\OutboundEmailProfiles", "requires": "pivel/hydro2/manageoutboundemailprofiles"}
+        {"key": "hydro2/config/persistence", "name": "Persistence Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\PersistenceProfiles", "requires": "pivel/hydro2admin/managepersistenceprofiles"},
+        {"key": "hydro2/config/email", "name": "Outbound Email Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\OutboundEmailProfiles", "requires": "pivel/hydro2admin/manageoutboundemailprofiles"}
     ]
 }

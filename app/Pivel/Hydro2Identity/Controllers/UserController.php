@@ -52,7 +52,7 @@ class UserController extends BaseController
     #[Route(Method::GET, '')]
     public function ListUsers(): Response
     {
-        // if current user doesn't have permission pivel/hydro2/viewusers/, return 404
+        // if current user doesn't have permission pivel/hydro2identity/viewusers, return 404
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!$requestUser->GetUserRole()->HasPermission(Permissions::ViewUsers->value)) {
             return new Response(status: StatusCode::NotFound);
@@ -170,7 +170,7 @@ class UserController extends BaseController
     #[Route(Method::POST, '')]
     public function CreateUser(): Response
     {
-        // if current user doesn't have permission pivel/hydro2/viewusers/, return 404
+        // if current user doesn't have permission pivel/hydro2identity/viewusers, return 404
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!$requestUser->GetUserRole()->HasPermission(Permissions::CreateUsers->value)) {
             return new Response(status: StatusCode::NotFound);
@@ -246,7 +246,7 @@ class UserController extends BaseController
     #[Route(Method::GET, '{uuid}')]
     public function ListUser(): Response
     {
-        // if current user doesn't have permission pivel/hydro2/viewusers/, return 404,
+        // if current user doesn't have permission pivel/hydro2identity/viewusers, return 404,
         //  unless trying to get info about self which is always allowed
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!(
@@ -268,7 +268,7 @@ class UserController extends BaseController
     #[Route(Method::POST, '{uuid}')]
     public function UpdateUser(): Response
     {
-        // if current user doesn't have permission pivel/hydro2/manageuser, return 404,
+        // if current user doesn't have permission pivel/hydro2identity/manageusers, return 404,
         //  unless trying to modify self (if without manageuser permission, can only edit a restricted set of properties)
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!(
@@ -351,7 +351,7 @@ class UserController extends BaseController
     #[Route(Method::DELETE, '{uuid}')]
     public function DeleteUser(): Response
     {
-        // if current user doesn't have permission pivel/hydro2/viewusers/, return 404
+        // if current user doesn't have permission pivel/hydro2identity/viewusers, return 404
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!$requestUser->GetUserRole()->HasPermission(Permissions::ManageUsers->value)) {
             return new Response(status: StatusCode::NotFound);
