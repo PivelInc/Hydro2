@@ -54,7 +54,7 @@ class MinimalReferenceAppTest extends TestCase
 
     public function testMinimalAppRoutesRenderViewsAndPersistJsonConfiguration(): void
     {
-        $referenceAppDirectory = dirname(__DIR__, 4)
+        $referenceAppDirectory = dirname(__DIR__, 2)
             . DIRECTORY_SEPARATOR . 'examples'
             . DIRECTORY_SEPARATOR . 'minimal-app'
             . DIRECTORY_SEPARATOR . 'app';

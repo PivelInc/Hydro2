@@ -227,7 +227,7 @@ class PackageManifestServiceTest extends TestCase
             $packages['Pivel']['Hydro2']['controllers'],
         );
 
-        $webDirectory = dirname(__DIR__, 5) . DIRECTORY_SEPARATOR . 'web';
+        $webDirectory = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'web';
         foreach ($packages['Pivel'] as $package) {
             foreach ($package['web_files'] ?? [] as $webFile) {
                 $this->assertFileExists($webDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $webFile));

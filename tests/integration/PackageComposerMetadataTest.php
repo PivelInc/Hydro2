@@ -30,7 +30,7 @@ class PackageComposerMetadataTest extends TestCase
 
     public function testComposerMetadataMatchesPackageManifests(): void
     {
-        $projectRoot = dirname(__DIR__, 5);
+        $projectRoot = dirname(__DIR__, 2);
         $rootComposer = $this->readJson($projectRoot . '/composer.json');
         $repositories = $rootComposer['repositories'];
         $this->assertSame('path', $repositories[0]['type']);

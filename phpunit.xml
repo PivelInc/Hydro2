@@ -11,8 +11,29 @@
         displayDetailsOnTestsThatTriggerWarnings="true"
 >
     <testsuites>
-        <testsuite name="Hydro2TestSuite">
-            <directory>tests</directory>
+        <testsuite name="Core">
+            <directory>tests/app/Pivel/Hydro2</directory>
+        </testsuite>
+        <testsuite name="Admin">
+            <directory>tests/app/Pivel/Hydro2Admin</directory>
+        </testsuite>
+        <testsuite name="Email">
+            <directory>tests/app/Pivel/Hydro2Email</directory>
+        </testsuite>
+        <testsuite name="Identity">
+            <directory>tests/app/Pivel/Hydro2Identity</directory>
+        </testsuite>
+        <testsuite name="MySQL">
+            <directory>tests/app/Pivel/Hydro2MySql</directory>
+        </testsuite>
+        <testsuite name="Tidal">
+            <directory>tests/app/Pivel/Hydro2Tidal</directory>
+        </testsuite>
+        <testsuite name="UI">
+            <directory>tests/app/Pivel/Hydro2UI</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory>tests/integration</directory>
         </testsuite>
     </testsuites>
     <source>

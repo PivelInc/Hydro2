@@ -74,11 +74,14 @@ symlinks or undeclared repository-local dependencies.
 
 ### 3. Strengthen package contracts and CI
 
-- **Status: in progress.** Existing tests cover manifest dependency validation,
-  selected registrations, and the source-copy fixture's declared public paths.
-  The Core-only extension-free CI matrix is configured; per-package suite
-  organization and coverage, Windows Tidal coverage, and the browser smoke
-  test remain.
+- **Status: in progress.** PHPUnit now has separately runnable Core, Admin,
+  Email, Identity, MySQL, Tidal, UI, and Integration suites. Focused coverage
+  exercises Admin access control, Email message/provider behavior, MySQL
+  connection error mapping, and UI form rendering; existing Core, Identity,
+  Tidal, and integration coverage remains in its package-appropriate suite.
+  The default `composer test` command and CI run all suites. The Core-only
+  extension-free CI matrix is configured; Windows Tidal coverage and the
+  browser smoke test remain.
 - Organize PHPUnit tests into separately runnable suites for Core, Admin,
   Email, UI, MySQL, Identity, and Tidal, with shared cross-package and consumer
   tests in an integration suite. Ensure the standard test command and CI run
