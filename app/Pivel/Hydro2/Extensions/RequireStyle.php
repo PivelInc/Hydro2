@@ -9,7 +9,6 @@ class RequireStyle
 {
     public function __construct(
         public string $Path,
-        public bool $Inline=true
     ) {
     }
 }

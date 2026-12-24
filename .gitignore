@@ -1,10 +1,14 @@
 *.code-workspace
+/vendor/
 app/dbconfig.json
 app/routes.json
 app/persistenceprofiles.json
+app/.state/
+/examples/minimal-app/app/persistenceprofiles.json
+/examples/minimal-app/app/routes.json
+/examples/minimal-app/app/.logs/
 *.sqlite3
 *.log
 tools/
 .phpunit.cache/
 *.bak
-app/Pivel/Hydro2/Services/Tidal/tidal_server_running.lock

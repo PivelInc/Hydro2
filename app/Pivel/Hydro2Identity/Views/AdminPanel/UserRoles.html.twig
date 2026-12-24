@@ -1,0 +1,102 @@
+{% extends "BaseAdminPanelViewPage.html.twig" %}
+
+{% macro field(name, type, idPrefix, label, value) %}
+    {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\LabelledFormField', {
+        Name: name, Type: type, IdPrefix: idPrefix, Label: label, Value: value
+    }) }}
+{% endmacro %}
+
+{% macro select(name, idPrefix, label) %}
+    {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\RichSelect', {
+        Name: name, IdPrefix: idPrefix, Label: label, Multiple: true
+    }) }}
+{% endmacro %}
+
+{% macro submit(idPrefix, label) %}
+    {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\FormSubmitField', {
+        IdPrefix: idPrefix, Content: label
+    }) }}
+{% endmacro %}
+
+{% block content %}
+    <h2>User Roles</h2>
+    {% set detailOverlay %}
+        <h3>User Role Details</h3>
+        <dl class="inline">
+            <dt>Name</dt><dd id="user_role_detail_name"></dd>
+            <dt>Description</dt><dd id="user_role_detail_description"></dd>
+            <dt>Max Login Attempts</dt><dd id="user_role_detail_max_login_attempts"></dd>
+            <dt>Max Session Length (minutes)</dt><dd id="user_role_detail_max_session_length"></dd>
+            <dt>Max Password Age (days)</dt><dd id="user_role_detail_max_password_age"></dd>
+            <dt>2FA Setup Grace Period (days)</dt><dd id="user_role_detail_days_until_2fa"></dd>
+            <dt>2FA Challenge Interval (minutes)</dt><dd id="user_role_detail_challenge_interval"></dd>
+            <dt>Max 2FA Attempts</dt><dd id="user_role_detail_max_2fa_attempts"></dd>
+        </dl>
+        <h4 id="user_role_detail_permissions_heading">Permissions</h4>
+        <table id="user_role_detail_permissions" aria-labelledby="user_role_detail_permissions_heading">
+            <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <button type="button" class="close-overlay" title="Close">Close</button>
+    {% endset %}
+    {% set createOverlay %}
+        <h3>New User Role</h3>
+        {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\Form', {
+            Id: 'user_role_create_form',
+            Fields: [
+                _self.field('name', 'text', 'user_role_create_form', 'Role Name', 'New Role'),
+                _self.field('description', 'text', 'user_role_create_form', 'Description', ''),
+                _self.field('max_login_attempts', 'number', 'user_role_create_form', 'Max Login Attempts', '5'),
+                _self.field('max_session_length', 'number', 'user_role_create_form', 'Max Session Length (Minutes)', '43200'),
+                _self.field('max_password_age', 'text', 'user_role_create_form', 'Max Password Age (Days)', ''),
+                _self.field('days_until_2fa', 'text', 'user_role_create_form', '2FA Setup Grace Period (Days)', '3'),
+                _self.field('challenge_interval', 'text', 'user_role_create_form', '2FA Challenge Interval (Minutes)', '21600'),
+                _self.field('max_2fa_attempts', 'text', 'user_role_create_form', 'Max 2FA Attempts', '5'),
+                _self.select('permissions', 'user_role_create_form', 'Permissions'),
+                _self.submit('user_role_create_form', 'Create')
+            ]
+        }) }}
+        <button type="button" class="close-overlay" title="Cancel">Cancel</button>
+    {% endset %}
+    {% set editOverlay %}
+        <h3>Editing User Role</h3>
+        {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\Form', {
+            Id: 'user_role_edit_form',
+            Fields: [
+                render_view('Pivel\\Hydro2UI\\Views\\Components\\Form\\FormField', {
+                    Name: 'id', Type: 'hidden', IdPrefix: 'user_role_edit_form'
+                }),
+                _self.field('name', 'text', 'user_role_edit_form', 'Role Name', ''),
+                _self.field('description', 'text', 'user_role_edit_form', 'Description', ''),
+                _self.field('max_login_attempts', 'number', 'user_role_edit_form', 'Max Login Attempts', ''),
+                _self.field('max_session_length', 'number', 'user_role_edit_form', 'Max Session Length (Minutes)', ''),
+                _self.field('max_password_age', 'text', 'user_role_edit_form', 'Max Password Age (Days)', ''),
+                _self.field('days_until_2fa', 'text', 'user_role_edit_form', '2FA Setup Grace Period (Days)', ''),
+                _self.field('challenge_interval', 'text', 'user_role_edit_form', '2FA Challenge Interval (Minutes)', ''),
+                _self.field('max_2fa_attempts', 'text', 'user_role_edit_form', 'Max 2FA Attempts', ''),
+                _self.select('permissions', 'user_role_edit_form', 'Permissions'),
+                _self.submit('user_role_edit_form', 'Save Changes')
+            ]
+        }) }}
+        <button type="button" class="close-overlay" title="Cancel">Cancel</button>
+    {% endset %}
+    {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\RichTable\\RichTable', {
+        Id: 'user_roles_table',
+        Headers: [
+            '<th class="sortable" scope="col" data-property="id">Id</th>',
+            '<th class="sortable" scope="col" data-property="name">Name</th>',
+            '<th class="sortable" scope="col" data-property="description">Description</th>',
+            '<th scope="col" data-property="permissions">Permissions</th>'
+        ],
+        IsSearchEnabled: true,
+        IsCreateEnabled: true,
+        IsEditEnabled: true,
+        IsDetailEnabled: true,
+        IsDeleteEnabled: true,
+        ApiEndpoint: '/api/hydro2/identity/userroles',
+        AutoLoad: false,
+        DetailOverlay: '%s'|format(detailOverlay),
+        CreateOverlay: '%s'|format(createOverlay),
+        EditOverlay: '%s'|format(editOverlay)
+    }) }}
+{% endblock %}

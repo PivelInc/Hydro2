@@ -1,0 +1,68 @@
+{% extends "BaseAdminPanelViewPage.html.twig" %}
+
+{% block content %}
+    <h2>Hydro2 Configuration</h2>
+    {% if RestartRequired %}
+        <p id="tidal-restart-required" role="alert">Saved Tidal or logging settings differ from the running worker. Restart Tidal to apply them.</p>
+    {% endif %}
+    <section id="tidal-service-controls" aria-labelledby="tidal-service-heading">
+        <h3 id="tidal-service-heading">Tidal service</h3>
+        <p>Service status: <strong>{{ TidalStatus }}</strong></p>
+        <button type="button" data-tidal-action="start" {% if TidalStartDisabled %}disabled{% endif %}>Start Tidal</button>
+        <button type="button" data-tidal-action="stop" {% if TidalStopDisabled %}disabled{% endif %}>Stop Tidal</button>
+        <button type="button" data-tidal-action="restart" {% if TidalRestartDisabled %}disabled{% endif %}>Restart Tidal</button>
+        <p id="tidal-service-status" role="status" aria-live="polite"></p>
+    </section>
+    <form id="hydro2-configuration-form" method="post" action="/api/hydro2/configuration/settings">
+        <fieldset>
+            <legend>Environment</legend>
+            <label for="environment_type">Environment type</label>
+            <select id="environment_type" name="environment_type">
+                {% for option in EnvironmentTypeOptions %}
+                    <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>
+                {% endfor %}
+            </select>
+        </fieldset>
+        <fieldset>
+            <legend>Tidal listener</legend>
+            <label for="tidal_listen_address">Listen address</label>
+            <input id="tidal_listen_address" name="tidal_listen_address" type="text" value="{{ ListenAddress }}" required>
+            <label for="tidal_listen_port">Listen port</label>
+            <input id="tidal_listen_port" name="tidal_listen_port" type="number" min="1" max="65535" value="{{ ListenPort }}" required>
+            <label for="tidal_internal_host">Internal host</label>
+            <input id="tidal_internal_host" name="tidal_internal_host" type="text" value="{{ InternalHost }}" required>
+            <small>Use an IPv4 address reachable by the application server.</small>
+            <label for="tidal_path">WebSocket path</label>
+            <input id="tidal_path" name="tidal_path" type="text" value="{{ WebsocketPath }}" required>
+            <label for="tidal_public_url">Public WebSocket URL (optional)</label>
+            <input id="tidal_public_url" name="tidal_public_url" type="text" value="{{ PublicUrl }}">
+            <small>Leave blank to derive the public URL from the HTTP request origin.</small>
+        </fieldset>
+        <fieldset>
+            <legend>Core logging</legend>
+            <label for="core_log_path">Log file</label>
+            <input id="core_log_path" name="core_log_path" type="text" value="{{ CoreLogPath }}" required>
+            <small>Relative paths are resolved from the Hydro2 application directory.</small>
+            <label for="core_log_level">Minimum level</label>
+            <select id="core_log_level" name="core_log_level">
+                {% for option in CoreLogLevelOptions %}
+                    <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>
+                {% endfor %}
+            </select>
+        </fieldset>
+        <fieldset>
+            <legend>Tidal logging</legend>
+            <label for="tidal_log_path">Log file</label>
+            <input id="tidal_log_path" name="tidal_log_path" type="text" value="{{ TidalLogPath }}" required>
+            <small>Relative paths are resolved from the Hydro2 application directory.</small>
+            <label for="tidal_log_level">Minimum level</label>
+            <select id="tidal_log_level" name="tidal_log_level">
+                {% for option in TidalLogLevelOptions %}
+                    <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>
+                {% endfor %}
+            </select>
+        </fieldset>
+        <button type="submit">Save settings</button>
+        <p id="hydro2-configuration-status" role="status" aria-live="polite"></p>
+    </form>
+{% endblock %}

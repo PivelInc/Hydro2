@@ -4,29 +4,34 @@ namespace Tests;
 
 use Mocks\Services\MockIdentityService;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Controllers\BaseController;
-use Pivel\Hydro2\Controllers\UserRoleController;
+use Pivel\Hydro2Identity\Controllers\UserRoleController;
 use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\Database\Order;
 use Pivel\Hydro2\Models\HTTP\Request;
 use Pivel\Hydro2\Models\HTTP\StatusCode;
-use Pivel\Hydro2\Models\Identity\Permission;
-use Pivel\Hydro2\Models\Identity\User;
-use Pivel\Hydro2\Models\Identity\UserRole;
-use Pivel\Hydro2\Models\Permissions;
+use Pivel\Hydro2Identity\Models\Identity\Permission;
+use Pivel\Hydro2Identity\Models\Identity\User;
+use Pivel\Hydro2Identity\Models\Identity\UserRole;
+use Pivel\Hydro2Identity\Models\Permissions;
 use ReflectionClass;
 
 #[CoversClass(UserRoleController::class)]
 #[CoversClass(BaseController::class)]
-#[UsesClass(UserRoleController::class)]
 class UserRoleControllerTest extends TestCase
 {
+    private function CreateRequest(array $args = []): Request
+    {
+        $request = new Request([]);
+        $request->Args = $args;
+        return $request;
+    }
+
     public function testConstruction()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -41,7 +46,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRolesShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -56,7 +61,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRolesShouldReturnArray()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -84,7 +89,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRolesShouldSetSortDirectionCorrectly()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['sort_by' => 'id', 'sort_dir' => 'desc']);
+        $mockRequest = $this->CreateRequest(['sort_by' => 'id', 'sort_dir' => 'desc']);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -116,7 +121,7 @@ class UserRoleControllerTest extends TestCase
     public function testCreateUserRoleShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -131,7 +136,7 @@ class UserRoleControllerTest extends TestCase
     public function testCreateUserRoleShouldReturnUnprocessableEntityIfInvalidPermission()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['permissions' => ['fakeValue']]);
+        $mockRequest = $this->CreateRequest(['permissions' => ['fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::CreateUserRoles->value);
@@ -156,7 +161,7 @@ class UserRoleControllerTest extends TestCase
     public function testCreateUserRoleShouldReturnServerErrorIfCantCreate()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['permissions' => ['vendor/package/fakeValue']]);
+        $mockRequest = $this->CreateRequest(['permissions' => ['vendor/package/fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::CreateUserRoles->value);
@@ -182,7 +187,7 @@ class UserRoleControllerTest extends TestCase
     public function testCreateUserRoleShouldReturnServerErrorIfCantGrantPermissions()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['permissions' => ['vendor/package/fakeValue']]);
+        $mockRequest = $this->CreateRequest(['permissions' => ['vendor/package/fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::CreateUserRoles->value);
@@ -209,7 +214,7 @@ class UserRoleControllerTest extends TestCase
     public function testCreateUserRoleShouldReturnArray()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['permissions' => ['vendor/package/fakeValue']]);
+        $mockRequest = $this->CreateRequest(['permissions' => ['vendor/package/fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::CreateUserRoles->value);
@@ -239,7 +244,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRoleShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -254,7 +259,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRoleShouldReturnNotFoundIfInvalidId()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -277,7 +282,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetUserRoleShouldReturnArray()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -304,7 +309,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -319,7 +324,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnNotFoundIfInvalidRoleId()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -342,7 +347,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnUnprocessableEntityIfInvalidPermission()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1, 'permissions' => ['fakeValue']]);
+        $mockRequest = $this->CreateRequest(['id' => 1, 'permissions' => ['fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -367,7 +372,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnServerErrorIfCantSave()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -392,7 +397,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnServerErrorIfCantGrantPermissions()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1, 'permissions' => ['vendor/package/fakeValue']]);
+        $mockRequest = $this->CreateRequest(['id' => 1, 'permissions' => ['vendor/package/fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -420,7 +425,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnServerErrorIfCantDenyPermissions()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1, 'permissions' => []]);
+        $mockRequest = $this->CreateRequest(['id' => 1, 'permissions' => []]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -447,7 +452,7 @@ class UserRoleControllerTest extends TestCase
     public function testUpdateUserRoleShouldReturnNoContent()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1, 'permissions' => ['vendor/package/fakeValue']]);
+        $mockRequest = $this->CreateRequest(['id' => 1, 'permissions' => ['vendor/package/fakeValue']]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -475,7 +480,7 @@ class UserRoleControllerTest extends TestCase
     public function testDeleteUserRoleShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -490,7 +495,7 @@ class UserRoleControllerTest extends TestCase
     public function testDeleteUserRoleShouldReturnNotFoundIfInvalidRoleId()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -513,7 +518,7 @@ class UserRoleControllerTest extends TestCase
     public function testDeleteUserRoleShouldReturnConflictIfUsersExist()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -541,7 +546,7 @@ class UserRoleControllerTest extends TestCase
     public function testDeleteUserRoleShouldReturnServerErrorIfCantDelete()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -566,7 +571,7 @@ class UserRoleControllerTest extends TestCase
     public function testDeleteUserRoleShouldReturnStatusNoContent()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([], post: ['id' => 1]);
+        $mockRequest = $this->CreateRequest(['id' => 1]);
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);
@@ -592,7 +597,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetPermissionsShouldReturnNotFoundWithoutAuthentication()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $result = new UserRoleController(
             $mockIdentityService,
@@ -607,7 +612,7 @@ class UserRoleControllerTest extends TestCase
     public function testGetPermissionsShouldReturnArray()
     {
         $mockIdentityService = new MockIdentityService();
-        $mockRequest = new Request([]);
+        $mockRequest = $this->CreateRequest();
 
         $role = new UserRole();
         $role->GrantPermission(Permissions::ManageUserRoles->value);

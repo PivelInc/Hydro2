@@ -12,6 +12,13 @@ class FallbackView extends BaseWebView
         protected ?string $CoreVersion=null,
     ) {
         $v = $packageManifestService->GetPackageManifest()['Pivel']['Hydro2']['version'];
-        $this->CoreVersion = join('.', $v);
+        $this->CoreVersion = is_array($v) ? join('.', $v) : $v;
+    }
+
+    protected function GetTemplateData(): array
+    {
+        return array_merge(parent::GetTemplateData(), [
+            'CoreVersion' => $this->CoreVersion,
+        ]);
     }
 }

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+    <head>
+        <title>{{ Subject }}</title>
+    </head>
+    <body>
+        <div id="preview_text" style="display:none!important"></div>
+        <p>Hi {{ Name }},</p>
+        <p>Please verify your email address.</p>
+        <p><a rel="noopener" target="_blank" href="{{ VerifyUrl }}" style="background-color: #0000ff; font-size: 18px; font-family: Helvetica, Arial, sans-serif; font-weight: bold; text-decoration: none; padding: 14px 20px; color: #ffffff; border-radius: 5px; display: inline-block;">Verify</a></p>
+        <p>Alternatively, you can copy the following link into your browser: <a href="{{ VerifyUrl }}">{{ VerifyUrl }}</a></p>
+    </body>
+</html>

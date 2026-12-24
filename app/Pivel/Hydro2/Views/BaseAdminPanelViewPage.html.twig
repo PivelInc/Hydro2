@@ -1,0 +1,8 @@
+{% block content %}
+    {% if Content is not null %}
+        {{ Content|raw }}
+    {% else %}
+        <h2>Admin panel page</h2>
+        <p>This is the default content for an admin panel page.</p>
+    {% endif %}
+{% endblock %}

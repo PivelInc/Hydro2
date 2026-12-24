@@ -1,0 +1,5 @@
+.logincard-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: #eeffff;
+}

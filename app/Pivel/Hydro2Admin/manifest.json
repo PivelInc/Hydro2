@@ -1,0 +1,33 @@
+{
+    "name": "Hydro2Admin",
+    "vendor": "Pivel",
+    "description": "Hydro2 Admin panel host and framework administration views",
+    "manifest_schema_version": 1,
+    "version": "1.0.0",
+    "dependencies": [
+        {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"},
+        {"vendor": "Pivel", "name": "Hydro2Identity", "min_version": "1.0.0"},
+        {"vendor": "Pivel", "name": "Hydro2Email", "min_version": "1.0.0"},
+        {"vendor": "Pivel", "name": "Hydro2UI", "min_version": "1.0.0"}
+    ],
+    "web_files": [
+        "assets/Pivel/Hydro2Admin/admin/AdminPanel.css",
+        "h2_modules/Pivel/Hydro2Admin/admin/OutboundEmailProfiles.js"
+    ],
+    "controllers": [
+        "Pivel\\Hydro2Admin\\Controllers\\AdminPanelController",
+        "Pivel\\Hydro2Admin\\Controllers\\OutboundEmailProfilesController",
+        "Pivel\\Hydro2Admin\\Controllers\\PersistenceProfilesController"
+    ],
+    "permissions": [
+        {"key": "viewadminpanel", "name": "View Admin Panel", "description": "Allow access to the Admin panel."},
+        {"key": "managepersistenceprofiles", "requires": ["pivel/hydro2admin/viewadminpanel"], "name": "Manage Persistence Profiles", "description": "Allow editing, adding, and deleting persistence profiles."},
+        {"key": "manageoutboundemailprofiles", "requires": ["pivel/hydro2admin/viewadminpanel"], "name": "Manage Outbound Email Profiles", "description": "Allow editing, adding, and deleting outbound email profiles."}
+    ],
+    "admin_panel_nodes": [
+        {"key": "hydro2", "name": "Hydro2", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\About"},
+        {"key": "hydro2/config", "name": "Configuration"},
+        {"key": "hydro2/config/persistence", "name": "Persistence Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\PersistenceProfiles", "requires": "pivel/hydro2admin/managepersistenceprofiles"},
+        {"key": "hydro2/config/email", "name": "Outbound Email Profiles", "view": "Pivel\\Hydro2Admin\\Views\\AdminPanel\\OutboundEmailProfiles", "requires": "pivel/hydro2admin/manageoutboundemailprofiles"}
+    ]
+}

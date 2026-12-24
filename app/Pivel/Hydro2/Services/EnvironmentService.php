@@ -2,46 +2,24 @@
 
 namespace Pivel\Hydro2\Services;
 
+use InvalidArgumentException;
 use Pivel\Hydro2\Models\EnvironmentType;
 
 class EnvironmentService implements IEnvironmentService
 {
-    public function GetEnvironmentVariable(string $key, string $defaultValue=''): string
+    public function __construct(private IConfigurationService $configurationService)
     {
-        $value = getenv($key);
-
-        if ($value === false) {
-            return $defaultValue;
-        }
-
-        return $value;
-    }
-
-    public function GetAllEnvironmentVariables(): array
-    {
-        return getenv();
     }
 
     public function GetEnvironmentType(): EnvironmentType
     {
-        $typeStr = strtoupper($this->GetEnvironmentVariable('HYDRO2_ENV', 'PRODUCTION'));
-
-        $type = EnvironmentType::Production;
-        switch ($typeStr) {
-            case 'DEV':
-            case 'DEVELOPMENT':
-                $type = EnvironmentType::Development;
-                break;
-            case 'STAGING':
-                $type = EnvironmentType::Staging;
-                break;
-            case 'PROD':
-            case 'PRODUCTION':
-            default:
-                $type = EnvironmentType::Production;
-                break;
+        $default = EnvironmentType::Production->value;
+        $value = $this->configurationService->Get('system.environment_type', $default) ?? $default;
+        $environmentType = EnvironmentType::tryFrom($value ?? '');
+        if ($environmentType === null) {
+            throw new InvalidArgumentException("Invalid stored environment type '{$value}'.");
         }
 
-        return $type;
+        return $environmentType;
     }
 }

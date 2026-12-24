@@ -3,13 +3,11 @@
 namespace Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\Route;
 use Pivel\Hydro2\Models\HTTP\Method;
 
 #[CoversClass(Route::class)]
-#[UsesClass(Route::class)]
 class RouteTest extends TestCase
 {
     public function testConstructor()
