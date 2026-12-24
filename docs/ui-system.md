@@ -1,7 +1,7 @@
 # Hydro2 UI and templating system
 
 This document defines the authoring contract for Hydro2 views and the migration
-path for package UIs. TaxiSite and Zapatch are not migrated by this change.
+path for package UIs.
 
 ## Current migration status
 
@@ -23,13 +23,13 @@ path for package UIs. TaxiSite and Zapatch are not migrated by this change.
   its subject.
 - Browser behavior uses native ES modules and Custom Elements. `RequireScript`
   and `RequireStyle` attributes emit external module and stylesheet URLs.
-
-## PHP view contract
-
 - Shared form, table, and master-detail components are owned by the optional
   Hydro2UI package. Identity, Tidal, Email, and Admin own their feature views
   and contribute Admin pages through Core's `BaseAdminPanelViewPage` contract
   rather than depending on the Admin host.
+
+## PHP view contract
+
 View classes provide only the data a template needs:
 
 ```php
@@ -105,7 +105,7 @@ const tidal = Tidal.Connect(token, publicUrl);
 client module has no dependency on the DOM helper and is not loaded by core
 views.
 
-## TaxiSite and Zapatch migration checklist
+## Remaining package migration checklist
 
 For a future package migration:
 
