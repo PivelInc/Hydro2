@@ -1,0 +1,28 @@
+{
+    "name": "pivel/hydro2-consumer-fixture",
+    "type": "project",
+    "description": "Clean consumer fixture for Hydro2 Core and UI",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../app/Pivel/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "pivel/hydro2": "2.5.0",
+                    "pivel/hydro2-ui": "1.0.0",
+                    "pivel/hydro2-mysql": "1.0.0",
+                    "pivel/hydro2-email": "1.0.0",
+                    "pivel/hydro2-identity": "1.0.0",
+                    "pivel/hydro2-tidal": "1.0.0",
+                    "pivel/hydro2-admin": "1.0.0"
+                }
+            }
+        }
+    ],
+    "require": {
+        "pivel/hydro2": "^2.5",
+        "pivel/hydro2-ui": "^1.0"
+    }
+}

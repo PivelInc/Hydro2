@@ -18,11 +18,11 @@ interfaces. The [release roadmap](./docs/roadmap.md) tracks the remaining
 - Composer 2
 - PHP extension `pdo`
 
-Hydro2Email SMTP and Hydro2Tidal additionally require the `sockets` extension.
-The MySQL and SQLite persistence providers additionally require `pdo_mysql` and
-`pdo_sqlite`, respectively. The MySQL adapter is distributed as the optional
-`Pivel/Hydro2MySql` package; JSON and SQLite persistence remain available from
-Hydro2 core.
+Hydro2Tidal additionally requires the `sockets` extension. SMTP TLS requires
+`openssl`. The MySQL and SQLite persistence providers additionally require
+`pdo_mysql` and `pdo_sqlite`, respectively. The MySQL adapter is distributed
+as the optional `Pivel/Hydro2MySql` package; JSON and SQLite persistence remain
+available from Hydro2 core.
 
 ## Install and run
 
@@ -33,14 +33,21 @@ composer install
 php -S 127.0.0.1:8000 -t web web/router.php
 ```
 
+The repository root is a development project that consumes the Core and
+optional packages through local Composer path repositories. Each distributable
+package has its own Composer metadata alongside its Hydro2 `manifest.json`.
+The clean consumer fixture under
+[examples/composer-consumer](./examples/composer-consumer/README.md) verifies
+that consumers can select packages without the monorepo's autoload mappings.
+
 Open <http://127.0.0.1:8000/>. The built-in PHP server command is for local
 development only. In deployment, point the web server document root at `web/`
 and configure it to route non-file requests to `web/index.php`.
 
-The Composer package version is derived from Git tags. Keep each release tag
-and the semantic version in `app/Pivel/Hydro2/manifest.json` aligned when
-preparing a release; development branches retain the last released package
-version.
+Each package's Composer version is derived from its release tag. Keep each
+release tag and the semantic version in that package's `manifest.json` aligned
+when preparing a release; development branches retain the last released
+package version.
 
 ## Tests
 

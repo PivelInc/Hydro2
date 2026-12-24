@@ -22,12 +22,16 @@ The 2.5.0 foundation already includes:
 - A Tidal lifecycle and status contract, including resilience to invalid
   status-file contents.
 
-The repository is still a monorepo development/source layout. The root
-`composer.json` autoloads all package namespaces directly; package directories
-do not yet have their own Composer metadata. Runtime package discovery scans
-the application directory and configured additional application directories
-for `vendor/package/manifest.json`. It does not yet install or discover
-Composer packages from `vendor/`.
+The repository remains a monorepo development/source layout. Each distributable
+package has its own Composer metadata alongside its Hydro2 manifest. The root
+development project consumes local packages through Composer path repositories
+and does not define broad package namespace mappings. Runtime package discovery
+scans the application directory and configured additional application
+directories for `vendor/package/manifest.json`. It does not yet install or
+discover Composer packages from `vendor/`.
+
+The clean Composer consumer fixture selects Core and Hydro2UI using the package
+metadata, and verifies that other optional package namespaces are not exposed.
 
 Package manifests declare public web paths in `web_files`, but there is not yet
 a package asset bundling or publishing lifecycle. Current CI runs on Ubuntu
@@ -39,6 +43,7 @@ been added to the repository or CI.
 
 ### 1. Define package-level Composer metadata in the monorepo
 
+- **Status: complete.**
 - Add a `composer.json` to each distributable first-party package, with a
   stable Composer name, PHP and extension requirements, PSR-4 autoloading, and
   package dependencies.
