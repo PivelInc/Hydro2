@@ -39,31 +39,28 @@ with PHP 8.3, 8.4, and 8.5, and installs optional database and socket
 extensions in every matrix job. The existing Postman API suite has not yet
 been added to the repository or CI.
 
+The package metadata work and Composer consumer fixture do not establish the
+source-copy installation workflow or distribute package web assets. A wholesale
+repository-internal package source reorganization and automatic asset bundling
+are not 2.5.0 requirements; consider them with the 2.6.0 artifact and deployment
+design.
+
 ## Remaining 2.5.0 goals
 
 ### 1. Define package-level Composer metadata in the monorepo
 
-- **Status: complete.**
-- Add a `composer.json` to each distributable first-party package, with a
-  stable Composer name, PHP and extension requirements, PSR-4 autoloading, and
-  package dependencies.
-- Keep the existing package `manifest.json` for Hydro2-specific registrations
-  such as controllers, services, permissions, Admin nodes, and web assets.
-- Establish one source of truth for install-time dependencies. If requirements
-  remain in both Composer metadata and the Hydro2 manifest, add CI validation
-  that fails when they disagree.
-- Keep the monorepo useful for development. Prefer a development root that
-  consumes local packages through Composer path repositories or an equivalent
-  local mechanism.
-- Ensure the development root's broad autoload configuration cannot hide a
-  missing package-level autoload rule.
-
-**Done when:** every package Composer file validates, and a clean consumer
-fixture resolves and autoloads only the selected local packages through the
-same package metadata intended for future publication.
+- **Status: complete.** Every distributable package has Composer metadata
+  alongside its Hydro2 manifest, with package-specific autoloading,
+  requirements, and dependencies. The development root uses local path
+  repositories without broad package namespace mappings. CI validates each
+  package file, and PHPUnit checks Composer dependencies against manifest
+  dependencies. A clean Core+UI consumer fixture verifies selected-package
+  resolution and autoloading.
 
 ### 2. Prove the 2.5.0 source-copy consumer workflow
 
+- **Status: not started.** The Composer consumer fixture does not exercise the
+  source-copy installation workflow or its manual web-file setup.
 - Document the supported copy-and-reorganize installation shape, including
   package directory placement, minimum Core version, required PHP extensions,
   and which package sets are needed for common features.
@@ -80,6 +77,9 @@ symlinks or undeclared repository-local dependencies.
 
 ### 3. Strengthen package contracts and CI
 
+- **Status: in progress.** Existing tests cover manifest dependency validation
+  and selected package registrations and public asset paths. The Core-only
+  extension-free profile, Windows Tidal coverage, and browser smoke test remain.
 - Add focused tests for package manifests, autoloading, dependency boundaries,
   and registrations for Admin, Email, UI, MySQL, Identity, and Tidal.
 - Test package asset declarations for missing files and incorrect public paths.
@@ -97,6 +97,8 @@ requirements.
 
 ### 4. Add deployed web API integration tests
 
+- **Status: not started.** The Postman collections and deployed API job are not
+  yet in the repository or CI.
 - Locate and export the existing Postman collections into version control
   under `tests/api/`. Organize requests by package or API area and document
   how to run them locally.
@@ -122,6 +124,10 @@ services.
 
 ### 5. Close the 2.5.0 release gate
 
+- **Status: in progress.** Root and package Composer validation, the clean
+  Composer consumer fixture, and the PHPUnit suite have been run locally. The
+  source-copy workflow, full CI matrix, deployed API suite, and release
+  metadata/tag verification remain.
 - Run Composer validation for the root and each package, syntax checks, the
   full test matrix, the source-copy consumer fixture, and the deployed API
   suite.
@@ -142,6 +148,10 @@ flow.
 
 ### Composer distribution
 
+- Keep the monorepo unless a package-focused source layout materially improves
+  artifact generation. Any repository-internal package source reorganization
+  belongs with this 2.6.0 distribution work, not the 2.5.0 source-copy
+  consumer contract.
 - Build immutable, package-level release artifacts from the monorepo and
   publish public first-party packages to Packagist when their source is
   intended to be public.
