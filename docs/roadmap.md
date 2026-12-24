@@ -37,10 +37,10 @@ copies package sources and declared public files into isolated consumer trees,
 and checks Core-only, optional-package, and missing-dependency profiles.
 
 Package manifests declare public web paths in `web_files`, but there is not yet
-a package asset bundling or publishing lifecycle. Current CI runs on Ubuntu
-with PHP 8.3, 8.4, and 8.5, and installs optional database and socket
-extensions in every matrix job. The existing Postman API suite has not yet
-been added to the repository or CI.
+a package asset bundling or publishing lifecycle. CI runs on Ubuntu with PHP
+8.3, 8.4, and 8.5, and includes a targeted Windows PHP 8.4 Tidal job; Ubuntu
+matrix jobs install optional database and socket extensions. The existing
+Postman API suite has not yet been added to the repository or CI.
 
 The source-copy fixture exercises the current manual asset-copy process; it
 does not bundle assets into Composer artifacts or publish them automatically.
@@ -82,8 +82,8 @@ symlinks or undeclared repository-local dependencies.
   Package asset declarations are checked for valid public paths, existing
   source files, and unchanged source-copy destinations. The default
   `composer test` command and CI run all suites. The Core-only extension-free
-  CI matrix is configured; Windows Tidal coverage and the browser smoke test
-  remain.
+  CI matrix is configured. A Windows PHP 8.4 job now runs the Tidal suite;
+  confirm its GitHub Actions result. The browser smoke test remains.
 - Organize PHPUnit tests into separately runnable suites for Core, Admin,
   Email, UI, MySQL, Identity, and Tidal, with shared cross-package and consumer
   tests in an integration suite. Ensure the standard test command and CI run
@@ -96,9 +96,9 @@ symlinks or undeclared repository-local dependencies.
   their declared consumer destinations.
 - Keep the Core-only CI profile free of optional extensions, alongside the
   full-feature profile that explicitly installs its optional extensions.
-- Retain the supported PHP 8.3-8.5 matrix. Add Windows coverage for Tidal's
-  file handling and worker lifecycle, which currently have platform-specific
-  behavior.
+- Retain the supported PHP 8.3-8.5 matrix. A targeted Windows PHP 8.4 job runs
+  Tidal's file-handling and worker-lifecycle suite; confirm a passing GitHub
+  Actions run.
 - Add a browser smoke test for representative rendered pages, checking
   template failures, required CSS/module URLs, and uncaught JavaScript errors.
 

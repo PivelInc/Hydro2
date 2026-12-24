@@ -54,3 +54,15 @@ jobs:
         run: |
           php -r '$optionalExtensions = ["pdo_mysql", "pdo_sqlite", "sockets"]; $loaded = array_filter($optionalExtensions, "extension_loaded"); if ($loaded !== []) { fwrite(STDERR, "Unexpected optional extensions: " . implode(", ", $loaded) . PHP_EOL); exit(1); }'
       - run: php examples/source-copy-consumer/verify.php --profile core-only
+
+  windows-tidal:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: composer test -- --testsuite Tidal
