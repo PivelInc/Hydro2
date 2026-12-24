@@ -4,8 +4,39 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "710e0614721d20f8531becc01d9fc945",
+    "content-hash": "21cc0c60f9de4b70f3aafc315675f01b",
     "packages": [
+        {
+            "name": "pivel/hydro2",
+            "version": "2.5.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2",
+                "reference": "2644465d36d4577fdcb63c48073a14ee45326767"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": "^8.3",
+                "twig/twig": "~3.15"
+            },
+            "suggest": {
+                "ext-pdo_sqlite": "Required when using the SQLite persistence provider."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Hydro2 Core framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "symfony/deprecation-contracts",
             "version": "v3.8.1",
@@ -943,6 +974,179 @@
                 }
             ],
             "time": "2026-12-16T08:54:14+00:00"
+        },
+        {
+            "name": "pivel/hydro2-admin",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2Admin",
+                "reference": "daf74fe25b3e07452916ece53eeae924135cd486"
+            },
+            "require": {
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5",
+                "pivel/hydro2-email": "^1.0",
+                "pivel/hydro2-identity": "^1.0",
+                "pivel/hydro2-ui": "^1.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2Admin\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Hydro2 Admin panel host and framework administration views",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pivel/hydro2-email",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2Email",
+                "reference": "cde4d6a878286eb8109059604f9f0c64af03c908"
+            },
+            "require": {
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5"
+            },
+            "suggest": {
+                "ext-openssl": "Required when using TLS with the SMTP provider."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2Email\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Hydro2 email messages, rendering, and outbound providers",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pivel/hydro2-identity",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2Identity",
+                "reference": "e2dec6465534379f7c3487b126221895bf506491"
+            },
+            "require": {
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5",
+                "pivel/hydro2-email": "^1.0",
+                "pivel/hydro2-ui": "^1.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2Identity\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Hydro2 user, role, session, and account management",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pivel/hydro2-mysql",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2MySql",
+                "reference": "c218f179613873573b257d4028cbc08af9001c22"
+            },
+            "require": {
+                "ext-pdo_mysql": "*",
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2MySql\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Optional MySQL persistence provider for Hydro2",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pivel/hydro2-tidal",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2Tidal",
+                "reference": "12a892aefccd6df445678262f3ce1ccb146b62d7"
+            },
+            "require": {
+                "ext-sockets": "*",
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5",
+                "pivel/hydro2-identity": "^1.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2Tidal\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Optional Hydro2 Tidal realtime service",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pivel/hydro2-ui",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "app/Pivel/Hydro2UI",
+                "reference": "786462765af8e04125fef68605011de57a6806c5"
+            },
+            "require": {
+                "php": "^8.3",
+                "pivel/hydro2": "^2.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Pivel\\Hydro2UI\\": ""
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Reusable Hydro2 view components and browser assets",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "sebastian/cli-parser",
@@ -1985,10 +2189,7 @@
     "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {
-        "php": "^8.3",
-        "ext-pdo": "*"
-    },
+    "platform": {},
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
 }

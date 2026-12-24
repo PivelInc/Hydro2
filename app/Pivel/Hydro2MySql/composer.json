@@ -1,0 +1,16 @@
+{
+    "name": "pivel/hydro2-mysql",
+    "type": "library",
+    "description": "Optional MySQL persistence provider for Hydro2",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-pdo_mysql": "*",
+        "pivel/hydro2": "^2.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pivel\\Hydro2MySql\\": ""
+        }
+    }
+}

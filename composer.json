@@ -1,31 +1,37 @@
 {
-    "name": "pivel/hydro2",
-    "type": "library",
-    "description": "Hydro2 Core framework",
+    "name": "pivel/hydro2-monorepo",
+    "type": "project",
+    "description": "Hydro2 monorepo development workspace",
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "app/Pivel/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "pivel/hydro2": "2.5.0",
+                    "pivel/hydro2-ui": "1.0.0",
+                    "pivel/hydro2-mysql": "1.0.0",
+                    "pivel/hydro2-email": "1.0.0",
+                    "pivel/hydro2-identity": "1.0.0",
+                    "pivel/hydro2-tidal": "1.0.0",
+                    "pivel/hydro2-admin": "1.0.0"
+                }
+            }
+        }
+    ],
     "require": {
-        "php": "^8.3",
-        "ext-pdo": "*",
-        "twig/twig": "~3.15"
+        "pivel/hydro2": "^2.5"
     },
     "require-dev": {
+        "pivel/hydro2-ui": "^1.0",
+        "pivel/hydro2-mysql": "^1.0",
+        "pivel/hydro2-email": "^1.0",
+        "pivel/hydro2-identity": "^1.0",
+        "pivel/hydro2-tidal": "^1.0",
+        "pivel/hydro2-admin": "^1.0",
         "phpunit/phpunit": "^12.5"
-    },
-    "suggest": {
-        "ext-sockets": "Required by the optional Hydro2Email SMTP and Hydro2Tidal packages.",
-        "ext-pdo_mysql": "Required when installing the optional Hydro2MySql package.",
-        "ext-pdo_sqlite": "Required when using the SQLite persistence provider."
-    },
-    "autoload": {
-        "psr-4": {
-            "Pivel\\Hydro2\\": "app/Pivel/Hydro2/",
-            "Pivel\\Hydro2MySql\\": "app/Pivel/Hydro2MySql/",
-            "Pivel\\Hydro2UI\\": "app/Pivel/Hydro2UI/",
-            "Pivel\\Hydro2Email\\": "app/Pivel/Hydro2Email/",
-            "Pivel\\Hydro2Identity\\": "app/Pivel/Hydro2Identity/",
-            "Pivel\\Hydro2Tidal\\": "app/Pivel/Hydro2Tidal/",
-            "Pivel\\Hydro2Admin\\": "app/Pivel/Hydro2Admin/"
-        }
     },
     "scripts": {
         "test": "phpunit --configuration phpunit.xml"
