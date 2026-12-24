@@ -34,3 +34,23 @@ jobs:
       - run: php examples/composer-consumer/verify.php
       - run: find app tests web -type f -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: composer test
+
+  core-only:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo, :pdo_mysql, :pdo_sqlite, :sockets
+          coverage: none
+      - run: composer validate --working-dir=examples/source-copy-consumer --no-check-publish --no-interaction
+      - run: composer install --working-dir=examples/source-copy-consumer --prefer-dist --no-progress --no-interaction
+      - name: Verify optional extensions are absent
+        run: |
+          php -r '$optionalExtensions = ["pdo_mysql", "pdo_sqlite", "sockets"]; $loaded = array_filter($optionalExtensions, "extension_loaded"); if ($loaded !== []) { fwrite(STDERR, "Unexpected optional extensions: " . implode(", ", $loaded) . PHP_EOL); exit(1); }'
+      - run: php examples/source-copy-consumer/verify.php --profile core-only

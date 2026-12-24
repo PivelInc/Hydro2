@@ -76,8 +76,9 @@ symlinks or undeclared repository-local dependencies.
 
 - **Status: in progress.** Existing tests cover manifest dependency validation,
   selected registrations, and the source-copy fixture's declared public paths.
-  Per-package suite organization and coverage, the Core-only extension-free CI
-  profile, Windows Tidal coverage, and the browser smoke test remain.
+  The Core-only extension-free CI matrix is configured; per-package suite
+  organization and coverage, Windows Tidal coverage, and the browser smoke
+  test remain.
 - Organize PHPUnit tests into separately runnable suites for Core, Admin,
   Email, UI, MySQL, Identity, and Tidal, with shared cross-package and consumer
   tests in an integration suite. Ensure the standard test command and CI run
@@ -86,8 +87,8 @@ symlinks or undeclared repository-local dependencies.
   manifest registrations and dependencies, and package-specific contracts
   such as persistence providers or worker lifecycle where applicable.
 - Test package asset declarations for missing files and incorrect public paths.
-- Add a Core-only CI profile without optional extensions, alongside feature
-  profiles that explicitly install the extensions they need.
+- Keep the Core-only CI profile free of optional extensions, alongside the
+  full-feature profile that explicitly installs its optional extensions.
 - Retain the supported PHP 8.3-8.5 matrix. Add Windows coverage for Tidal's
   file handling and worker lifecycle, which currently have platform-specific
   behavior.
