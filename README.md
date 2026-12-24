@@ -60,6 +60,15 @@ composer test
 
 Continuous integration runs the suite on PHP 8.3, 8.4, and 8.5.
 
+The [source-copy consumer fixture](./examples/source-copy-consumer/README.md)
+documents and verifies manual package and web-file copying without the
+monorepo's package autoloader. From the repository root, run it with:
+
+```sh
+composer install --working-dir=examples/source-copy-consumer --prefer-dist --no-interaction
+php examples/source-copy-consumer/verify.php
+```
+
 ## Minimal reference app
 
 The [minimal reference app](./examples/minimal-app) demonstrates an application

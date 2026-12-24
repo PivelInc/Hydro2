@@ -32,6 +32,9 @@ discover Composer packages from `vendor/`.
 
 The clean Composer consumer fixture selects Core and Hydro2UI using the package
 metadata, and verifies that other optional package namespaces are not exposed.
+The source-copy consumer fixture separately installs only external dependencies,
+copies package sources and declared public files into isolated consumer trees,
+and checks Core-only, optional-package, and missing-dependency profiles.
 
 Package manifests declare public web paths in `web_files`, but there is not yet
 a package asset bundling or publishing lifecycle. Current CI runs on Ubuntu
@@ -39,11 +42,11 @@ with PHP 8.3, 8.4, and 8.5, and installs optional database and socket
 extensions in every matrix job. The existing Postman API suite has not yet
 been added to the repository or CI.
 
-The package metadata work and Composer consumer fixture do not establish the
-source-copy installation workflow or distribute package web assets. A wholesale
-repository-internal package source reorganization and automatic asset bundling
-are not 2.5.0 requirements; consider them with the 2.6.0 artifact and deployment
-design.
+The source-copy fixture exercises the current manual asset-copy process; it
+does not bundle assets into Composer artifacts or publish them automatically.
+A wholesale repository-internal package source reorganization and automatic
+asset bundling are not 2.5.0 requirements; consider them with the 2.6.0 artifact
+and deployment design.
 
 ## Remaining 2.5.0 goals
 
@@ -59,17 +62,11 @@ design.
 
 ### 2. Prove the 2.5.0 source-copy consumer workflow
 
-- **Status: not started.** The Composer consumer fixture does not exercise the
-  source-copy installation workflow or its manual web-file setup.
-- Document the supported copy-and-reorganize installation shape, including
-  package directory placement, minimum Core version, required PHP extensions,
-  and which package sets are needed for common features.
-- Document how the consumer makes package-declared web files available under
-  the public web root using the current manual process.
-- Add a clean fixture or integration test that follows those instructions
-  without relying on the monorepo root's package autoload mappings.
-- Test Core-only startup and representative optional package combinations,
-  including unavailable or omitted packages.
+- **Status: complete.** The source-copy guide defines the package layout,
+  minimum versions, extensions, common package sets, and manual public-file
+  copying. CI runs an isolated fixture that stages package sources and assets
+  without the monorepo autoloader, then verifies Core-only, UI, Admin/Identity,
+  MySQL, Tidal, and missing-dependency profiles.
 
 **Done when:** a third-party consumer can follow the documented procedure from
 a clean source archive and run the reference application without hidden
@@ -77,9 +74,10 @@ symlinks or undeclared repository-local dependencies.
 
 ### 3. Strengthen package contracts and CI
 
-- **Status: in progress.** Existing tests cover manifest dependency validation
-  and selected package registrations and public asset paths. The Core-only
-  extension-free profile, Windows Tidal coverage, and browser smoke test remain.
+- **Status: in progress.** Existing tests cover manifest dependency validation,
+  selected registrations, and the source-copy fixture's declared public paths.
+  The Core-only extension-free CI profile, Windows Tidal coverage, and browser
+  smoke test remain.
 - Add focused tests for package manifests, autoloading, dependency boundaries,
   and registrations for Admin, Email, UI, MySQL, Identity, and Tidal.
 - Test package asset declarations for missing files and incorrect public paths.
@@ -125,9 +123,9 @@ services.
 ### 5. Close the 2.5.0 release gate
 
 - **Status: in progress.** Root and package Composer validation, the clean
-  Composer consumer fixture, and the PHPUnit suite have been run locally. The
-  source-copy workflow, full CI matrix, deployed API suite, and release
-  metadata/tag verification remain.
+  Composer consumer fixtures, and the PHPUnit suite have been run locally. The
+  full CI matrix, deployed API suite, and release metadata/tag verification
+  remain.
 - Run Composer validation for the root and each package, syntax checks, the
   full test matrix, the source-copy consumer fixture, and the deployed API
   suite.
