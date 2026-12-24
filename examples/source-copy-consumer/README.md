@@ -46,6 +46,8 @@ Common package sets:
 | Tidal | Core, UI, Email, Identity, Tidal | `sockets`; `openssl` for SMTP TLS |
 
 The fixture tests Core-only startup, representative optional package sets,
-missing package dependencies, and manual public-file copying. Automatic asset
-publishing and Composer package installation are future work, not part of this
-workflow.
+missing package dependencies, and manual public-file copying. It verifies that
+each available package's declared public file exists in the source tree and is
+copied unchanged to the same relative path in the consumer's public directory.
+Automatic asset publishing and Composer package installation are future work,
+not part of this workflow.

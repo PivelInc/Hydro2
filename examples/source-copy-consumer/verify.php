@@ -165,6 +165,7 @@ function runProfile(string $name): void
                 throw new RuntimeException("Profile {$name} did not report unavailable package {$package}.");
             }
         }
+        verifyPackageWebFiles($manifest, $repositoryRoot, $publicDirectory);
 
         $classByPackage = [
             'Hydro2' => Hydro2::class,
@@ -248,6 +249,37 @@ function copyPackageWebFiles(string $repositoryRoot, string $packageDirectory, s
         createDirectory(dirname($destination));
         if (!copy($source, $destination)) {
             throw new RuntimeException("Unable to copy public file {$webFile}.");
+        }
+    }
+}
+
+function verifyPackageWebFiles(array $packages, string $repositoryRoot, string $publicDirectory): void
+{
+    foreach ($packages as $vendorPackages) {
+        foreach ($vendorPackages as $package) {
+            foreach ($package['web_files'] ?? [] as $webFile) {
+                $relativePath = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $webFile);
+                $source = $repositoryRoot
+                    . DIRECTORY_SEPARATOR . 'web'
+                    . DIRECTORY_SEPARATOR . $relativePath;
+                $destination = $publicDirectory
+                    . DIRECTORY_SEPARATOR . $relativePath;
+
+                if (!is_file($source) || !is_file($destination)) {
+                    throw new RuntimeException(
+                        "Profile is missing declared public file {$package['vendor']}/{$package['name']}: {$webFile}.",
+                    );
+                }
+
+                $sourceHash = hash_file('sha256', $source);
+                $destinationHash = hash_file('sha256', $destination);
+                if ($sourceHash === false || $destinationHash === false) {
+                    throw new RuntimeException("Unable to verify copied public file {$webFile}.");
+                }
+                if (!hash_equals($sourceHash, $destinationHash)) {
+                    throw new RuntimeException("Copied public file does not match its source: {$webFile}.");
+                }
+            }
         }
     }
 }

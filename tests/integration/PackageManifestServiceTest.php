@@ -208,7 +208,7 @@ class PackageManifestServiceTest extends TestCase
         }
     }
 
-    public function testExtractedFeaturePackagesDeclareAcyclicDependenciesAndOwnAssets(): void
+    public function testExtractedFeaturePackagesDeclareAcyclicDependencies(): void
     {
         $app = Hydro2::CreateHydro2App();
         $packages = (new PackageManifestService($app))->GetPackageManifest();
@@ -226,13 +226,6 @@ class PackageManifestServiceTest extends TestCase
             ['Pivel\\Hydro2\\Controllers\\FallbackController'],
             $packages['Pivel']['Hydro2']['controllers'],
         );
-
-        $webDirectory = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'web';
-        foreach ($packages['Pivel'] as $package) {
-            foreach ($package['web_files'] ?? [] as $webFile) {
-                $this->assertFileExists($webDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $webFile));
-            }
-        }
     }
 
     private function manifest(string $vendor, string $name, string $version, array $dependencies = []): array
