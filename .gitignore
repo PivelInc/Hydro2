@@ -1,5 +1,6 @@
 *.code-workspace
 /vendor/
+/examples/composer-consumer/vendor/
 /tests/browser/node_modules/
 /tests/browser/test-results/
 /tests/browser/playwright-report/

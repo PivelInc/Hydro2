@@ -3,8 +3,8 @@
 This roadmap covers Hydro2 Core and its first-party packages only. TaxiSite and
 Zapatch migrations are out of scope.
 
-It distinguishes the remaining 2.5.0 foundation work from proposed 2.6.0
-distribution and deployment work. The version labels are planning targets;
+It records the 2.5.0 pre-tag readiness status and proposed 2.6.0 distribution
+and deployment work. The version labels are planning targets;
 release tags and published artifacts must still be verified independently.
 
 ## Current baseline
@@ -41,7 +41,8 @@ a package asset bundling or publishing lifecycle. CI runs on Ubuntu with PHP
 8.3, 8.4, and 8.5, and includes a targeted Windows PHP 8.4 Tidal job; Ubuntu
 matrix jobs install optional database and socket extensions. The existing
 Postman API collections are organized by package and have a disposable local
-runner and dedicated CI job; the first API CI run is pending.
+runner and dedicated CI job. The latest local API run passed all 113
+assertions, and the GitHub Actions API job has passed.
 
 The source-copy fixture exercises the current manual asset-copy process; it
 does not bundle assets into Composer artifacts or publish them automatically.
@@ -75,63 +76,34 @@ symlinks or undeclared repository-local dependencies.
 
 ### 3. Strengthen package contracts and CI
 
-- **Status: in progress.** PHPUnit now has separately runnable Core, Admin,
-  Email, Identity, MySQL, Tidal, UI, and Integration suites. Focused coverage
+- **Status: complete.** PHPUnit has separately runnable Core, Admin, Email,
+  Identity, MySQL, Tidal, UI, and Integration suites. Focused coverage
   exercises Admin access control, Email message/provider behavior, MySQL
-  connection error mapping, and UI form rendering; existing Core, Identity,
-  Tidal, and integration coverage remains in its package-appropriate suite.
-  Package asset declarations are checked for valid public paths, existing
-  source files, and unchanged source-copy destinations. The default
-  `composer test` command and CI run all suites. The Core-only extension-free
-  CI matrix is configured, and the Windows PHP 8.4 Tidal job passed on GitHub
-  Actions. The Playwright browser smoke test and its focused CI job also passed
-  on GitHub Actions.
-- Organize PHPUnit tests into separately runnable suites for Core, Admin,
-  Email, UI, MySQL, Identity, and Tidal, with shared cross-package and consumer
-  tests in an integration suite. Ensure the standard test command and CI run
-  every suite.
-- Ensure each package has suitable focused coverage for its public behavior,
-  manifest registrations and dependencies, and package-specific contracts
-  such as persistence providers or worker lifecycle where applicable.
-- **Complete.** Verify package asset declarations use valid public paths,
-  resolve to files within the repository web root, and are copied unchanged to
-  their declared consumer destinations.
-- Keep the Core-only CI profile free of optional extensions, alongside the
-  full-feature profile that explicitly installs its optional extensions.
-- **Complete.** Retain the supported PHP 8.3-8.5 matrix and run Tidal's
-  file-handling and worker-lifecycle suite on Windows PHP 8.4; GitHub Actions
-  passed.
-- **Complete.** A Playwright Chromium smoke test and focused PHP 8.4 CI job
-  check reference-page rendering, required CSS/module responses, and uncaught
-  browser errors; GitHub Actions passed.
+  connection error mapping, and UI form rendering. Package asset declarations
+  are checked for valid public paths, existing source files, and unchanged
+  source-copy destinations. The default `composer test` command runs all
+  suites; the local run passed 152 tests and 918 assertions.
+- CI covers the PHP 8.3-8.5 full-feature matrix and a Core-only matrix without
+  optional extensions. The Windows PHP 8.4 Tidal job and Playwright Chromium
+  browser smoke job have passed on GitHub Actions.
 
 **Done when:** CI demonstrates both that Core runs without optional packages
 and that each supported package combination works with its declared
-requirements.
+requirements. The maintainer has confirmed the GitHub Actions jobs passed.
 
 ### 4. Add deployed web API integration tests
 
-- **Status: in progress.** The legacy export has been reconciled into
-  package-focused Postman v2.1 collections for Identity, Admin, and Tidal.
-  A Newman runner starts a temporary app, creates its test admin through the
-  CLI route, and removes its generated data. All three local collections pass
-  with 108 assertions; CI and sanitized-summary upload are configured, with
-  the first GitHub Actions run pending.
-- Keep only sanitized package collections in version control. Use variables
-  such as `{{baseUrl}}`; generate credentials in the temporary runner rather
-  than relying on CI secrets or developer state.
-- Pin the Postman-compatible runner and lock its dependencies for reproducible
-  local and CI runs.
-- Run the API suite in CI against a disposable Hydro2 instance, wait for its
-  health check, seed test data through `CreateAdminUser`, collect a sanitized
-  report, and tear down the instance and its data.
-- Exercise each package's externally visible contract. For packages without
-  HTTP endpoints, cover their behavior through a consumer API or rendered
-  page; for example, test Hydro2UI through HTML/assets and Hydro2MySql through
-  a test application using the MySQL provider.
-- Keep API tests complementary to PHPUnit. Use PHPUnit for focused unit and
-  provider tests; use the deployed API suite for routing, dependency
-  registration, persistence, permissions, and package integration.
+- **Status: complete.** The sanitized Postman v2.1 collections cover Identity,
+  Admin, and Tidal. The Newman runner starts a temporary app, creates its test
+  admin through the CLI route, and removes generated data. All three local
+  collections passed with 113 assertions and no failures; the GitHub Actions
+  API job also passed and uploads only its sanitized summary.
+- The runner and lockfile are pinned. Tests use generated `.invalid` test
+  credentials and do not depend on developer accounts or external services.
+- PHPUnit covers focused unit and provider behavior; the deployed API suite
+  covers routing, dependency registration, persistence, permissions, and
+  package integration. Browser smoke and source-copy profiles exercise the
+  UI assets and package combinations.
 
 **Done when:** a clean CI run can deploy the intended package profile and run
 the checked-in API suite without developer-local state, credentials, or
@@ -139,22 +111,24 @@ services.
 
 ### 5. Close the 2.5.0 release gate
 
-- **Status: in progress.** Root and package Composer validation, the clean
-  Composer consumer fixtures, and the PHPUnit suite have been run locally. The
-  full CI matrix, first API CI run, and release metadata/tag verification
-  remain.
-- Run Composer validation for the root and each package, syntax checks, the
-  full test matrix and source-copy consumer fixture, and confirm the deployed
-  API job passes.
-- Verify dependency minimums, Core version metadata, release notes, and the
-  release tag are aligned.
-- Record the exact supported installation and upgrade procedure; do not imply
-  that Composer package installation or automatic asset publishing is already
-  supported.
+- **Status: pre-tag release gate complete; release publication remains
+  pending.** Local validation passed for the root, all seven package Composer
+  files, and both consumer fixtures. The full PHPUnit run passed 152 tests and
+  918 assertions; PHP lint passed for 202 files; all six source-copy profiles
+  passed; and the API collections passed 113 assertions. The maintainer has
+  confirmed the GitHub Actions CI matrix, browser smoke, and API jobs passed.
+- Composer metadata tests verify that Core 2.5.0 and the optional package
+  1.0.0 versions and dependency minimums agree with their manifests. Release
+  notes and the manual source-copy upgrade procedure are documented.
+- Local and remote tags currently stop at `v2.2.0`; no target 2.5.0 Core or
+  1.0.0 optional-package tags were found or created. Release tags and artifacts
+  remain intentionally uncreated. The per-package release-tag naming policy
+  is still an open decision and must be settled before publication.
 
 **Done when:** the 2.5.0 source layout and its consumer contract are repeatable
 and validated, without requiring a package registry or an in-application
-installer.
+installer. This pre-tag gate is complete; tagging and publication are separate
+release operations.
 
 ## Proposed 2.6.0 concepts
 

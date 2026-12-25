@@ -11,8 +11,9 @@ templates, component composition, and client-side conventions.
 The [API reference](./docs/api.md) documents the core PHP entry points and
 interfaces, while the [package HTTP endpoint reference](./docs/api-endpoints.md)
 lists endpoints by package. The [release roadmap](./docs/roadmap.md) tracks the
-remaining 2.5.0 foundation work and proposed 2.6.0 distribution and deployment
-concepts.
+2.5.0 readiness gate and proposed 2.6.0 distribution and deployment concepts.
+See the [2.5.0 release notes](./docs/release-notes-2.5.0.md) for the package
+set, compatibility notes, and supported installation model.
 
 ## Requirements
 

@@ -45,6 +45,45 @@ Common package sets:
 | MySQL persistence | `Hydro2`, `Hydro2MySql` | `pdo_mysql` |
 | Tidal | Core, UI, Email, Identity, Tidal | `sockets`; `openssl` for SMTP TLS |
 
+## Upgrade an existing source-copy installation
+
+Hydro2 2.5.0 separates Core from optional packages. Copying only the new Core
+does not retain features that now belong to Hydro2UI, Hydro2Email,
+Hydro2Identity, Hydro2Admin, Hydro2MySql, or Hydro2Tidal. Review the
+[2.5.0 release notes](../../docs/release-notes-2.5.0.md), inventory the
+features your application uses, and include every selected package's declared
+dependencies.
+
+1. Schedule a maintenance window. Back up the full application directory,
+   database or other persistent stores, public web root, and the consumer's
+   `composer.json` and `composer.lock`. Keep the currently deployed package
+   sources and public files available for rollback.
+2. Obtain a consistent set of sources: Core 2.5.0 and the 1.0.0 versions of
+   the optional packages you select. Check each package's `manifest.json`
+   dependencies and PHP extension requirements; do not mix release sources
+   with development snapshots.
+3. Replace only the selected Hydro2 package source directories under
+   `app/Pivel/`. Preserve application-owned source, configuration, and runtime
+   data. Do not install the Hydro2 Composer package names for this workflow.
+4. Keep external dependencies, including Twig (`~3.15`), declared in the
+   consumer's Composer project. If release requirements add or change an
+   external dependency, update the consumer's `composer.json` and lock file
+   deliberately before running `composer install` from the consumer project
+   directory.
+5. For every selected package, copy its declared `web_files` from the matching
+   source tree's `web/` directory to the same relative paths under the public
+   web root. Review obsolete files manually; do not remove files simply because
+   they are absent from one package's current declaration.
+6. Verify the deployed application and the features you selected, including
+   their routes and browser assets. If the upgrade fails, restore the saved
+   package sources and public files; restore persistent data from backup if it
+   was changed.
+
+Hydro2 2.5.0 does not run database migrations during this procedure. Review
+application-specific schema or data changes separately before the upgrade.
+This manual workflow does not provide an automated, atomic deployment or
+rollback mechanism.
+
 The fixture tests Core-only startup, representative optional package sets,
 missing package dependencies, and manual public-file copying. It verifies that
 each available package's declared public file exists in the source tree and is
