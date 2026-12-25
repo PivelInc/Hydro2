@@ -1,0 +1,3240 @@
+{
+  "info": {
+    "name": "Hydro2 Test Sequence",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Ensure logout",
+      "item": [
+        {
+          "name": "Logout (View)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 302 and direct to /login\", function() {\r",
+                  "    pm.response.to.have.status(302);\r",
+                  "    pm.response.to.have.header(\"Location\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Location header is present and set correctly\", function () {\r",
+                  "    pm.response.to.have.header(\"Content-Type\");\r",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.equal(\"/login\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Cookie sridkey should not be set\", function () {\r",
+                  "    pm.expect(pm.cookies.has(\"sridkey\")).to.equal(false);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Non-authenticated tests",
+      "item": [
+        {
+          "name": "Persistence Profiles API",
+          "item": [
+            {
+              "name": "Get Profiles",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/profiles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "profiles"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Providers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/providers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "providers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Validate Host",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/validatehost",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "validatehost"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Validate User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/validateuser",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "validateuser"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Save Configuration",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/profiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "profiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "primary"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Outbound Email Profiles API",
+          "item": [
+            {
+              "name": "Get All",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Providers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofileproviders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofileproviders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get One by Key",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "noreply"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "noreply"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Test",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key/test",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key",
+                    "test"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "noreply"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status not found\", function(){\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "noreply"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Identity API Copy",
+          "item": [
+            {
+              "name": "User",
+              "item": [
+                {
+                  "name": "Get All",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get One by Random ID",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "fake"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Create",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": []
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": []
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "fake"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Send Password Reset",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status internal server error\", function(){\r",
+                          "    pm.response.to.have.status(500);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": [
+                        {
+                          "key": "email",
+                          "value": "{{adminEmail}}",
+                          "type": "text"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/sendpasswordreset",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "sendpasswordreset"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Delete",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": []
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "fake"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "UserRole",
+              "item": [
+                {
+                  "name": "Get All",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get One by ID",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Create",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "",
+                        "value": "",
+                        "type": "text"
+                      },
+                      {
+                        "warning": "This is a duplicate header and will be overridden by the Content-Type header generated by Postman.",
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": ""
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "",
+                        "value": "",
+                        "type": "text"
+                      },
+                      {
+                        "warning": "This is a duplicate header and will be overridden by the Content-Type header generated by Postman.",
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": ""
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get Avail Permissions",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/permissions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "permissions"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Delete",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status not found\", function(){\r",
+                          "    pm.response.to.have.status(404);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Setup and Login",
+      "item": [
+        {
+          "name": "Base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 200\", function() {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (View)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 200 and a body\", function() {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.response.to.have.body();\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fail Login Without Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 400\", function() {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response should be JSON\", function () {\r",
+                  "    pm.response.to.have.jsonBody();\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Authentication should have validation error because email not provided\", function () {\r",
+                  "    var response = JSON.parse(responseBody);\r",
+                  "    pm.expect(response[\"code\"]).to.equal(\"session-0001\");\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fail Login Without Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 400\", function() {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response should be JSON\", function () {\r",
+                  "    pm.response.to.have.jsonBody();\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Authentication should have validation error because password not provided\", function () {\r",
+                  "    var response = JSON.parse(responseBody);\r",
+                  "    pm.expect(response[\"code\"]).to.equal(\"session-0002\");\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fail Login With Wrong Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 400\", function() {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response should be JSON\", function () {\r",
+                  "    pm.response.to.have.jsonBody();\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Authentication should have validation error because email not found\", function () {\r",
+                  "    var response = JSON.parse(responseBody);\r",
+                  "    pm.expect(response[\"code\"]).to.equal(\"session-0003\");\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "not-a-user@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "deliberately-invalid-test-password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fail Login With Wrong Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 400\", function() {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response should be JSON\", function () {\r",
+                  "    pm.response.to.have.jsonBody();\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Authentication should have validation error because wrong password\", function () {\r",
+                  "    var response = JSON.parse(responseBody);\r",
+                  "    pm.expect(response[\"code\"]).to.equal(\"session-0007\");\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "deliberately-invalid-test-password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response should have status 200\", function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nvar schema = {\r\n    \"type\": \"object\",\r\n    \"properties\": {\r\n        \"authenticated\": {\"type\": \"boolean\"},\r\n        \"challenge_required\": {\"type\": \"boolean\"},\r\n        \"password_change_required\": {\"type\": \"boolean\"},\r\n        \"tidal_token\": { \"type\": [\"string\", \"null\"] },\r\n    }\r\n};\r\n\r\npm.test('Schema is valid', function () {\r\n    pm.response.to.have.jsonSchema(schema);\r\n});\r\n\r\npm.test(\"Authentication should be successful\", function () {\r\n    var response = JSON.parse(responseBody);\r\n    pm.expect(response[\"authenticated\"]).to.equal(true);\r\n});\r\n\r\npm.test(\"Cookie sridkey should be set\", function () {\r\n    pm.expect(pm.cookies.has(\"sridkey\")).to.equal(true);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Already logged in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 200\", function() {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var schema = {\r",
+                  "    \"type\": \"object\",\r",
+                  "    \"properties\": {\r",
+                  "        \"authenticated\": {\"type\": \"boolean\"},\r",
+                  "        \"challenge_required\": {\"type\": \"boolean\"},\r",
+                  "        \"password_change_required\": {\"type\": \"boolean\"},\r",
+                  "    }\r",
+                  "};\r",
+                  "\r",
+                  "pm.test('Schema is valid', function () {\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Authentication should be successful\", function () {\r",
+                  "    var response = JSON.parse(responseBody);\r",
+                  "    pm.expect(response[\"authenticated\"]).to.equal(true);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authenticated tests",
+      "item": [
+        {
+          "name": "Persistence Profiles API",
+          "item": [
+            {
+              "name": "Get Profiles",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"array\",\r",
+                      "    \"items\": {\r",
+                      "        \"type\": \"object\",\r",
+                      "        \"properties\": {\r",
+                      "            \"key\": {\"type\": \"string\"},\r",
+                      "            \"persistenceProviderClass\": {\"type\": \"string\"},\r",
+                      "            \"hostOrPath\": {\"type\": \"string\"},\r",
+                      "            \"username\": {\"type\": [\"string\", \"null\"]},\r",
+                      "            \"databaseSchema\": {\"type\": [\"string\", \"null\"]}\r",
+                      "        }\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test('Schema is valid', function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "driver",
+                      "value": "mysql",
+                      "type": "text",
+                      "disabled": true
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/profiles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "profiles"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort_by",
+                      "value": "key",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort_dir",
+                      "value": "desc",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "offset",
+                      "value": "4",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Providers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"array\",\r",
+                      "    \"items\": {\r",
+                      "        \"type\": \"string\"\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test(\"Schema is valid\", function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "driver",
+                      "value": "mysql",
+                      "type": "text",
+                      "disabled": true
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/providers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "providers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Fail Validate Fake Provider",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response should have status 400\", function() {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response should be JSON\", function () {\r\n    pm.response.to.have.jsonBody();\r\n})\r\n\r\npm.test(\"JSON should have correct properties\", function () {\r\n    var response = JSON.parse(responseBody);\r\n    pm.expect(response[\"code\"]).to.equal(\"persistprofiles-0003\");\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "provider",
+                      "value": "fake",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/validatehost",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "validatehost"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Validate Host",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r\n    pm.response.to.have.status(204);\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "provider",
+                      "value": "Pivel\\Hydro2\\Services\\Entity\\SqlitePersistenceProvider",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/validatehost",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "validatehost"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Validate User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nvar schema = {\r\n    \"type\": \"object\",\r\n    \"properties\": {\r\n        \"cancreatedb\": {\"type\": \"boolean\"},\r\n        \"availabledatabaseschemas\": {\r\n            \"type\": \"array\",\r\n            \"items\": {\r\n                \"type\": \"string\"\r\n            }\r\n        }\r\n    }\r\n};\r\n\r\npm.test('Schema is valid', function () {\r\n    pm.response.to.have.jsonSchema(schema);\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "provider",
+                      "value": "Pivel\\Hydro2\\Services\\Entity\\SqlitePersistenceProvider",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "hydro2-api-test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "not-a-real-password",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/validateuser",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "validateuser"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Configure Profile",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r\n    pm.response.to.have.status(204);\r\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "provider",
+                      "value": "Pivel\\Hydro2\\Services\\Entity\\SqlitePersistenceProvider",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "hydro2-api-test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "not-a-real-password",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/profiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "profiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Profiles and check new",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"array\",\r",
+                      "    \"items\": {\r",
+                      "        \"type\": \"object\",\r",
+                      "        \"properties\": {\r",
+                      "            \"key\": {\"type\": \"string\"},\r",
+                      "            \"persistenceProviderClass\": {\"type\": \"string\"},\r",
+                      "            \"hostOrPath\": {\"type\": \"string\"},\r",
+                      "            \"username\": {\"type\": [\"string\", \"null\"]},\r",
+                      "            \"databaseSchema\": {\"type\": [\"string\", \"null\"]}\r",
+                      "        }\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test('Schema is valid', function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"New profile exists\", function () {\r",
+                      "    var response = JSON.parse(responseBody);\r",
+                      "    pm.expect(response.find(p => p[\"key\"] == \"test\")).to.be.a('object');\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "driver",
+                      "value": "mysql",
+                      "type": "text",
+                      "disabled": true
+                    },
+                    {
+                      "key": "host",
+                      "value": "db.example.invalid",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/persistence/profiles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "persistence",
+                    "profiles"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort_by",
+                      "value": "key",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort_dir",
+                      "value": "desc",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "offset",
+                      "value": "4",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Outbound Email Profiles API",
+          "item": [
+            {
+              "name": "Get All",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"array\",\r",
+                      "    \"items\": {\r",
+                      "        \"type\": \"object\",\r",
+                      "        \"properties\": {\r",
+                      "            \"key\": {\"type\": \"string\"},\r",
+                      "            \"label\": {\"type\": \"string\"},\r",
+                      "            \"type\": {\"type\": \"string\"},\r",
+                      "            \"sender\": {\r",
+                      "                \"type\": \"object\",\r",
+                      "                \"properties\": {\r",
+                      "                    \"Address\": {\"type\": \"string\"},\r",
+                      "                    \"Name\": {\"type\": \"string\"},\r",
+                      "                }\r",
+                      "            },\r",
+                      "            \"require_auth\": {\"type\": \"boolean\"},\r",
+                      "            \"username\": {\"type\": \"string\"},\r",
+                      "            \"host\": {\"type\": \"string\"},\r",
+                      "            \"port\": {\"type\": \"integer\"},\r",
+                      "            \"secure\":  {\"type\": \"string\"},\r",
+                      "        }\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test('Schema is valid', function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Providers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"array\",\r",
+                      "    \"items\": {\r",
+                      "        \"type\": \"string\"\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test('Schema is valid', function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofileproviders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofileproviders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r",
+                      "    pm.response.to.have.status(204);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "key",
+                      "value": "test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "label",
+                      "value": "Test Email Profile",
+                      "type": "text"
+                    },
+                    {
+                      "key": "type",
+                      "value": "smtp",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sender_address",
+                      "value": "hydro2-api-test@example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sender_name",
+                      "value": "Hydro2 API Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "require_auth",
+                      "value": "true",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "hydro2-api-test@example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "not-a-real-password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "smtp.example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "port",
+                      "value": "587",
+                      "type": "text"
+                    },
+                    {
+                      "key": "secure",
+                      "value": "TLS_REQUIRE",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get One by Key",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "var schema = {\r",
+                      "    \"type\": \"object\",\r",
+                      "    \"properties\": {\r",
+                      "        \"key\": {\"type\": \"string\"},\r",
+                      "        \"label\": {\"type\": \"string\"},\r",
+                      "        \"type\": {\"type\": \"string\"},\r",
+                      "        \"sender\": {\r",
+                      "            \"type\": \"object\",\r",
+                      "            \"properties\": {\r",
+                      "                \"Address\": {\"type\": \"string\"},\r",
+                      "                \"Name\": {\"type\": \"string\"},\r",
+                      "            }\r",
+                      "        },\r",
+                      "        \"require_auth\": {\"type\": \"boolean\"},\r",
+                      "        \"username\": {\"type\": \"string\"},\r",
+                      "        \"host\": {\"type\": \"string\"},\r",
+                      "        \"port\": {\"type\": \"integer\"},\r",
+                      "        \"secure\":  {\"type\": \"string\"},\r",
+                      "    }\r",
+                      "};\r",
+                      "\r",
+                      "pm.test('Schema is valid', function () {\r",
+                      "    pm.response.to.have.jsonSchema(schema);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r",
+                      "    pm.response.to.have.status(204);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "label",
+                      "value": "Test Email Profile Updated",
+                      "type": "text"
+                    },
+                    {
+                      "key": "type",
+                      "value": "smtp",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sender_address",
+                      "value": "hydro2-api-test@example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sender_name",
+                      "value": "Hydro2 API Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "require_auth",
+                      "value": "true",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "hydro2-api-test@example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "not-a-real-password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "host",
+                      "value": "smtp.example.invalid",
+                      "type": "text"
+                    },
+                    {
+                      "key": "port",
+                      "value": "587",
+                      "type": "text"
+                    },
+                    {
+                      "key": "secure",
+                      "value": "TLS_REQUIRE",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Test",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r",
+                      "    pm.response.to.have.status(204);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "to",
+                      "value": "hydro2-api-test@example.invalid",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key/test",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key",
+                    "test"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 204\", function() {\r",
+                      "    pm.response.to.have.status(204);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": []
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get One by Key Copy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 404\", function() {\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/hydro2/email/outboundprofiles/:key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "hydro2",
+                    "email",
+                    "outboundprofiles",
+                    ":key"
+                  ],
+                  "variable": [
+                    {
+                      "key": "key",
+                      "value": "test"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Identity API",
+          "item": [
+            {
+              "name": "UserRole Setup",
+              "item": [
+                {
+                  "name": "Get All",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 200\", function() {\r",
+                          "    pm.response.to.have.status(200);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"array\",\r",
+                          "    \"items\": {\r",
+                          "        \"type\": \"object\",\r",
+                          "        \"properties\": {\r",
+                          "            \"id\": {\"type\": \"integer\"},\r",
+                          "            \"name\": {\"type\": \"string\"},\r",
+                          "            \"description\": {\"type\": \"string\"},\r",
+                          "            \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "            \"permissions\": {\r",
+                          "                \"type\": \"array\",\r",
+                          "                \"items\": {\r",
+                          "                    \"type\": \"object\",\r",
+                          "                    \"properties\": {\r",
+                          "                        \"key\": {\"type\": \"string\"}\r",
+                          "                    }\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Create",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 201\", function() {\r",
+                          "    pm.response.to.have.status(201);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"object\",\r",
+                          "    \"properties\": {\r",
+                          "        \"id\": {\"type\": \"integer\"},\r",
+                          "        \"name\": {\"type\": \"string\"},\r",
+                          "        \"description\": {\"type\": \"string\"},\r",
+                          "        \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"permissions\": {\r",
+                          "            \"type\": \"array\",\r",
+                          "            \"items\": {\r",
+                          "                \"type\": \"object\",\r",
+                          "                \"properties\": {\r",
+                          "                    \"key\": {\"type\": \"string\"}\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});\r",
+                          "\r",
+                          "var response = JSON.parse(responseBody);\r",
+                          "pm.collectionVariables.set(\"apitestuserrole_id\", response[\"id\"]);"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "",
+                        "value": "",
+                        "type": "text"
+                      },
+                      {
+                        "warning": "This is a duplicate header and will be overridden by the Content-Type header generated by Postman.",
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n    \"name\":\"API Test UserRole\",\r\n    \"permissions\": [\r\n        \"pivel/hydro2/viewadminpanel\"\r\n    ]\r\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get One by ID",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 200\", function() {\r",
+                          "    pm.response.to.have.status(200);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"object\",\r",
+                          "    \"properties\": {\r",
+                          "        \"id\": {\"type\": \"integer\"},\r",
+                          "        \"name\": {\"type\": \"string\"},\r",
+                          "        \"description\": {\"type\": \"string\"},\r",
+                          "        \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "        \"permissions\": {\r",
+                          "            \"type\": \"array\",\r",
+                          "            \"items\": {\r",
+                          "                \"type\": \"object\",\r",
+                          "                \"properties\": {\r",
+                          "                    \"key\": {\"type\": \"string\"}\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "{{apitestuserrole_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 204\", function() {\r",
+                          "    pm.response.to.have.status(204);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "",
+                        "value": "",
+                        "type": "text"
+                      },
+                      {
+                        "warning": "This is a duplicate header and will be overridden by the Content-Type header generated by Postman.",
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": ""
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "{{apitestuserrole_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get Avail Permissions",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 200\", function() {\r",
+                          "    pm.response.to.have.status(200);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"array\",\r",
+                          "    \"items\": {\r",
+                          "        \"type\": \"object\",\r",
+                          "        \"properties\": {\r",
+                          "            \"vendor\": {\"type\": \"string\"},\r",
+                          "            \"package\": {\"type\": \"string\"},\r",
+                          "            \"key\": {\"type\": \"string\"},\r",
+                          "            \"fullkey\": {\"type\": \"string\"},\r",
+                          "            \"name\": {\"type\": \"string\"},\r",
+                          "            \"description\": {\"type\": \"string\"},\r",
+                          "            \"requires\": {\r",
+                          "                \"type\": \"array\",\r",
+                          "                \"items\": {\r",
+                          "                    \"type\": \"string\",\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/permissions",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "permissions"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "User",
+              "item": [
+                {
+                  "name": "Get All",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 200\", function() {\r",
+                          "    pm.response.to.have.status(200);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"array\",\r",
+                          "    \"items\": {\r",
+                          "        \"type\": \"object\",\r",
+                          "        \"properties\": {\r",
+                          "            \"random_id\": {\"type\": \"string\"},\r",
+                          "            \"created\": {\"type\": \"string\"},\r",
+                          "            \"email\": {\"type\": \"string\"},\r",
+                          "            \"email_verified\": {\"type\": \"boolean\"},\r",
+                          "            \"name\": {\"type\": \"string\"},\r",
+                          "            \"needs_review\": {\"type\": \"boolean\"},\r",
+                          "            \"enabled\": {\"type\": \"boolean\"},\r",
+                          "            \"failed_login_attempts\": {\"type\": \"integer\"},\r",
+                          "            \"failed_2fa_attempts\": {\"type\": \"integer\"},\r",
+                          "            \"role\": {\r",
+                          "                \"type\": \"object\",\r",
+                          "                \"properties\": {\r",
+                          "                    \"id\": {\"type\": \"integer\"},\r",
+                          "                    \"name\": {\"type\": \"string\"},\r",
+                          "                    \"description\": {\"type\": \"string\"},\r",
+                          "                    \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                    \"permissions\": {\r",
+                          "                        \"type\": \"array\",\r",
+                          "                        \"items\": {\r",
+                          "                            \"type\": \"object\",\r",
+                          "                            \"properties\": {\r",
+                          "                                \"key\": {\"type\": \"string\"}\r",
+                          "                            }\r",
+                          "                        }\r",
+                          "                    }\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Create",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"Response should have status 201\", function() {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nvar schema = {\r\n    \"type\": \"object\",\r\n    \"properties\": {\r\n        \"uuid\": {\"type\": \"string\",},\r\n        \"created\": {\"type\": \"string\"},\r\n        \"email\": {\"type\": \"string\"},\r\n        \"email_verified\": {\"type\": \"boolean\"},\r\n        \"name\": {\"type\": \"string\"},\r\n        \"needs_review\": {\"type\": \"boolean\"},\r\n        \"enabled\": {\"type\": \"boolean\"},\r\n        \"failed_login_attempts\": {\"type\": \"integer\"},\r\n        \"failed_2fa_attempts\": {\"type\": \"integer\"},\r\n        \"role\": {\r\n            \"type\": \"object\",\r\n            \"properties\": {\r\n                \"id\": {\"type\": \"integer\"},\r\n                \"name\": {\"type\": \"string\"},\r\n                \"description\": {\"type\": \"string\"},\r\n                \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r\n                \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r\n                \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r\n                \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r\n                \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r\n                \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r\n                \"permissions\": {\r\n                    \"type\": \"array\",\r\n                    \"items\": {\r\n                        \"type\": \"object\",\r\n                        \"properties\": {\r\n                            \"key\": {\"type\": \"string\"}\r\n                        }\r\n                    }\r\n                }\r\n            }\r\n        }\r\n    }\r\n};\r\n\r\npm.test('Schema is valid', function () {\r\n    pm.response.to.have.jsonSchema(schema);\r\n});\r\n\r\nvar response = JSON.parse(pm.response.text());\r\npm.collectionVariables.set(\"apitestuser_id\", response[\"uuid\"]);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": [
+                        {
+                          "key": "email",
+                          "value": "hydro2-test-{{$guid}}@example.invalid"
+                        },
+                        {
+                          "key": "name",
+                          "value": "API Test User"
+                        },
+                        {
+                          "key": "role_id",
+                          "value": "{{apitestuserrole_id}}"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get One by Random ID",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 200\", function() {\r",
+                          "    pm.response.to.have.status(200);\r",
+                          "});\r",
+                          "\r",
+                          "var schema = {\r",
+                          "    \"type\": \"object\",\r",
+                          "    \"properties\": {\r",
+                          "        \"random_id\": {\"type\": \"string\"},\r",
+                          "        \"created\": {\"type\": \"string\"},\r",
+                          "        \"email\": {\"type\": \"string\"},\r",
+                          "        \"email_verified\": {\"type\": \"boolean\"},\r",
+                          "        \"name\": {\"type\": \"string\"},\r",
+                          "        \"needs_review\": {\"type\": \"boolean\"},\r",
+                          "        \"enabled\": {\"type\": \"boolean\"},\r",
+                          "        \"failed_login_attempts\": {\"type\": \"integer\"},\r",
+                          "        \"failed_2fa_attempts\": {\"type\": \"integer\"},\r",
+                          "        \"role\": {\r",
+                          "            \"type\": \"object\",\r",
+                          "            \"properties\": {\r",
+                          "                \"id\": {\"type\": \"integer\"},\r",
+                          "                \"name\": {\"type\": \"string\"},\r",
+                          "                \"description\": {\"type\": \"string\"},\r",
+                          "                \"max_login_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"max_session_length\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"max_password_age\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"days_until_2fa_setup_required\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"challenge_interval\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"max_2fa_attempts\": {\"type\": [\"integer\", \"null\"]},\r",
+                          "                \"permissions\": {\r",
+                          "                    \"type\": \"array\",\r",
+                          "                    \"items\": {\r",
+                          "                        \"type\": \"object\",\r",
+                          "                        \"properties\": {\r",
+                          "                            \"key\": {\"type\": \"string\"}\r",
+                          "                        }\r",
+                          "                    }\r",
+                          "                }\r",
+                          "            }\r",
+                          "        }\r",
+                          "    }\r",
+                          "};\r",
+                          "\r",
+                          "pm.test('Schema is valid', function () {\r",
+                          "    pm.response.to.have.jsonSchema(schema);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "{{apitestuser_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 204\", function() {\r",
+                          "    pm.response.to.have.status(204);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": [
+                        {
+                          "key": "name",
+                          "value": "API Test User Updated",
+                          "type": "text"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "{{apitestuser_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Delete",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 204\", function() {\r",
+                          "    pm.response.to.have.status(204);\r",
+                          "});"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "body": {
+                      "mode": "urlencoded",
+                      "urlencoded": []
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/users/:userid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "users",
+                        ":userid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "userid",
+                          "value": "{{apitestuser_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "UserRole Teardown",
+              "item": [
+                {
+                  "name": "Delete",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Response should have status 204\", function() {\r",
+                          "    pm.response.to.have.status(204);\r",
+                          "});\r",
+                          "\r",
+                          "pm.collectionVariables.set(\"apitestuserrole_id\", 0);"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "protocolProfileBehavior": {
+                    "disabledSystemHeaders": {
+                      "content-type": true
+                    }
+                  },
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/hydro2/identity/userroles/:roleid",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "hydro2",
+                        "identity",
+                        "userroles",
+                        ":roleid"
+                      ],
+                      "variable": [
+                        {
+                          "key": "roleid",
+                          "value": "{{apitestuserrole_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Admin Panel",
+          "item": [
+            {
+              "name": "Admin Panel",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Response should have status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "followRedirects": false
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teardown and Logout",
+      "item": [
+        {
+          "name": "Logout (View)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Response should have status 302 and direct to /login\", function() {\r",
+                  "    pm.response.to.have.status(302);\r",
+                  "    pm.response.to.have.header(\"Location\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Location header is present and set correctly\", function () {\r",
+                  "    pm.response.to.have.header(\"Content-Type\");\r",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.equal(\"/login\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Cookie sridkey should not be set\", function () {\r",
+                  "    pm.expect(pm.cookies.has(\"sridkey\")).to.equal(false);\r",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "apitestuserrole_id",
+      "value": ""
+    },
+    {
+      "key": "apitestuser_id",
+      "value": ""
+    },
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    }
+  ]
+}

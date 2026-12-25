@@ -110,8 +110,10 @@ requirements.
 
 ### 4. Add deployed web API integration tests
 
-- **Status: not started.** The Postman collections and deployed API job are not
-  yet in the repository or CI.
+- **Status: in progress.** A sanitized Postman v2.1 export and setup notes are
+  now in `tests/api/`. The export predates optional-package extraction and
+  still needs review against the current package routes. The Newman runner,
+  deployed API job, and CI cleanup flow are not yet configured.
 - Locate and export the existing Postman collections into version control
   under `tests/api/`. Organize requests by package or API area and document
   how to run them locally.
