@@ -6,8 +6,8 @@
     "require": {
         "php": "^8.3",
         "pivel/hydro2": "^2.5",
-        "pivel/hydro2-email": "^1.0",
-        "pivel/hydro2-ui": "^1.0"
+        "pivel/hydro2-email": "^2.5",
+        "pivel/hydro2-ui": "^2.5"
     },
     "autoload": {
         "psr-4": {

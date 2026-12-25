@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b27b2af692b4ef60614b4a03708964be",
+    "content-hash": "e5eddd9d958bf7f8956cde1eb6d90a60",
     "packages": [
         {
             "name": "pivel/hydro2",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../app/Pivel/Hydro2",
-                "reference": "2644465d36d4577fdcb63c48073a14ee45326767"
+                "reference": "b52756d979727b342c6ebbc8ebc51b48d0b9eecd"
             },
             "require": {
                 "ext-pdo": "*",
@@ -39,11 +39,11 @@
         },
         {
             "name": "pivel/hydro2-ui",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "../../app/Pivel/Hydro2UI",
-                "reference": "786462765af8e04125fef68605011de57a6806c5"
+                "reference": "afa120caee69878e2e4ef9c4e30bf179b2555eb9"
             },
             "require": {
                 "php": "^8.3",

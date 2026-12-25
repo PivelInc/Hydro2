@@ -16,12 +16,10 @@ planning directions, not release commitments.
   Composer repository for private packages, curated distributions, or mirrors.
 - Settle stable Composer package names and how they map to Hydro2 manifest
   identities.
-- Define independent package versioning and release-tag policy. Core versions
-  should express Core API changes, while each optional package versions its
-  own API. Composer constraints and tested package profiles should express
-  compatibility. An optional metapackage or release manifest can identify a
-  known-good package set without requiring every package to receive every
-  version bump.
+- Preserve lock-step versioning for Core and first-party packages, using one
+  monorepo release tag. Keep package manifests and Composer constraints aligned
+  at each release. If independent package releases become necessary, revisit
+  the policy alongside artifact generation.
 - Let Composer resolve package versions, PHP requirements, extensions, and
   dependencies. Continue using Hydro2 manifests for framework runtime
   registrations and package declarations.
@@ -60,8 +58,8 @@ planning directions, not release commitments.
 
 1. Stable Composer package names and their mapping to Hydro2 manifest
    identities.
-2. Independent package versioning and release-tag policy for a monorepo or
-   split repositories.
+2. How to enforce the lock-step release version across package artifacts and
+   Composer metadata.
 3. Package artifact layout and the exact asset source-to-public-destination
    schema.
 4. Whether deployments publish into versioned release directories or update an

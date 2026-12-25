@@ -4,8 +4,8 @@ Notable user-facing changes since the previous tagged release.
 
 ## [Unreleased]
 
-This entry records the changes for Hydro2 Core 2.5.0 and the first-party
-optional packages at 1.0.0, relative to Core 2.2.0.
+This entry records the changes for Hydro2 Core and all first-party packages at
+2.5.0, relative to Core 2.2.0.
 
 ### Added
 

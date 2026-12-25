@@ -11,18 +11,18 @@
                 "symlink": true,
                 "versions": {
                     "pivel/hydro2": "2.5.0",
-                    "pivel/hydro2-ui": "1.0.0",
-                    "pivel/hydro2-mysql": "1.0.0",
-                    "pivel/hydro2-email": "1.0.0",
-                    "pivel/hydro2-identity": "1.0.0",
-                    "pivel/hydro2-tidal": "1.0.0",
-                    "pivel/hydro2-admin": "1.0.0"
+                    "pivel/hydro2-ui": "2.5.0",
+                    "pivel/hydro2-mysql": "2.5.0",
+                    "pivel/hydro2-email": "2.5.0",
+                    "pivel/hydro2-identity": "2.5.0",
+                    "pivel/hydro2-tidal": "2.5.0",
+                    "pivel/hydro2-admin": "2.5.0"
                 }
             }
         }
     ],
     "require": {
         "pivel/hydro2": "^2.5",
-        "pivel/hydro2-ui": "^1.0"
+        "pivel/hydro2-ui": "^2.5"
     }
 }

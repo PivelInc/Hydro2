@@ -47,10 +47,9 @@ development only. In deployment, point the web server document root at `web/`
 and configure it to route non-file requests to `web/index.php`.
 
 For this source-copy release, the root tag `v2.5.0` identifies the monorepo
-snapshot; the optional packages in it carry their `1.0.0` manifest versions.
-This does not publish independent Composer package releases. Decide the
-package-specific Composer version and tag mapping before publishing Composer
-artifacts.
+snapshot and all first-party package manifests use version `2.5.0`. The
+packages are versioned in lock-step; Composer package installation and asset
+publishing are not part of this release.
 
 ## Tests
 

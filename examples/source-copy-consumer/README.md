@@ -58,8 +58,8 @@ dependencies.
    database or other persistent stores, public web root, and the consumer's
    `composer.json` and `composer.lock`. Keep the currently deployed package
    sources and public files available for rollback.
-2. Obtain a consistent set of sources: Core 2.5.0 and the 1.0.0 versions of
-   the optional packages you select. Check each package's `manifest.json`
+2. Obtain a consistent set of sources: Core and each selected optional
+   package at version 2.5.0. Check each package's `manifest.json`
    dependencies and PHP extension requirements; do not mix release sources
    with development snapshots.
 3. Replace only the selected Hydro2 package source directories under

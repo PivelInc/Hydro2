@@ -32,16 +32,22 @@ class PackageComposerMetadataTest extends TestCase
     {
         $projectRoot = dirname(__DIR__, 2);
         $rootComposer = $this->readJson($projectRoot . '/composer.json');
+        $coreManifest = $this->readJson($projectRoot . '/app/Pivel/Hydro2/manifest.json');
+        $releaseVersion = $coreManifest['version'];
+        $releaseConstraint = '^' . $this->majorMinor($releaseVersion);
         $repositories = $rootComposer['repositories'];
         $this->assertSame('path', $repositories[0]['type']);
         $this->assertSame('app/Pivel/*', $repositories[0]['url']);
         $this->assertTrue($repositories[0]['options']['symlink']);
         $this->assertArrayNotHasKey('autoload', $rootComposer);
-        $this->assertSame('^2.5', $rootComposer['require']['pivel/hydro2']);
+        $this->assertSame($releaseConstraint, $rootComposer['require']['pivel/hydro2']);
 
         $consumerComposer = $this->readJson($projectRoot . '/examples/composer-consumer/composer.json');
         $this->assertSame(
-            ['pivel/hydro2' => '^2.5', 'pivel/hydro2-ui' => '^1.0'],
+            [
+                'pivel/hydro2' => $releaseConstraint,
+                'pivel/hydro2-ui' => $releaseConstraint,
+            ],
             $consumerComposer['require'],
         );
         $this->assertArrayNotHasKey('autoload', $consumerComposer);
@@ -60,6 +66,11 @@ class PackageComposerMetadataTest extends TestCase
             $this->assertSame(self::PACKAGE_EXTENSIONS[$directory], $this->extensionRequirements($composer));
             $this->assertArrayNotHasKey('version', $composer, "{$directory} version must come from its release tag");
             $this->assertSame(
+                $releaseVersion,
+                $manifest['version'],
+                "{$directory} must use the Core release version",
+            );
+            $this->assertSame(
                 ['Pivel\\' . $directory . '\\' => ''],
                 $composer['autoload']['psr-4'],
                 "{$directory} PSR-4 mapping",
@@ -70,7 +81,7 @@ class PackageComposerMetadataTest extends TestCase
                 "{$directory} local path version",
             );
             if ($directory !== 'Hydro2') {
-                $this->assertSame('^1.0', $rootComposer['require-dev'][$composerName]);
+                $this->assertSame($releaseConstraint, $rootComposer['require-dev'][$composerName]);
             }
 
             $manifestDependencies = [];
@@ -78,6 +89,11 @@ class PackageComposerMetadataTest extends TestCase
                 $dependencyName = self::PACKAGE_DIRS[$dependency['name']] ?? null;
                 $this->assertNotNull($dependencyName, "{$directory} has a known package dependency");
                 $this->assertSame('Pivel', $dependency['vendor']);
+                $this->assertSame(
+                    $releaseVersion,
+                    $dependency['min_version'],
+                    "{$directory} dependency minimum must match the lock-step release",
+                );
                 $manifestDependencies[$dependencyName] = '^' . $this->majorMinor($dependency['min_version']);
             }
 

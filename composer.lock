@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "21cc0c60f9de4b70f3aafc315675f01b",
+    "content-hash": "a0f745b5f3f7e17bcfec828c05000eb7",
     "packages": [
         {
             "name": "pivel/hydro2",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2",
-                "reference": "2644465d36d4577fdcb63c48073a14ee45326767"
+                "reference": "b52756d979727b342c6ebbc8ebc51b48d0b9eecd"
             },
             "require": {
                 "ext-pdo": "*",
@@ -977,18 +977,18 @@
         },
         {
             "name": "pivel/hydro2-admin",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2Admin",
-                "reference": "daf74fe25b3e07452916ece53eeae924135cd486"
+                "reference": "09c5573ac121572bb2d42eff8508a3e769cad988"
             },
             "require": {
                 "php": "^8.3",
                 "pivel/hydro2": "^2.5",
-                "pivel/hydro2-email": "^1.0",
-                "pivel/hydro2-identity": "^1.0",
-                "pivel/hydro2-ui": "^1.0"
+                "pivel/hydro2-email": "^2.5",
+                "pivel/hydro2-identity": "^2.5",
+                "pivel/hydro2-ui": "^2.5"
             },
             "type": "library",
             "autoload": {
@@ -1007,11 +1007,11 @@
         },
         {
             "name": "pivel/hydro2-email",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2Email",
-                "reference": "cde4d6a878286eb8109059604f9f0c64af03c908"
+                "reference": "4362dd6afee7ef6ece8747170dcb74de033f880a"
             },
             "require": {
                 "php": "^8.3",
@@ -1037,17 +1037,17 @@
         },
         {
             "name": "pivel/hydro2-identity",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2Identity",
-                "reference": "e2dec6465534379f7c3487b126221895bf506491"
+                "reference": "e7f64d56693b24e6dc49714bf6d3a1852cfc618f"
             },
             "require": {
                 "php": "^8.3",
                 "pivel/hydro2": "^2.5",
-                "pivel/hydro2-email": "^1.0",
-                "pivel/hydro2-ui": "^1.0"
+                "pivel/hydro2-email": "^2.5",
+                "pivel/hydro2-ui": "^2.5"
             },
             "type": "library",
             "autoload": {
@@ -1066,11 +1066,11 @@
         },
         {
             "name": "pivel/hydro2-mysql",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2MySql",
-                "reference": "c218f179613873573b257d4028cbc08af9001c22"
+                "reference": "974919603a9149861e4aff9caed275717edf836c"
             },
             "require": {
                 "ext-pdo_mysql": "*",
@@ -1094,17 +1094,17 @@
         },
         {
             "name": "pivel/hydro2-tidal",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2Tidal",
-                "reference": "12a892aefccd6df445678262f3ce1ccb146b62d7"
+                "reference": "e7c721c252354c3a6c55dc36c6ec1ac005e7e7c6"
             },
             "require": {
                 "ext-sockets": "*",
                 "php": "^8.3",
                 "pivel/hydro2": "^2.5",
-                "pivel/hydro2-identity": "^1.0"
+                "pivel/hydro2-identity": "^2.5"
             },
             "type": "library",
             "autoload": {
@@ -1123,11 +1123,11 @@
         },
         {
             "name": "pivel/hydro2-ui",
-            "version": "1.0.0",
+            "version": "2.5.0",
             "dist": {
                 "type": "path",
                 "url": "app/Pivel/Hydro2UI",
-                "reference": "786462765af8e04125fef68605011de57a6806c5"
+                "reference": "afa120caee69878e2e4ef9c4e30bf179b2555eb9"
             },
             "require": {
                 "php": "^8.3",

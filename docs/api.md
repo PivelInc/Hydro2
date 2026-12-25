@@ -1,20 +1,21 @@
 # Hydro2 PHP API
 
-This reference describes the public PHP contracts in Hydro2 Core 2.5.0 and its
-first-party optional packages 1.0.0. Optional package contracts are available
-only when the corresponding Composer package is installed and its manifest is
-loaded. For HTTP endpoints grouped by package, see the
+This reference describes public PHP contracts for Hydro2 Core and its
+first-party packages. All packages currently use lock-step versioning.
+Optional package contracts are available only when the package source is
+present in a runtime-discovered application directory and its manifest loads.
+For HTTP endpoints, see the
 [package API endpoint reference](./api-endpoints.md).
 
 | Package | Composer package | PHP namespace | Version |
 | --- | --- | --- | --- |
 | Hydro2 Core | `pivel/hydro2` | `Pivel\Hydro2\` | `2.5.0` |
-| Hydro2 Identity | `pivel/hydro2-identity` | `Pivel\Hydro2Identity\` | `1.0.0` |
-| Hydro2 Email | `pivel/hydro2-email` | `Pivel\Hydro2Email\` | `1.0.0` |
-| Hydro2 Admin | `pivel/hydro2-admin` | `Pivel\Hydro2Admin\` | `1.0.0` |
-| Hydro2 Tidal | `pivel/hydro2-tidal` | `Pivel\Hydro2Tidal\` | `1.0.0` |
-| Hydro2 UI | `pivel/hydro2-ui` | `Pivel\Hydro2UI\` | `1.0.0` |
-| Hydro2 MySQL | `pivel/hydro2-mysql` | `Pivel\Hydro2MySql\` | `1.0.0` |
+| Hydro2 Identity | `pivel/hydro2-identity` | `Pivel\Hydro2Identity\` | `2.5.0` |
+| Hydro2 Email | `pivel/hydro2-email` | `Pivel\Hydro2Email\` | `2.5.0` |
+| Hydro2 Admin | `pivel/hydro2-admin` | `Pivel\Hydro2Admin\` | `2.5.0` |
+| Hydro2 Tidal | `pivel/hydro2-tidal` | `Pivel\Hydro2Tidal\` | `2.5.0` |
+| Hydro2 UI | `pivel/hydro2-ui` | `Pivel\Hydro2UI\` | `2.5.0` |
+| Hydro2 MySQL | `pivel/hydro2-mysql` | `Pivel\Hydro2MySql\` | `2.5.0` |
 
 ## Hydro2 Core (`pivel/hydro2`)
 

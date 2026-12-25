@@ -3,12 +3,12 @@
     "vendor": "Pivel",
     "description": "Hydro2 Admin panel host and framework administration views",
     "manifest_schema_version": 1,
-    "version": "1.0.0",
+    "version": "2.5.0",
     "dependencies": [
         {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"},
-        {"vendor": "Pivel", "name": "Hydro2Identity", "min_version": "1.0.0"},
-        {"vendor": "Pivel", "name": "Hydro2Email", "min_version": "1.0.0"},
-        {"vendor": "Pivel", "name": "Hydro2UI", "min_version": "1.0.0"}
+        {"vendor": "Pivel", "name": "Hydro2Identity", "min_version": "2.5.0"},
+        {"vendor": "Pivel", "name": "Hydro2Email", "min_version": "2.5.0"},
+        {"vendor": "Pivel", "name": "Hydro2UI", "min_version": "2.5.0"}
     ],
     "web_files": [
         "assets/Pivel/Hydro2Admin/admin/AdminPanel.css",

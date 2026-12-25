@@ -3,7 +3,7 @@
     "vendor": "Pivel",
     "description": "Hydro2 email messages, rendering, and outbound providers",
     "manifest_schema_version": 1,
-    "version": "1.0.0",
+    "version": "2.5.0",
     "dependencies": [
         {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"}
     ],
