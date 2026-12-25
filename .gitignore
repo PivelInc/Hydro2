@@ -3,6 +3,8 @@
 /tests/browser/node_modules/
 /tests/browser/test-results/
 /tests/browser/playwright-report/
+/tests/api/node_modules/
+/tests/api/test-results/
 /tests/api/*.postman_environment.json
 app/dbconfig.json
 app/routes.json

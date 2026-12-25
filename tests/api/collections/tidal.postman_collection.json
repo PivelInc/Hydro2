@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "Hydro2Tidal API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Tidal status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hydro2/tidal/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hydro2",
+            "tidal",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Tidal status endpoint returns the current status contract\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const status = pm.response.json();",
+              "    pm.expect(status.status).to.be.a(\"boolean\");",
+              "    pm.expect(status.state).to.be.oneOf([\"starting\", \"running\", \"stopping\", \"stopped\"]);",
+              "    pm.expect(status.public_url).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    }
+  ]
+}

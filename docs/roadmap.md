@@ -40,7 +40,8 @@ Package manifests declare public web paths in `web_files`, but there is not yet
 a package asset bundling or publishing lifecycle. CI runs on Ubuntu with PHP
 8.3, 8.4, and 8.5, and includes a targeted Windows PHP 8.4 Tidal job; Ubuntu
 matrix jobs install optional database and socket extensions. The existing
-Postman API suite has not yet been added to the repository or CI.
+Postman API collections are organized by package and have a disposable local
+runner and dedicated CI job; the first API CI run is pending.
 
 The source-copy fixture exercises the current manual asset-copy process; it
 does not bundle assets into Composer artifacts or publish them automatically.
@@ -110,21 +111,20 @@ requirements.
 
 ### 4. Add deployed web API integration tests
 
-- **Status: in progress.** A sanitized Postman v2.1 export and setup notes are
-  now in `tests/api/`. The export predates optional-package extraction and
-  still needs review against the current package routes. The Newman runner,
-  deployed API job, and CI cleanup flow are not yet configured.
-- Locate and export the existing Postman collections into version control
-  under `tests/api/`. Organize requests by package or API area and document
-  how to run them locally.
-- Commit only sanitized collection and environment templates. Use variables
-  such as `{{baseUrl}}`; keep credentials, tokens, and environment-specific
-  values in CI secrets or local untracked files.
-- Pin a Postman-compatible command-line runner such as Newman, with its
-  dependencies locked for reproducible CI.
-- Add a CI job that deploys a disposable Hydro2 instance, waits for a health
-  check, seeds deterministic test data, runs the API suite, collects a report,
-  and tears down the instance and its data.
+- **Status: in progress.** The legacy export has been reconciled into
+  package-focused Postman v2.1 collections for Identity, Admin, and Tidal.
+  A Newman runner starts a temporary app, creates its test admin through the
+  CLI route, and removes its generated data. All three local collections pass
+  with 108 assertions; CI and sanitized-summary upload are configured, with
+  the first GitHub Actions run pending.
+- Keep only sanitized package collections in version control. Use variables
+  such as `{{baseUrl}}`; generate credentials in the temporary runner rather
+  than relying on CI secrets or developer state.
+- Pin the Postman-compatible runner and lock its dependencies for reproducible
+  local and CI runs.
+- Run the API suite in CI against a disposable Hydro2 instance, wait for its
+  health check, seed test data through `CreateAdminUser`, collect a sanitized
+  report, and tear down the instance and its data.
 - Exercise each package's externally visible contract. For packages without
   HTTP endpoints, cover their behavior through a consumer API or rendered
   page; for example, test Hydro2UI through HTML/assets and Hydro2MySql through
@@ -141,11 +141,11 @@ services.
 
 - **Status: in progress.** Root and package Composer validation, the clean
   Composer consumer fixtures, and the PHPUnit suite have been run locally. The
-  full CI matrix, deployed API suite, and release metadata/tag verification
+  full CI matrix, first API CI run, and release metadata/tag verification
   remain.
 - Run Composer validation for the root and each package, syntax checks, the
-  full test matrix, the source-copy consumer fixture, and the deployed API
-  suite.
+  full test matrix and source-copy consumer fixture, and confirm the deployed
+  API job passes.
 - Verify dependency minimums, Core version metadata, release notes, and the
   release tag are aligned.
 - Record the exact supported installation and upgrade procedure; do not imply

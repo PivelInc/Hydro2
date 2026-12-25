@@ -213,7 +213,7 @@ class OutboundEmailProfilesController extends BaseController
             );
         }
 
-        return new JsonResponse(status: StatusCode::NoContent);
+        return new Response(status: StatusCode::NoContent);
     }
 
     #[Route(Method::DELETE, '{key}')]
@@ -235,7 +235,7 @@ class OutboundEmailProfilesController extends BaseController
             );
         }
 
-        return new JsonResponse(status:StatusCode::NoContent);
+        return new Response(status: StatusCode::NoContent);
     }
 
     #[Route(Method::POST, '{key}/test')]

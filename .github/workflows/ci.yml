@@ -85,3 +85,29 @@ jobs:
       - run: npm ci --prefix tests/browser
       - run: npm exec --prefix tests/browser -- playwright install --with-deps chromium
       - run: npm test --prefix tests/browser
+
+  api-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/api/package-lock.json
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: npm ci --prefix tests/api
+      - run: npm test --prefix tests/api
+      - name: Upload sanitized API test summary
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: api-integration-report
+          path: tests/api/test-results/api-integration-report.json
+          if-no-files-found: warn
+          retention-days: 14

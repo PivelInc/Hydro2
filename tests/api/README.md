@@ -1,26 +1,40 @@
-# API collection
+# API integration tests
 
-`Hydro2 combined Test Sequence.postman_collection.json` is a sanitized
-Postman v2.1 export of the pre-extraction, monolithic API test sequence. It
-still needs review against the current optional-package routes before it can
-be treated as the 2.5.0 API suite or enabled in CI.
+The Postman v2.1 collections are reconciled with the current package routes:
 
-The collection uses `baseUrl`, `adminEmail`, and `adminPassword` variables.
-They are intentionally empty in the committed collection. Set them in a local
-Postman environment, with `baseUrl` set to the application origin without a
-trailing slash. `adminEmail` must match the email and `adminPassword` the
-password supplied to the initial-user setup command. Mark the password
-variable as secret in Postman and never export an environment containing the
-populated credentials:
+- `collections/identity.postman_collection.json` covers Identity login/logout,
+  user, and user-role APIs.
+- `collections/admin.postman_collection.json` covers Admin persistence and
+  outbound-email profile APIs, plus the admin page. It does not send test
+  email or connect to an external persistence service.
+- `collections/tidal.postman_collection.json` covers the Tidal status API.
 
-`php hydro2 CreateAdminUser email=<email> password=<password>`
+Run the suite from the repository root with Node.js 22.13 or newer, after
+installing the root Composer dependencies:
 
-Create that account only in a disposable test deployment with Hydro2Identity
-installed. The authenticated requests assume this CLI-created user exists;
-they do not rely on an existing account. Do not commit an environment exported
-with populated credentials. Local Postman environment exports in this
-directory are ignored by Git.
+```sh
+npm ci --prefix tests/api
+npm test --prefix tests/api
+```
 
-The collection's email addresses and hosts use the reserved `.invalid` domain,
-and its profile passwords are dummy values. Keep the suite isolated from
-production services, especially when exercising outbound-email requests.
+The runner creates a temporary application directory, seeds a disposable
+admin using the `CreateAdminUser` CLI route, starts PHP's built-in server, and
+runs each collection with a temporary Newman environment. It removes the
+temporary app and credentials afterward. The test admin email uses the
+reserved `.invalid` domain; tests do not require an existing account,
+developer-provided credentials, or external services.
+
+The runner writes a summary to
+`tests/api/test-results/api-integration-report.json`. It contains collection
+names, statuses, and aggregate counts only. The detailed Newman reports and
+temporary environment are not retained. CI uploads this sanitized summary as
+the `api-integration-report` artifact.
+
+On Windows, PHP must be available on `PATH`; the runner supports `.bat` PHP
+shims. Set `PHP_BINARY` to a specific PHP executable if multiple installations
+are present.
+
+The lockfile overrides older Newman dependency constraints with patched
+releases. `newman-faker-compat.cjs` adapts the newer Faker API expected by those
+patched dependencies; keep it until Postman Collection removes its legacy API
+dependency.

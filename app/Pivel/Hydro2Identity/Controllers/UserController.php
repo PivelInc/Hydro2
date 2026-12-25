@@ -345,7 +345,7 @@ class UserController extends BaseController
             }
         }
 
-        return new JsonResponse(status: StatusCode::NoContent);
+        return new Response(status: StatusCode::NoContent);
     }
 
     #[Route(Method::DELETE, '{uuid}')]
