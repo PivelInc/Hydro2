@@ -189,7 +189,10 @@ class SessionController extends BaseController
         $requestUser = $this->_identityService->GetUserFromRequestOrVisitor($this->request);
         if (!(
             $requestUser->GetUserRole()->HasPermission(Permissions::ViewUserSessions->value) ||
-            $requestUser->Id == $this->request->Args['id']
+            (
+                $requestUser->Id !== null &&
+                (string)$requestUser->Id === $this->request->Args['uuid']
+            )
         )) {
             return new Response(status: StatusCode::NotFound);
         }

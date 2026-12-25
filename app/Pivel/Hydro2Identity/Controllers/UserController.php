@@ -395,7 +395,10 @@ class UserController extends BaseController
         // check that either the existing password or a valid passwordreset token was provided
         $password = $this->request->Args['password']??null;
         $reset_token = $this->request->Args['reset_token']??null;
-        if (!($password === null || $reset_token === null)) {
+        if (
+            ($password === null && $reset_token === null) ||
+            ($password !== null && $reset_token !== null)
+        ) {
             return new JsonResponse(
                 [
                     new ErrorMessage('users-0010', 'Missing argument "password"', 'Either the user\'s current password or a valid reset token are required.'),
