@@ -1,8 +1,8 @@
 # Hydro2 Core API
 
 This reference describes the public PHP entry points and interfaces provided
-by the `Pivel/Hydro2` core package, version 2.5.0. Optional packages expose
-their own APIs and are documented separately.
+by the `Pivel/Hydro2` core package, version 2.5.0. For HTTP endpoints grouped
+by package, see the [package API endpoint reference](./api-endpoints.md).
 
 ## Creating and running an application
 

@@ -9,8 +9,10 @@ See the [architecture contracts](./docs/architecture.md) for the kernel and
 package boundaries, and the [UI system guide](./docs/ui-system.md) for Twig
 templates, component composition, and client-side conventions.
 The [API reference](./docs/api.md) documents the core PHP entry points and
-interfaces. The [release roadmap](./docs/roadmap.md) tracks the remaining
-2.5.0 foundation work and proposed 2.6.0 distribution and deployment concepts.
+interfaces, while the [package HTTP endpoint reference](./docs/api-endpoints.md)
+lists endpoints by package. The [release roadmap](./docs/roadmap.md) tracks the
+remaining 2.5.0 foundation work and proposed 2.6.0 distribution and deployment
+concepts.
 
 ## Requirements
 
