@@ -11,9 +11,8 @@ templates, component composition, and client-side conventions.
 The [API reference](./docs/api.md) documents the core PHP entry points and
 interfaces, while the [package HTTP endpoint reference](./docs/api-endpoints.md)
 lists endpoints by package. The [release roadmap](./docs/roadmap.md) tracks the
-2.5.0 readiness gate and proposed 2.6.0 distribution and deployment concepts.
-See the [2.5.0 release notes](./docs/release-notes-2.5.0.md) for the package
-set, compatibility notes, and supported installation model.
+proposed distribution and deployment work. The [changelog](./CHANGELOG.md)
+records user-facing release changes.
 
 ## Requirements
 
@@ -47,10 +46,11 @@ Open <http://127.0.0.1:8000/>. The built-in PHP server command is for local
 development only. In deployment, point the web server document root at `web/`
 and configure it to route non-file requests to `web/index.php`.
 
-Each package's Composer version is derived from its release tag. Keep each
-release tag and the semantic version in that package's `manifest.json` aligned
-when preparing a release; development branches retain the last released
-package version.
+For this source-copy release, the root tag `v2.5.0` identifies the monorepo
+snapshot; the optional packages in it carry their `1.0.0` manifest versions.
+This does not publish independent Composer package releases. Decide the
+package-specific Composer version and tag mapping before publishing Composer
+artifacts.
 
 ## Tests
 

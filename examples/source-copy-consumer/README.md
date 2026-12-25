@@ -50,7 +50,7 @@ Common package sets:
 Hydro2 2.5.0 separates Core from optional packages. Copying only the new Core
 does not retain features that now belong to Hydro2UI, Hydro2Email,
 Hydro2Identity, Hydro2Admin, Hydro2MySql, or Hydro2Tidal. Review the
-[2.5.0 release notes](../../docs/release-notes-2.5.0.md), inventory the
+[changelog](../../CHANGELOG.md), inventory the
 features your application uses, and include every selected package's declared
 dependencies.
 
