@@ -82,8 +82,9 @@ symlinks or undeclared repository-local dependencies.
   Package asset declarations are checked for valid public paths, existing
   source files, and unchanged source-copy destinations. The default
   `composer test` command and CI run all suites. The Core-only extension-free
-  CI matrix is configured. A Windows PHP 8.4 job now runs the Tidal suite;
-  confirm its GitHub Actions result. The browser smoke test remains.
+  CI matrix is configured, and the Windows PHP 8.4 Tidal job passed on GitHub
+  Actions. The browser smoke test and its focused CI job are configured;
+  confirm their first GitHub Actions result.
 - Organize PHPUnit tests into separately runnable suites for Core, Admin,
   Email, UI, MySQL, Identity, and Tidal, with shared cross-package and consumer
   tests in an integration suite. Ensure the standard test command and CI run
@@ -96,11 +97,12 @@ symlinks or undeclared repository-local dependencies.
   their declared consumer destinations.
 - Keep the Core-only CI profile free of optional extensions, alongside the
   full-feature profile that explicitly installs its optional extensions.
-- Retain the supported PHP 8.3-8.5 matrix. A targeted Windows PHP 8.4 job runs
-  Tidal's file-handling and worker-lifecycle suite; confirm a passing GitHub
-  Actions run.
-- Add a browser smoke test for representative rendered pages, checking
-  template failures, required CSS/module URLs, and uncaught JavaScript errors.
+- **Complete.** Retain the supported PHP 8.3-8.5 matrix and run Tidal's
+  file-handling and worker-lifecycle suite on Windows PHP 8.4; GitHub Actions
+  passed.
+- A Playwright Chromium smoke test and focused PHP 8.4 CI job are configured
+  to check reference-page rendering, required CSS/module responses, and
+  uncaught browser errors. Confirm a passing GitHub Actions run.
 
 **Done when:** CI demonstrates both that Core runs without optional packages
 and that each supported package combination works with its declared

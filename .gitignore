@@ -1,5 +1,8 @@
 *.code-workspace
 /vendor/
+/tests/browser/node_modules/
+/tests/browser/test-results/
+/tests/browser/playwright-report/
 app/dbconfig.json
 app/routes.json
 app/persistenceprofiles.json

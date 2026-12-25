@@ -66,3 +66,22 @@ jobs:
           coverage: none
       - run: composer install --prefer-dist --no-progress --no-interaction
       - run: composer test -- --testsuite Tidal
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: npm ci --prefix tests/browser
+      - run: npm exec --prefix tests/browser -- playwright install --with-deps chromium
+      - run: npm test --prefix tests/browser
