@@ -21,7 +21,7 @@ Composer installation of `pivel/hydro2` packages.
 
 1. Use Hydro2 Core 2.5.0 or newer, PHP 8.3 or newer, and Composer 2. Core
    requires `pdo`; install `pdo_sqlite` if using SQLite persistence.
-2. Add Core's external runtime dependency `twig/twig` (`~3.15`) to the
+2. Add Core's external runtime dependency `twig/twig` (`^3.32.1`) to the
    consumer's Composer project and run `composer install`. Do not require the
    Hydro2 Composer package names for this source-copy workflow.
 3. Copy `app/Pivel/Hydro2` from the source archive to the consumer's
@@ -65,7 +65,7 @@ dependencies.
 3. Replace only the selected Hydro2 package source directories under
    `app/Pivel/`. Preserve application-owned source, configuration, and runtime
    data. Do not install the Hydro2 Composer package names for this workflow.
-4. Keep external dependencies, including Twig (`~3.15`), declared in the
+4. Keep external dependencies, including Twig (`^3.32.1`), declared in the
    consumer's Composer project. If release requirements add or change an
    external dependency, update the consumer's `composer.json` and lock file
    deliberately before running `composer install` from the consumer project

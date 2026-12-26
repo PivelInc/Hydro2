@@ -65,6 +65,13 @@ class PackageComposerMetadataTest extends TestCase
             $this->assertSame('^8.3', $composer['require']['php'], "{$directory} PHP requirement");
             $this->assertSame(self::PACKAGE_EXTENSIONS[$directory], $this->extensionRequirements($composer));
             $this->assertArrayNotHasKey('version', $composer, "{$directory} version must come from its release tag");
+            if ($directory === 'Hydro2') {
+                $this->assertSame('^3.32.1', $composer['require']['twig/twig']);
+                $sourceCopyComposer = $this->readJson(
+                    $projectRoot . '/examples/source-copy-consumer/composer.json',
+                );
+                $this->assertSame('^3.32.1', $sourceCopyComposer['require']['twig/twig']);
+            }
             $this->assertSame(
                 $releaseVersion,
                 $manifest['version'],
