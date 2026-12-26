@@ -2,7 +2,7 @@
 
 Notable user-facing changes since the previous tagged release.
 
-## [Unreleased]
+## [2.5.0] - 2026-12-25
 
 This entry records the changes for Hydro2 Core and all first-party packages at
 2.5.0, relative to Core 2.2.0.
