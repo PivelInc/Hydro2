@@ -1,0 +1,28 @@
+{
+    "name": "Notes",
+    "vendor": "Example",
+    "description": "A minimal Hydro2 reference application",
+    "manifest_schema_version": 1,
+    "version": "1.0.0",
+    "dependencies": [],
+    "controllers": [
+        "Example\\Notes\\Controllers\\HomeController"
+    ],
+    "singletons": [
+        {
+            "class": "Pivel\\Hydro2\\Services\\Entity\\EntityService",
+            "interface": "Pivel\\Hydro2\\Services\\Entity\\IEntityService"
+        },
+        {
+            "class": "Pivel\\Hydro2\\Services\\ConfigurationService",
+            "interface": "Pivel\\Hydro2\\Services\\IConfigurationService"
+        },
+        {
+            "class": "Pivel\\Hydro2\\Views\\Rendering\\TwigTemplateRenderer",
+            "interface": "Pivel\\Hydro2\\Views\\Rendering\\ITemplateRenderer"
+        }
+    ],
+    "persistence_providers": [
+        "Pivel\\Hydro2\\Services\\Entity\\JsonPersistenceProvider"
+    ]
+}

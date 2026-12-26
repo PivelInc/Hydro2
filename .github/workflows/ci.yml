@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - run: composer validate --no-check-publish --no-interaction
+      - name: Validate package Composer metadata
+        run: |
+          for package_composer in app/Pivel/*/composer.json; do
+            (cd "$(dirname "$package_composer")" && composer validate --no-check-publish --no-interaction)
+          done
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: composer install --working-dir=examples/source-copy-consumer --prefer-dist --no-progress --no-interaction
+      - run: php examples/source-copy-consumer/verify.php
+      - run: composer install --working-dir=examples/composer-consumer --prefer-dist --no-progress --no-interaction
+      - run: php examples/composer-consumer/verify.php
+      - run: find app tests web -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer test
+
+  core-only:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo, :pdo_mysql, :pdo_sqlite, :sockets
+          coverage: none
+      - run: composer validate --working-dir=examples/source-copy-consumer --no-check-publish --no-interaction
+      - run: composer install --working-dir=examples/source-copy-consumer --prefer-dist --no-progress --no-interaction
+      - name: Verify optional extensions are absent
+        run: |
+          php -r '$optionalExtensions = ["pdo_mysql", "pdo_sqlite", "sockets"]; $loaded = array_filter($optionalExtensions, "extension_loaded"); if ($loaded !== []) { fwrite(STDERR, "Unexpected optional extensions: " . implode(", ", $loaded) . PHP_EOL); exit(1); }'
+      - run: php examples/source-copy-consumer/verify.php --profile core-only
+
+  windows-tidal:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: composer test -- --testsuite Tidal
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: npm ci --prefix tests/browser
+      - run: npm exec --prefix tests/browser -- playwright install --with-deps chromium
+      - run: npm test --prefix tests/browser
+
+  api-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_mysql, pdo_sqlite, sockets, xml, xmlwriter
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/api/package-lock.json
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: npm ci --prefix tests/api
+      - run: npm test --prefix tests/api
+      - name: Upload sanitized API test summary
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: api-integration-report
+          path: tests/api/test-results/api-integration-report.json
+          if-no-files-found: warn
+          retention-days: 14

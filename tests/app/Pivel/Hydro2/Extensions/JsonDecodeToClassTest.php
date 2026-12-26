@@ -5,7 +5,6 @@ namespace Tests;
 use Exception;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Pivel\Hydro2\Extensions\JsonDeserializable\JsonDecodeToClass;
 use Pivel\Hydro2\Extensions\JsonDeserializable\JsonDeserializable;
@@ -13,7 +12,6 @@ use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\Database\Order;
 
 #[CoversClass(JsonDecodeToClass::class)]
-#[UsesClass(JsonDecodeToClass::class)]
 class JsonDecodeToClassTest extends TestCase
 {
     public function testDeserializeWellFormedJsonShouldSucceed()

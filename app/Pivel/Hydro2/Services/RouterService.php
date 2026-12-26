@@ -7,7 +7,9 @@ use Pivel\Hydro2\Extensions\Route;
 use Pivel\Hydro2\Extensions\RoutePrefix;
 use Pivel\Hydro2\Hydro2;
 use Pivel\Hydro2\Models\HTTP\Method;
+use ReflectionException;
 use ReflectionClass;
+use RuntimeException;
 
 class RouterService
 {
@@ -95,25 +97,75 @@ class RouterService
     }
 
     public function LoadRoutes() : bool {
-        if (!file_exists($this->_app->MainAppDir . '/routes.json')) {
+        $routesFile = $this->_app->MainAppDir . DIRECTORY_SEPARATOR . 'routes.json';
+        if (!file_exists($routesFile)) {
             return false;
         }
 
-        //$loading_start = microtime(true);
-        $raw_routes = file_get_contents($this->_app->MainAppDir . '/routes.json');
-        //$loading_end = microtime(true);
-        //echo "Took " . ($loading_end - $loading_start) * 1000 . 'ms to load file contents.';
-        $this->routes = json_decode($raw_routes, true);
-        if (json_last_error() != JSON_ERROR_NONE) {
-            $this->routes = [];
+        $rawRoutes = file_get_contents($routesFile);
+        if ($rawRoutes === false) {
             return false;
         }
 
+        try {
+            $cache = json_decode($rawRoutes, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return false;
+        }
+        if (!is_array($cache)
+            || !isset($cache['fingerprint'], $cache['routes'])
+            || !is_string($cache['fingerprint'])
+            || !is_array($cache['routes'])
+            || !hash_equals($this->GetRouteFingerprint(), $cache['fingerprint'])
+        ) {
+            return false;
+        }
+
+        $this->routes = $cache['routes'];
         return true;
     }
 
     public function SaveRoutes() : void {
-        file_put_contents($this->_app->MainAppDir . '/routes.json', json_encode($this->routes));
+        $routesFile = $this->_app->MainAppDir . DIRECTORY_SEPARATOR . 'routes.json';
+        $cache = [
+            'fingerprint' => $this->GetRouteFingerprint(),
+            'routes' => $this->routes,
+        ];
+        if (file_put_contents($routesFile, json_encode($cache, JSON_THROW_ON_ERROR)) === false) {
+            throw new RuntimeException("Unable to save routing table to '{$routesFile}'.");
+        }
+    }
+
+    private function GetRouteFingerprint(): string
+    {
+        $manifest = $this->_manifestService->GetPackageManifest();
+        $controllerFiles = [];
+        foreach ($manifest as $vendorPackages) {
+            foreach ($vendorPackages as $package) {
+                foreach ($package['controllers'] ?? [] as $controller) {
+                    try {
+                        $file = (new ReflectionClass($controller))->getFileName();
+                    } catch (ReflectionException $exception) {
+                        throw new RuntimeException("Unable to inspect route controller '{$controller}'.", previous: $exception);
+                    }
+                    if ($file === false) {
+                        $controllerFiles[$controller] = null;
+                        continue;
+                    }
+
+                    $controllerHash = hash_file('sha256', $file);
+                    if ($controllerHash === false) {
+                        throw new RuntimeException("Unable to fingerprint route controller '{$controller}'.");
+                    }
+                    $controllerFiles[$controller] = [$file, $controllerHash];
+                }
+            }
+        }
+
+        return hash('sha256', json_encode(
+            [$manifest, $controllerFiles],
+            JSON_THROW_ON_ERROR,
+        ));
     }
 
     public function GetMatchingRoutes(Method $method, string $path) : array {

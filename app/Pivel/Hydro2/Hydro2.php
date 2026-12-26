@@ -17,6 +17,7 @@ use Pivel\Hydro2\Services\AutoloadService;
 use Pivel\Hydro2\Services\Entity\EntityRepository;
 use Pivel\Hydro2\Services\Entity\EntityService;
 use Pivel\Hydro2\Services\Entity\IEntityService;
+use Pivel\Hydro2\Services\IConfigurationService;
 use Pivel\Hydro2\Services\EnvironmentService;
 use Pivel\Hydro2\Services\IEnvironmentService;
 use Pivel\Hydro2\Services\ILoggerService;
@@ -39,6 +40,11 @@ class Hydro2
         $appDir ??= dirname(__FILE__, 3);
         $webDir ??= dirname(__FILE__, 4) . DIRECTORY_SEPARATOR . '/web';
 
+        $composerAutoload = dirname($appDir) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+        if (is_file($composerAutoload)) {
+            require_once $composerAutoload;
+        }
+
         $app = new Hydro2($webDir, $appDir, $additionalAppDirs);
         $app->RegisterAutoloader();
 
@@ -52,6 +58,13 @@ class Hydro2
         $app->ResolveRouterService(RouterService::class);
 
         $app->RestoreOrRegisterManifestDI();
+
+        $logger = $app->ResolveDependency(ILoggerService::class);
+        $configurationService = $app->ResolveDependency(IConfigurationService::class);
+        if (!$logger instanceof LoggerService || !$configurationService instanceof IConfigurationService) {
+            throw new \RuntimeException('Unable to configure Hydro2 logging from persisted settings.');
+        }
+        $logger->Configure($configurationService);
 
         return $app;
     }
@@ -81,7 +94,7 @@ class Hydro2
     public function RegisterAutoloader() : void
     {
         // set up autoloader
-        require_once $this->MainAppDir."/Pivel/Hydro2/Services/AutoloadService.php";
+        require_once __DIR__ . DIRECTORY_SEPARATOR . 'Services' . DIRECTORY_SEPARATOR . 'AutoloadService.php';
         
         $this->_autoloadService = new AutoloadService($this->MainAppDir);
         foreach ($this->AdditionalAppDirs as $additionalAppDir) {
@@ -157,6 +170,15 @@ class Hydro2
         return $instance;
     }
 
+    public function ResolveOptionalDependency(string $classOrInterface): ?object
+    {
+        if (!isset($this->diClasses[$classOrInterface])) {
+            return null;
+        }
+
+        return $this->ResolveDependency($classOrInterface);
+    }
+
     public function ResolveLoggerService(string $class) : void
     {
         $this->_loggerService = $this->ResolveDependency($class);
@@ -181,7 +203,7 @@ class Hydro2
             foreach ($vendor_pkgs as $pkg_info) {
                 if (isset($pkg_info['controllers'])) {
                     foreach ($pkg_info['controllers'] as $c) {
-                        $this->RegisterSingleton($c);
+                        $this->RegisterTransient($c);
                     }
                 }
 

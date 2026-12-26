@@ -1,0 +1,28 @@
+{
+    "name": "Hydro2UI",
+    "vendor": "Pivel",
+    "description": "Reusable Hydro2 view components and browser assets",
+    "manifest_schema_version": 1,
+    "version": "2.5.0",
+    "dependencies": [
+        {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"}
+    ],
+    "web_files": [
+        "assets/Pivel/Hydro2UI/components/FormInputGroup.css",
+        "assets/Pivel/Hydro2UI/components/MultiPageCard.css",
+        "assets/Pivel/Hydro2UI/components/SortableTable.css",
+        "assets/Pivel/Hydro2UI/components/Spinner.css",
+        "assets/Pivel/Hydro2UI/components/Form/FormField.css",
+        "assets/Pivel/Hydro2UI/components/Form/LabelledFormField.css",
+        "assets/Pivel/Hydro2UI/components/Form/RichSelect.css",
+        "assets/Pivel/Hydro2UI/components/MasterDetail/MasterDetailView.css",
+        "assets/Pivel/Hydro2UI/components/RichTable/RichTable.css",
+        "h2_modules/Pivel/Hydro2UI/components/MultiPageCard.js",
+        "h2_modules/Pivel/Hydro2UI/components/SortableTable.js",
+        "h2_modules/Pivel/Hydro2UI/components/Form/FormField.js",
+        "h2_modules/Pivel/Hydro2UI/components/Form/LabelledFormPasswordField.js",
+        "h2_modules/Pivel/Hydro2UI/components/Form/RichSelect.js",
+        "h2_modules/Pivel/Hydro2UI/components/MasterDetail/MasterDetailView.js",
+        "h2_modules/Pivel/Hydro2UI/components/RichTable/RichTable.js"
+    ]
+}

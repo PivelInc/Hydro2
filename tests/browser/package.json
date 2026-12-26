@@ -1,0 +1,11 @@
+{
+  "name": "hydro2-browser-smoke",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node run-smoke.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

@@ -1,0 +1,31 @@
+{
+    "name": "Hydro2Tidal",
+    "vendor": "Pivel",
+    "description": "Optional Hydro2 Tidal realtime service",
+    "manifest_schema_version": 1,
+    "version": "2.5.0",
+    "dependencies": [
+        {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"},
+        {"vendor": "Pivel", "name": "Hydro2Identity", "min_version": "2.5.0"}
+    ],
+    "web_files": [
+        "h2_modules/Pivel/Hydro2Tidal/Tidal.js",
+        "h2_modules/Pivel/Hydro2Tidal/admin/Hydro2Configuration.js"
+    ],
+    "controllers": [
+        "Pivel\\Hydro2Tidal\\Controllers\\TidalController",
+        "Pivel\\Hydro2Tidal\\Controllers\\Hydro2ConfigurationController"
+    ],
+    "singletons": [
+        {"class": "Pivel\\Hydro2Tidal\\Services\\Tidal\\TidalConfiguration"},
+        {"class": "Pivel\\Hydro2Tidal\\Services\\Tidal\\TidalService", "interface": "Pivel\\Hydro2Tidal\\Services\\Tidal\\ITidalService"},
+        {"class": "Pivel\\Hydro2Tidal\\Services\\Tidal\\TidalSessionTokenService", "interface": "Pivel\\Hydro2\\Services\\IRealtimeTokenService"}
+    ],
+    "permissions": [
+        {"key": "managehydro2configuration", "requires": ["pivel/hydro2admin/viewadminpanel"], "name": "Manage Hydro2 Configuration", "description": "Allow editing framework, logging, and Tidal settings."}
+    ],
+    "admin_panel_nodes": [
+        {"key": "hydro2/config", "name": "Configuration"},
+        {"key": "hydro2/config/framework", "name": "Framework Configuration", "view": "Pivel\\Hydro2Tidal\\Views\\AdminPanel\\Hydro2Configuration", "requires": "pivel/hydro2tidal/managehydro2configuration"}
+    ]
+}

@@ -5,49 +5,54 @@ namespace Pivel\Hydro2\Services\Entity;
 use Pivel\Hydro2\Extensions\Query;
 use Pivel\Hydro2\Models\EntityPersistenceProfile;
 
+/**
+ * Resolves entity repositories and persistence providers and validates profiles.
+ */
 interface IEntityService
 {
     /**
+     * Returns the repository for an entity class.
+     *
+     * @template T of object
      * @param class-string<T> $entityClass
+     * @return IEntityRepository<T>
      */
     public function GetRepository(string $entityClass): IEntityRepository;
 
     /**
-     * @param class-string<T> $entityClass
+     * Returns the persistence provider selected for an entity class.
+     *
+     * @param class-string $entityClass
      */
     public function GetProvider(string $entityClass): IEntityPersistenceProvider;
 
     /**
-     * Create or update a persistence profile.
+     * Creates or updates a persistence profile.
      */
     public function SavePersistenceProfile(EntityPersistenceProfile $profile): bool;
 
     /**
-     * @template T
+     * Reads one entity matching a query.
+     *
+     * @template T of object
      * @param class-string<T> $entityClass
-     * @param Query $query
-     * 
      * @return T
      */
     public function Read(string $entityClass, Query $query): object;
 
     /**
-     * @return string[] A list of provider class names which are available
+     * Returns the provider class names registered by installed packages.
+     *
+     * @return class-string<IEntityPersistenceProvider>[]
      */
     public function GetAvailableProviders(): array;
 
-    /**
-     * @return bool Whether the provided class name is an implemented provider
-     */
+    /** Reports whether a class implements the persistence-provider contract. */
     public function IsProviderValid(string $providerClass): bool;
 
-    /**
-     * @return bool Whether the host in the given profile can be connected to by the provider
-     */
+    /** Tests whether a profile's host is reachable by its provider. */
     public function IsHostValid(EntityPersistenceProfile $profile): bool;
 
-    /**
-     * @return bool Whether the username and password in the given profile can be connected to by the provider
-     */
+    /** Tests whether a profile's credentials are accepted by its provider. */
     public function IsUserValid(EntityPersistenceProfile $profile): bool;
 }

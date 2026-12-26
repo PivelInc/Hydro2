@@ -1,0 +1,11 @@
+{
+    "name": "pivel/hydro2-source-copy-consumer",
+    "type": "project",
+    "description": "External dependency environment for the Hydro2 source-copy fixture",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-pdo": "*",
+        "twig/twig": "^3.32.1"
+    }
+}

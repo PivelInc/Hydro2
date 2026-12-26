@@ -1,0 +1,13 @@
+{
+    "name": "Hydro2Email",
+    "vendor": "Pivel",
+    "description": "Hydro2 email messages, rendering, and outbound providers",
+    "manifest_schema_version": 1,
+    "version": "2.5.0",
+    "dependencies": [
+        {"vendor": "Pivel", "name": "Hydro2", "min_version": "2.5.0"}
+    ],
+    "singletons": [
+        {"class": "Pivel\\Hydro2Email\\Services\\Email\\EmailService"}
+    ]
+}

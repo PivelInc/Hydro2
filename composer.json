@@ -1,0 +1,39 @@
+{
+    "name": "pivel/hydro2-monorepo",
+    "type": "project",
+    "description": "Hydro2 monorepo development workspace",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "app/Pivel/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "pivel/hydro2": "2.5.0",
+                    "pivel/hydro2-ui": "2.5.0",
+                    "pivel/hydro2-mysql": "2.5.0",
+                    "pivel/hydro2-email": "2.5.0",
+                    "pivel/hydro2-identity": "2.5.0",
+                    "pivel/hydro2-tidal": "2.5.0",
+                    "pivel/hydro2-admin": "2.5.0"
+                }
+            }
+        }
+    ],
+    "require": {
+        "pivel/hydro2": "^2.5"
+    },
+    "require-dev": {
+        "pivel/hydro2-ui": "^2.5",
+        "pivel/hydro2-mysql": "^2.5",
+        "pivel/hydro2-email": "^2.5",
+        "pivel/hydro2-identity": "^2.5",
+        "pivel/hydro2-tidal": "^2.5",
+        "pivel/hydro2-admin": "^2.5",
+        "phpunit/phpunit": "^12.5"
+    },
+    "scripts": {
+        "test": "phpunit --configuration phpunit.xml"
+    }
+}

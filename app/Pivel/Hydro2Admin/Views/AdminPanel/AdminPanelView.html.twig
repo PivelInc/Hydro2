@@ -1,0 +1,14 @@
+{% extends "BaseWebView.html.twig" %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block body %}
+    {{ render_view('Pivel\\Hydro2UI\\Views\\Components\\MasterDetail\\MasterDetailView', {
+        Id: 'adminpanel',
+        Title: 'Hydro2',
+        NavTree: NavTree,
+        ContentPages: ContentPages,
+        BaseEndpoint: 'admin',
+        DefaultNode: DefaultNode
+    }) }}
+{% endblock %}
